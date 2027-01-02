@@ -248,14 +248,76 @@ def measured(record):
     return record.get("state", "complete") == "complete" and record.get("class") != "invalid"
 
 
-def _failures(side):
-    """The major failures by kind and source. The readers replaced one another, so they count as one source."""
-    found = collections.Counter()
+def _failures(side, readers=sum):
+    """The major failures by kind and source. The readers replaced one another, so they count as one source: `readers`
+    says how their counts do."""
+    found = collections.defaultdict(list)
     for name, count in side["partial"].items():
         kind, _, source = name.partition(" ")
         if kind in MAJOR:
-            found[kind, "reader" if source in READERS else source] += count
-    return found
+            found[kind, "reader" if source in READERS else source].append(count)
+    return collections.Counter({key: readers(counts) for key, counts in found.items()})
+
+
+def said_twice(before, after):
+    """Whether two readers that each state the gaps one reader stated may be all that keeps a pair from `comparable`.
+    The counts cannot say that both speak of one file: the rows of a pair can (`other_work`)."""
+    return (
+        outcome(before, after)[0] == "different_outcomes"
+        and _failures(before, max) == _failures(after, max)
+        and before["partial_installs"] == after["partial_installs"]
+    )
+
+
+def tools(arm):
+    """The seconds of each source of a side that had commands for the engine, the dependency readers apart. A record
+    made before `programs` names every source that ran."""
+    sent = arm["programs"] if "programs" in arm else [name for name, one in arm["sources"].items() if one[0] == "ran"]
+    return {name: arm["sources"][name][1] or 0 for name in sent if name not in READERS}
+
+
+def releases(arm, name):
+    """The release of a source that answered, and those that the setup of its containers installed."""
+    release, used = arm["programs"][name] if "programs" in arm else (None, [name])
+    installed = [one for tool in used for one in arm["containers"].get(tool, {}).get("installed", ())]
+    return {one for one in (release, *installed) if one}
+
+
+def other_work(record, gaps):
+    """What the two sides of a pair did differently, the dependency readers apart: then a part of the time between them
+    is not the readers'. Nothing when they did the same work, None when the record shows no difference and cannot say
+    that there is none.
+
+    `class` counts gaps for the published table. This reads which tools ran, with which releases, and each gap once by
+    its file: two readers that state the gap of one file did not read two. A toolchain that was not available is no
+    reason here. It is a gap for each declaration that names it, and the releases that ran are compared themselves.
+    `gaps` has the `premap.gaps` rows of each side, or nothing when they are lost."""
+    before, after, arms = record["before"], record["after"], record.get("arms")
+    sides = (("a", before), ("b", after))
+    found = [f"{key}: {name} {state}" for key, side in sides for name, state in side["errors"].items()]
+    if not found and record.get("class") == "source_missing":
+        found = list(record["reasons"])
+    if before["partial_installs"] != after["partial_installs"]:
+        found.append("the roots installed in part are not the same")
+    if arms:
+        a, b = (tools(arms[key]) for key in "ab")
+        for name in sorted(a.keys() ^ b.keys()):
+            found.append(f"{name} ran on {'a' if name in a else 'b'} alone, {a.get(name, b.get(name))} s")
+        for name in sorted(a.keys() & b.keys()):
+            old, new = (releases(arms[key], name) for key in "ab")
+            if old != new:
+                found.append(f"{name}: {' '.join(sorted(old - new)) or '-'} / {' '.join(sorted(new - old)) or '-'}")
+    if gaps:
+        old, new = ({*_by_file(rows)} for rows in gaps)
+        found += [f"{' '.join(filter(None, one))}: {'a' if one in old else 'b'} alone" for one in sorted(old ^ new)]
+    return found if found or (arms and gaps) else None
+
+
+def _by_file(rows):
+    for kind, _, path, sources in rows:
+        if kind in MAJOR and kind != "toolchain_unavailable":
+            for source in sources:
+                yield kind, "reader" if source in READERS else source, path
 
 
 def changed_input(a, b):

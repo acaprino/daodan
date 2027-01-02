@@ -306,6 +306,7 @@ def test_every_difference_has_its_key_and_who_states_it(campaign):
     def edit(pairs):
         one = pairs["run-1/a-shop-0.log"]
         one["inventory_changes"] = {"before": 5, "after": 4, "lost": ["api/main.py"], "added": []}
+        one["arms"]["b"]["sources"]["compose"] = ["not_needed", 0.0]
 
     campaign(edit)
     with (campaign.out / "differences.csv").open(encoding="utf-8", newline="") as handle:
@@ -320,7 +321,160 @@ def test_every_difference_has_its_key_and_who_states_it(campaign):
         ("premap.packages", "moved", "", "renovate > mercury-manifests", "2", ""),
         ("installed", "lost", '["tsc", "node@20.19.5"]', "", "1", ""),
         ("installed", "added", '["tsc", "node@18.20.8"]', "", "1", ""),
+        ("tool", "lost", '["compose", 5.0]', "", "1", ""),
     ]
+
+
+# The same work -------------------------------------------------------------------------------------------------------
+
+
+def alike(pairs, a=(), b=()):
+    """The first pair of the campaign with the same tools on both sides, the programs that each side sent to the engine
+    and the rows that say which gaps it has."""
+    one = pairs["run-1/a-shop-0.log"]
+    one["arms"]["b"]["containers"]["tsc"] = one["arms"]["a"]["containers"]["tsc"]
+    for key, reader in (("a", "renovate"), ("b", "mercury-ci")):
+        programs = {reader: ["1", [reader]], "tsc": ["6.0.3", ["tsc"]], "compose": ["5.6.1", ["compose"]]}
+        one["arms"][key]["programs"] = programs
+    for key, gaps in (("a", a), ("b", b)):
+        rows = {"schema": "daodan/mercury-rows/v1", "case": "a-shop-0", "rows": {"premap.gaps": [*gaps]}}
+        pairs[f"run-1/a-shop-0.rows-{key}.log"] = rows
+    return one
+
+
+@pytest.mark.parametrize("files", [[".env.sample"], ["docker/.env.example", "server/.env.example"]])
+def test_a_gap_that_two_readers_state_of_one_file_is_one_gap(campaign, files):
+    """A file with secret values is withheld on both sides. One reader says so for the reference and two for the
+    candidate: the published class counts them, and the work was the same."""
+    others, count = ["buildkit", "compose", "npm"], len(files)
+    sides = (["renovate"], ["mercury-ci", "mercury-yarn"])
+
+    def edit(pairs):
+        gaps = ([["manifest_unreadable", "", file, sorted(others + by)] for file in files] for by in sides)
+        one = alike(pairs, *gaps)
+        for side, by in zip(("before", "after"), sides, strict=True):
+            one[side]["partial"] = {f"manifest_unreadable {name}": count for name in others + by}
+        one.update({"class": "different_outcomes", "reasons": [f"manifest_unreadable reader: {count} / {2 * count}"]})
+
+    _, summary, _ = campaign(edit)
+    first = campaign.table("work")[0]
+    assert (first["class"], first["same_work"], first["why"]) == ("different_outcomes", "1", "")
+    assert summary["said_twice"] == ["a-shop-0"] and summary["same_work_pairs"]["pairs"] == 1
+    assert summary["comparable_pairs"]["pairs"] == 253
+
+
+def gap(kind, path, *sources):
+    return [kind, "", path, sources]
+
+
+@pytest.mark.parametrize(
+    "change, why",
+    [
+        (lambda one: None, ""),
+        (lambda one: one["arms"]["b"]["programs"].pop("tsc"), "tsc ran on a alone, 40.0 s"),
+        (
+            lambda one: one["arms"]["b"]["containers"].update(tsc={"installed": ["node@24.1.0"]}),
+            "tsc: node@20.19.5 pnpm@11.9.0 / node@24.1.0",
+        ),
+        (lambda one: one["arms"]["b"]["programs"].update(tsc=["7.0.0", ["tsc"]]), "tsc: 6.0.3 / 7.0.0"),
+        (lambda one: one["after"].update(partial_installs=["web"]), "the roots installed in part are not the same"),
+        (lambda one: one["after"].update(errors={"tsc": "failed"}), "b: tsc failed"),
+        (
+            lambda one: one.update({"class": "source_missing", "reasons": ["a: renovate has no result"]}),
+            "a: renovate has no result",
+        ),
+    ],
+)
+def test_the_work_is_the_same_when_the_tools_and_their_releases_are(campaign, change, why):
+    _, summary, _ = campaign(lambda pairs: change(alike(pairs)))
+    first = campaign.table("work")[0]
+    assert (first["same_work"], first["why"]) == (str(int(not why)), why)
+    assert summary["same_work_pairs"]["pairs"] == int(not why)
+    assert [one["why"] for one in summary["other_work"] if one["case"] == "a-shop-0"] == [why] * bool(why)
+
+
+@pytest.mark.parametrize(
+    "a, b, why",
+    [
+        ([gap("model_failed", "web", "npm")], [], "model_failed npm web: a alone"),
+        (
+            [gap("model_failed", "web", "npm")],
+            [gap("model_failed", ".", "npm")],
+            "model_failed npm .: b alone; model_failed npm web: a alone",
+        ),
+        ([], [gap("manifest_unreadable", "a.toml", "mercury-ci")], "manifest_unreadable reader a.toml: b alone"),
+        # The releases that ran are compared themselves, and a model read in part is no failure.
+        ([], [gap("toolchain_unavailable", ".nvmrc", "npm"), gap("model_partial", ".", "npm")], ""),
+    ],
+)
+def test_the_work_is_the_same_when_the_same_files_failed(campaign, a, b, why):
+    campaign(lambda pairs: alike(pairs, a, b))
+    assert campaign.table("work")[0]["why"] == why
+
+
+@pytest.mark.parametrize("rows", [None, "{"])
+def test_a_record_without_its_rows_cannot_say_that_the_work_was_the_same(campaign, rows):
+    def edit(pairs):
+        alike(pairs)
+        del pairs["run-1/a-shop-0.rows-b.log"]
+        if rows:
+            pairs["run-1/a-shop-0.rows-b.log"] = rows
+
+    _, summary, _ = campaign(edit)
+    assert (campaign.table("work")[0]["same_work"], campaign.table("work")[0]["why"]) == ("", collect.UNDECIDED)
+    assert summary["work_undecided"] == 1 and summary["same_work_pairs"] == {"pairs": 0}
+    # Every other pair has no rows either, and ran tsc on another Node: that is known without them.
+    assert {row["why"] for row in campaign.table("work")[1:]} == {"tsc: node@20.19.5 / node@18.20.8"}
+
+
+def test_the_seconds_of_a_pair_are_told_by_who_took_them(campaign):
+    """The same tools took 45 s on one side and 60 on the other: the computer was busy, and the pair needs a repeat."""
+
+    def edit(pairs):
+        alike(pairs)["arms"]["b"]["sources"]["tsc"][1] = 55.0
+
+    _, summary, _ = campaign(edit)
+    first, second = campaign.table("work")[:2]
+    parts = {name: (first[f"old_{name}_s"], first[f"mercury_{name}_s"]) for name in collect.PARTS}
+    assert parts == {
+        "readers": ("50.0", "20.0"),
+        "fast": ("0.25", "0.25"),
+        "same_tools": ("45.0", "60.0"),
+        "step9": ("0.5", "0.5"),
+    }
+    assert (first["repeat"], second["repeat"], summary["repeat"]) == ("1", "0", ["a-shop-0"])
+    assert (first["first_downloaded"], summary["first_downloaded"]) == ("", [])
+    # tsc ran on another Node, and a record without its programs counts every source that ran.
+    assert (second["old_same_tools_s"], second["mercury_same_tools_s"]) == ("5.25", "5.25")
+
+
+@pytest.mark.parametrize("order", ["ab", "ba"])
+def test_what_the_first_side_downloaded_for_the_second_is_named(campaign, order):
+    def edit(pairs):
+        one = pairs["run-1/a-shop-0.log"] = record("a-shop-0", order)
+        one["arms"][order[1]]["engines_before"] = ["kiri/1", "preparation/compose", "preparation/go"]
+
+    _, summary, _ = campaign(edit)
+    assert campaign.table("work")[0]["first_downloaded"] == "preparation/compose preparation/go"
+    assert summary["first_downloaded"] == ["a-shop-0"]
+
+
+def test_the_totals_are_by_subset_runner_and_part(campaign):
+    def edit(pairs):
+        alike(pairs)
+        pairs["run-1/a-shop-1.log"]["before"]["mode"] = pairs["run-1/a-shop-1.log"]["after"]["mode"] = "other"
+        pairs["run-1/a-shop-1.log"]["arms"]["a"]["step9"] = {"state": "missing"}
+
+    campaign(edit)
+    rows = {(row["subset"], row["runner"], row["part"]): row for row in campaign.table("totals")}
+    assert {key[1] for key in rows} == {"", "invented", "other"} and len(rows) == 3 * 3 * 7
+    whole = rows["all", "", "steps_1_4"]
+    assert (whole["pairs"], whole["saving_percent"], whole["candidate_p95"]) == ("254", "30.0", "70.0")
+    assert rows["all", "", "step4"]["reference_median"] == "99.0" and rows["all", "", "step3"]["pairs"] == "254"
+    assert rows["all", "", "readers"]["saving_percent"] == "60.0" and rows["all", "other", "readers"]["pairs"] == "1"
+    assert rows["all", "", "step9"]["pairs"] == "253" and rows["all", "other", "step9"]["pairs"] == "0"
+    # Only a record with its programs tells the readers that need no container from the others that ran.
+    assert rows["all", "", "fast"]["pairs"] == "1" and rows["same_work", "other", "fast"]["pairs"] == "0"
 
 
 @pytest.mark.parametrize("change", ["twice", "short", "phase"])

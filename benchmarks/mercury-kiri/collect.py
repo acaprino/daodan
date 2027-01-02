@@ -6,10 +6,11 @@ LOGS are folders, at any depth, with the `logs` artifacts of the workflow or the
 is the CSV with the columns `fase`, `caso` and `commit_progetto`. `--historical` reads the records of `capture.py`.
 
 It writes the register filled in, `timing.csv`, `coverage.csv` and `outcomes.csv` with the columns of the historical
-tables, `differences.csv` with what one side alone has, and `summary.json`. A case without a valid pair keeps its row
-and its cause, every other attempt is named with its own, and every sum says over how many pairs it goes. A path is
-written below the folder it was found in. Exit code 0: every case has a complete pair. 1: some has not. 2: nothing is
-written, because the register is another one or a case has two records and nobody chose.
+tables, `work.csv` with who took the seconds of each pair and whether its two sides did the same work, `totals.csv` with
+the sums by part and runner, `differences.csv` with what one side alone has, and `summary.json`. A case without a valid
+pair keeps its row and its cause, every other attempt is named with its own, and every sum says over how many pairs it
+goes. A path is written below the folder it was found in. Exit code 0: every case has a complete pair. 1: some has not.
+2: nothing is written, because the register is another one or a case has two records and nobody chose.
 """
 
 from __future__ import annotations
@@ -26,7 +27,7 @@ from typing import NamedTuple
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from kiri_evidence import MAJOR, outcome  # noqa: E402
+from kiri_evidence import MAJOR, READERS, other_work, outcome, releases, said_twice, tools  # noqa: E402
 from revisions import HISTORICAL, SCHEMA, pins  # noqa: E402
 
 PHASES = {"A": 18, "B": 96, "C": 140}
@@ -46,6 +47,9 @@ TIMING = (
     "slot_or_run",
 )
 
+
+NOISE = 0.15  # how far the same tools can be from one side to the other before the pair is worth measuring again
+UNDECIDED = "not decidable from the counts"  # a record without the rows of its gaps, as the historical ones
 
 # The register is in Italian, and compares with its own historical columns.
 WORDS = {
@@ -214,11 +218,87 @@ def timing(rows, chosen):
         yield dict(zip(TIMING, [*values, comparable, a["mode"], a["slot"]], strict=True))
 
 
-def figures(measured):
+def gaps(log):
+    """The rows of `premap.gaps` of each side, which lie beside the record. None when a file is missing or cut."""
+    beside = [log.path.with_name(f"{log.record['case']}.rows-{key}.log") for key in "ab"]
+    try:
+        return [json.loads(path.read_bytes())["rows"].get("premap.gaps", []) for path in beside]
+    except (OSError, ValueError, KeyError):
+        return None
+
+
+PARTS = {  # what `work.csv` gives of each side, and `totals.csv` sums
+    "readers": "the dependency readers: Renovate, or those of Mercury",
+    "fast": "the readers that need no container",
+    "same_tools": "the tools that ended the same way on both sides, with the same releases",
+    "step9": "the input of step 9, outside the clock of the pair",
+}
+
+
+WORK = (
+    *("case", "class", "same_work", "repeat"),
+    *(f"{side}_{part}_s" for part in PARTS for side in ("old", "mercury")),
+    *("why", "first_downloaded"),
+)
+TOTALS = (
+    *("subset", "runner", "part", "pairs", "reference_s", "candidate_s", "saving_percent"),
+    *("reference_median", "candidate_median", "reference_p95", "candidate_p95", "faster"),
+)
+
+
+def seconds(record):
+    """`PARTS` of each side, in seconds. None for what a record does not hold."""
+    arms = record.get("arms")
+    if not arms:
+        return [{"readers": record[side].get("reader")} for side in ("before", "after")]
+    took = {key: tools(arms[key]) for key in "ab"}
+
+    def ended(key, name):
+        return arms[key]["sources"][name][0], releases(arms[key], name)
+
+    same = [name for name in took["a"].keys() & took["b"].keys() if ended("a", name) == ended("b", name)]
+
+    def total(arm, counts):
+        return sum(one[1] or 0 for name, one in arm["sources"].items() if counts(name))
+
+    return [
+        {
+            "readers": total(arm, READERS.__contains__),
+            "fast": total(arm, lambda name: name not in arm["programs"]) if "programs" in arm else None,
+            "same_tools": sum(took[key][name] for name in same),
+            "step9": (arm.get("step9") or {}).get("seconds"),
+        }
+        for key, arm in (("a", arms["a"]), ("b", arms["b"]))
+    ]
+
+
+def first_downloaded(record):
+    """The shared programs that the first side of a pair downloaded and the second found: the first paid for them."""
+    if "arms" not in record:
+        return []
+    first, second = (set(record["arms"][key]["engines_before"]) for key in record["order"])
+    return sorted(second - first)
+
+
+def work(rows, chosen):
+    """Who took the seconds of each complete pair, and whether its two sides did the same work."""
+    for _, row, log in complete(rows, chosen):
+        sides = seconds(log.record)
+        why = other_work(log.record, gaps(log))
+        old, new = (side.get("same_tools") or 0 for side in sides)
+        took = [None if side.get(part) is None else round(side[part], 3) for part in PARTS for side in sides]
+        same = "" if why is None else int(not why)
+        repeat = int(max(old, new) > (1 + NOISE) * min(old, new))
+        told = [UNDECIDED if why is None else "; ".join(why), " ".join(first_downloaded(log.record))]
+        yield dict(zip(WORK, [row["caso"], verdict(log.record)[0], same, repeat, *took, *told], strict=True))
+
+
+def figures(measured, part="s"):
     """Sums, medians and nearest-rank 95th percentiles of some rows of a timing table, and over how many pairs."""
-    if not measured:
+    pairs = [(row[f"old_{part}"], row[f"mercury_{part}"]) for row in measured]
+    pairs = [(float(old), float(new)) for old, new in pairs if None not in (old, new)]
+    if not pairs:
         return {"pairs": 0}
-    pairs = [(float(row["old_s"]), float(row["mercury_s"])) for row in measured]
     old, new = zip(*pairs, strict=True)
 
     def p95(values):
@@ -228,7 +308,7 @@ def figures(measured):
         "pairs": len(pairs),
         "reference_s": round(sum(old), 3),
         "candidate_s": round(sum(new), 3),
-        "saving_percent": round(100 * (1 - sum(new) / sum(old)), 1),
+        "saving_percent": round(100 * (1 - sum(new) / sum(old)), 1) if sum(old) else None,
         "reference_median": round(statistics.median(old), 3),
         "candidate_median": round(statistics.median(new), 3),
         "reference_p95": p95(old),
@@ -237,8 +317,28 @@ def figures(measured):
     }
 
 
+def subsets(measured):
+    """The pairs that count for each of the three questions: every one, those of the published rule, and those whose two
+    sides did the same work."""
+    return {
+        "all": measured,
+        "comparable": [row for row in measured if row["comparable"]],
+        "same_work": [row for row in measured if row["same_work"] == 1],
+    }
+
+
+def totals(measured):
+    """One row per subset, runner and part of the time. The empty runner is all of them together."""
+    runners = sorted({row["runner"] for row in measured})
+    for subset, pairs in subsets(measured).items():
+        for runner in ["", *runners]:
+            for part in ("s", "step3_s", "step4_s", *(f"{part}_s" for part in PARTS)):
+                one = figures([row for row in pairs if runner in ("", row["runner"])], part)
+                yield {"subset": subset, "runner": runner, "part": {"s": "steps_1_4"}.get(part, part[:-2]), **one}
+
+
 def summary(rows, chosen, how, measured):
-    """`measured` has the row of `timing` of each complete pair."""
+    """`measured` has a row for each complete pair, the one of `timing` and the one of `work` together."""
     phases = {row["caso"]: row["fase"] for row in rows}
     verdicts = {row["case"]: verdict(chosen[row["case"]].record) for row in measured}
     left_out = [case for case, (one, _) in verdicts.items() if one != "comparable"]
@@ -263,12 +363,19 @@ def summary(rows, chosen, how, measured):
         "not_comparable": [
             {"case": case, "class": verdicts[case][0], "reasons": verdicts[case][1]} for case in left_out
         ],
-        "all_pairs": figures(measured),
-        "comparable_pairs": figures([row for row in measured if row["comparable"]]),
+        # By the counts alone, as the class is. `same_work` reads the rows, where a record has them.
+        "said_twice": [case for case in left_out if said_twice(*map(chosen[case].record.get, ("before", "after")))],
+        "other_work": [
+            {key: row[key] for key in ("case", "class", "why")} for row in measured if row["same_work"] == 0
+        ],
+        "work_undecided": sum(row["same_work"] == "" for row in measured),
+        "repeat": [row["case"] for row in measured if row["repeat"]],
+        "first_downloaded": [row["case"] for row in measured if row["first_downloaded"]],
+        **{f"{name}_pairs": figures(pairs) for name, pairs in subsets(measured).items()},
         "by_runner": split(lambda row: row["runner"]),
         "by_phase": split(lambda row: phases[row["case"]], phases.values()),
         "by_order": split(lambda row: row["order_in_pair"]),
-        "by_class": split(lambda row: verdicts[row["case"]][0]),
+        "by_class": split(lambda row: row["class"]),
     }
 
 
@@ -314,9 +421,9 @@ def installed(arm):
 
 
 def differences(rows, chosen):
-    """One row per key, listed file or installed release that one side alone has, or key that changed its sources, over
-    the finished pairs. The last column is the file that still holds a lost package for the candidate
-    (`records.place`)."""
+    """One row per key, listed file, installed release or tool that one side alone has, or key that changed its sources,
+    over the finished pairs. A tool has its seconds. The last column is the file that still holds a lost package for the
+    candidate (`records.place`)."""
     for row in rows:
         case = row["caso"]
         record = chosen[case].record if case in chosen else {}
@@ -342,6 +449,9 @@ def differences(rows, chosen):
             for side, only in (("lost", installed(old) - installed(new)), ("added", installed(new) - installed(old))):
                 for one in sorted(only):
                     yield case, "installed", side, json.dumps(one), "", 1, ""
+            for side, took, other in (("lost", tools(old), tools(new)), ("added", tools(new), tools(old))):
+                for name in sorted(took.keys() - other.keys()):
+                    yield case, "tool", side, json.dumps([name, took[name]]), "", 1, ""
 
 
 def outcomes(rows, chosen):
@@ -398,7 +508,8 @@ def main(argv=None):
         return 2
     given.out.mkdir(parents=True, exist_ok=True)
     how = states(rows, chosen, rejected, unreadable)
-    measured = list(timing(rows, chosen))
+    times, parts = list(timing(rows, chosen)), list(work(rows, chosen))
+    measured = [{**one, **two} for one, two in zip(times, parts, strict=True)]
     result = {
         **summary(rows, chosen, how, measured),
         "pins": expected,
@@ -412,14 +523,16 @@ def main(argv=None):
     # Written as the register is, byte order mark and line ends included: a diff shows the cells filled in and no more.
     corpus = (row.values() for row in filled(rows, chosen, how))
     table(given.out / "corpus.csv", list(rows[0]), corpus, "utf-8-sig", "\r\n")
-    table(given.out / "timing.csv", TIMING, (row.values() for row in measured))
+    table(given.out / "timing.csv", TIMING, (row.values() for row in times))
+    table(given.out / "work.csv", WORK, (row.values() for row in parts))
+    table(given.out / "totals.csv", TOTALS, ([row.get(name) for name in TOTALS] for row in totals(measured)))
     header = ("case", "metric", "old", "mercury", "only_old", "only_mercury")
     table(given.out / "coverage.csv", header, coverage(rows, chosen))
     table(given.out / "outcomes.csv", ("case", "kind", "source", "old", "mercury"), outcomes(rows, chosen))
     header = ("case", "kind", "change", "key", "sources", "count", "elsewhere")
     table(given.out / "differences.csv", header, differences(rows, chosen))
     print(f"{result['complete']} of {result['cases']} cases have a complete pair, {len(rejected)} records rejected")
-    for name in ("all_pairs", "comparable_pairs"):
+    for name in ("all_pairs", "comparable_pairs", "same_work_pairs"):
         print(name, json.dumps(result[name]))
     for name, values in result["by_runner"].items():
         print("runner", name, json.dumps(values))
