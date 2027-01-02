@@ -71,7 +71,7 @@ from daodan.core.test_runners import DOTNET_RUNNER
 from daodan.core.versions import MAX_LENGTH
 
 NAME, VERSION, RANK = "dotnet", "10.0.404", "model"  # the .NET SDK Daodan carries
-CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v3")
+CACHE_KEYS = ("dotnet-solutions-v7", "windows-programs-v2", "package-versions-v4")
 DOWNLOAD = (("https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.404/dotnet-sdk-10.0.404-linux-x64.tar.gz",
              "577d0eb17fec33d029104c5c63a1ab0accc3e28776274abef2218dbac5af18d2109b5406d26b31d76f5c245215e3ba0926a94c20"
              "246c672c41847c9e1eb1dc50"),)  # sha512, as Microsoft publishes it

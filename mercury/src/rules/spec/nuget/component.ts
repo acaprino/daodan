@@ -145,6 +145,21 @@ function itemName(tag: string, part: string): string {
   return (tag === 'Reference' ? part.split(',')[0] : part).trim();
 }
 
+/**
+ * The version that an item states, or none where an element's own condition chooses it. MSBuild reads the attribute, then
+ * the child elements, and the last one holds.
+ */
+function itemVersion(item: Record<string, unknown>): string {
+  for (const field of ['VersionOverride', 'Version']) {
+    const stated = [item[`@_${field}`], item[field]].flat().filter((value) => value !== undefined);
+    if (stated.some((value) => isRecord(value) && !unguarded(value))) return '';
+    const last = stated.at(-1);
+    const text = isRecord(last) ? last['#text'] : last;
+    if (typeof text === 'string' && text.trim()) return text;
+  }
+  return '';
+}
+
 type Item = { version: string } & Pick<Declaration, 'name' | 'target'>;
 
 /** An item under one condition, with the place in the file of what gives it the version. */
@@ -173,10 +188,8 @@ function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
       const update = item['@_Include'] === undefined;
       const names = item[update ? '@_Update' : '@_Include'];
       if (typeof names !== 'string') continue;
-      const written =
-        item['@_VersionOverride'] ?? item.VersionOverride ?? item['@_Version'] ?? item.Version;
       // A version without its condition would seem to hold everywhere.
-      const version = typeof written === 'string' && whole !== null ? written : '';
+      const version = whole === null ? '' : itemVersion(item);
       const target = whole ?? '';
       for (const part of names.split(';')) {
         const name = itemName(tag, part);

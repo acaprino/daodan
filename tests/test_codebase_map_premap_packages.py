@@ -765,12 +765,17 @@ def test_project_files_carry_the_project_s_version_or_the_central_one(tmp_path):
 
 def test_an_item_that_has_a_version_for_each_condition_has_none_that_the_reader_chooses(tmp_path):
     """MSBuild takes a condition on the version inside an item too: it alone knows which of the two holds."""
-    both = "".join(f"<Version Condition=\"'$(TargetFramework)' == 'net{major}.0'\">{major}.0.1</Version>" for major in (8, 9))
+    first, second = (f"<Version Condition=\"'$(TargetFramework)' == 'net{major}.0'\">{major}.0.1</Version>" for major in (8, 9))
     assert _versions(tmp_path, {"App/App.csproj": "<Project><ItemGroup>"
-                                f'<PackageReference Include="Kit">{both}</PackageReference>'
+                                f'<PackageReference Include="Kit">{first}{second}</PackageReference>'
+                                f'<PackageReference Include="Default"><Version>1.0.0</Version>{second}</PackageReference>'
+                                f'<PackageReference Include="Attribute" Version="1.0.0">{second}</PackageReference>'
                                 '<PackageReference Include="Plain"><Version>1.2.3</Version></PackageReference>'
+                                # Without a condition the last one holds: MSBuild reads the attribute, then the elements.
+                                '<PackageReference Include="Last" Version="1.0.0"><Version>2.0.0</Version></PackageReference>'
                                 "</ItemGroup></Project>"}, project_files) == {
-        ("nuget", "Kit", "App/App.csproj"): None, ("nuget", "Plain", "App/App.csproj"): "1.2.3"}
+        **{("nuget", name, "App/App.csproj"): None for name in ("Kit", "Default", "Attribute")},
+        ("nuget", "Plain", "App/App.csproj"): "1.2.3", ("nuget", "Last", "App/App.csproj"): "2.0.0"}
 
 
 def _items(*rows):
