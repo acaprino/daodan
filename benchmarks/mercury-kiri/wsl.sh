@@ -9,8 +9,7 @@
 # WSL shuts a distribution down 15 seconds after its last wsl.exe ends, whatever still runs in it: `instanceIdleTimeout`
 # in https://learn.microsoft.com/windows/wsl/wsl-config. A list that outlives the terminal has a wsl.exe of its own:
 #
-#   Start-Process -WindowStyle Hidden wsl.exe ('-u root -- bash /root/mercury-kiri/driver/benchmarks/mercury-kiri/' +
-#     'wsl.sh run /root/mercury-kiri/pairs.txt')
+#   Start-Process -WindowStyle Hidden wsl.exe '-u root -e bash /root/mercury-kiri/wsl.sh run /root/mercury-kiri/pairs.txt'
 set -euo pipefail
 umask 022 # Kiri refuses a folder that others can write
 
