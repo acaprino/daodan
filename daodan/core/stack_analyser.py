@@ -22,9 +22,9 @@ from pathlib import Path
 from daodan.core import confinement
 from daodan.core.analysis_services import Gap
 
-VERSION = "1.27.6-daodan.44"
+VERSION = "1.27.6-daodan.45"
 ARCHIVE = Path(__file__).resolve().parents[1] / "data" / "mercury.tgz"
-SHA256 = "367606260e514528d849b8f6ac7fef04794040a86dd3b8c1021153afeb7cb6d6"  # of the `.tgz` above
+SHA256 = "0311b892587c9a73073ebf39b355c9b093c62a2b472b1c1bc2382eb27fa0f602"  # of the `.tgz` above
 PROGRAM = "package/dist/cli.mjs"  # in the archive
 ECOSYSTEMS = {"npm": "npm", "python": "pypi", "rust": "crates", "golang": "go", "ruby": "rubygems", "php": "composer",
               "docker": "docker", "githubAction": "github-actions", "terraform": "terraform",
