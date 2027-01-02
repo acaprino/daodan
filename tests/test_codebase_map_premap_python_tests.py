@@ -72,6 +72,21 @@ def test_pytest_among_the_declared_dependencies_declares_it(tmp_path):
          "declared_in": "poetry/pyproject.toml#tool.poetry.group.dev.dependencies"}]
 
 
+def test_a_list_that_a_dot_folder_keeps_is_for_the_tests_of_the_folder_above(tmp_path):
+    """pytest enters no folder whose name starts with a dot (`norecursedirs`), so a requirements file there names no
+    suite of its own. What it lists is installed from its own folder, after a list the project keeps beside its tests."""
+    found = declared(tmp_path, {
+        "pyproject.toml": '[project]\nname = "a"\n[tool.pytest.ini_options]\n', "tests/test_a.py": TEST,
+        ".github/requirements-test.txt": "pytest\n",
+        "svc/pyproject.toml": '[project]\nname = "b"\n[dependency-groups]\ndev = ["pytest"]\n',
+        "svc/.github/requirements/test.txt": "pytest\n"})
+    assert found == [
+        {"root": ".", "runner": "pytest", "declared_in": "pyproject.toml#tool.pytest.ini_options", "args": [],
+         "deps": {"declared_in": ".github/requirements-test.txt", "requirements": ["-r requirements-test.txt"]}},
+        {"root": "svc", "runner": "pytest", "declared_in": "svc/pyproject.toml#dependency-groups.dev", "args": [],
+         "deps": {"declared_in": "svc/pyproject.toml#dependency-groups.dev", "groups": ["dev"]}}]
+
+
 def test_the_reader_leaves_tox_environment_resolution_to_the_model(tmp_path):
     """Only direct dependency groups are available before tox evaluates the environments."""
     found = declared(tmp_path, {
