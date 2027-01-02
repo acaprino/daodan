@@ -1270,12 +1270,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   **Example.** A Windows job of the shop works in `D:\a\shop` and sets .NET up. Daodan takes no version from it. With
   `src\app` it takes the version for the folder `src/app`.
 - **A composite action of the project runs in the job that calls it (2 January 2027).** GitHub runs its steps there
-  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the version one
-  of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two names of an action of
-  this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the rules of the job: its
-  system, its folder, its conditions. An input has the value the caller writes, else its default. The version is stated by
-  the file that writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An
-  action that no job calls states no version.
+  ([metadata syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/metadata-syntax)), so the
+  version one of them sets up is a version of the job. `workflow_linux.mjs` opens `./folder` and `$/folder`, the two
+  names of an action of this repository, and adds its steps to the one that calls it (`daodanSteps`). They follow the
+  rules of the job: its system, its folder, its conditions. An input has the value the caller writes, else its default.
+  It is a text, so `if: inputs.legacy` is false only where that text is empty. The version is stated by the file that
+  writes it: the action, or the workflow for a value it passes. A value that the CI computes is a gap. An action that
+  no job calls states no version.
 
   **Example.** The shop's `.github/actions/prepare/action.yml` sets up Python 3.13, and the test job on Ubuntu says
   `uses: ./.github/actions/prepare`. The map has Python 3.13, stated by the action. When the action takes the version from
