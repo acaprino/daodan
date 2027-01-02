@@ -40,7 +40,7 @@ ALLOWED = {
     "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2,
     "premap/mercury_ci.py": 1,  # the line of Node's log that names the error
     "premap/mercury_ci_files.py": 1,  # the file names each CI manager takes, as the archive's dictionary writes them
-    "premap/mercury_manifests.py": 6,  # a PHP extension, an image's tag and digest, a Dockerfile's name
+    "premap/mercury_manifests.py": 5,  # a PHP extension, an image's tag, the release a Feature installs
     "premap/sbt.py": 2, "premap/uv.py": 1,
     "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
     "premap/module_graph.py": 1,  # the digest of an image, as Docker's own pattern reads it: an identifier
