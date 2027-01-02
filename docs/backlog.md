@@ -162,6 +162,16 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   passo o se non eseguirlo dopo `clone-node` (`container.own`, `node_preparation.clone`). Anche `tool_phase` chiude con lo
   stesso `chown`. Pulito quando la [prova in Kiri](../benchmarks/mercury-kiri/native/test_06_copertura.py) trova `tsc` e i
   pacchetti installati nei quattro progetti.
+- **La CI prima del file del progetto.** Un file del progetto e un lavoro della CI possono chiedere, per la stessa cartella,
+  due versioni diverse di uno strumento. Oggi vince la CI, perché il suo lettore ha un rango più alto: era così già prima
+  della `.44`. Nel corpus, il 2 gennaio 2027, cambia la scelta in due progetti: `heroui` prende Node 24 e non il 22.22.2 di
+  `.nvmrc`, `primer-react` prende 24 da tre workflow generati e non 26.4.0. In entrambi 24 rispetta `engines`. Non si
+  corregge ora perché cambia la versione con cui si prepara un progetto. Pulito quando `preparation._requests` e
+  `module_derive.attach_toolchains` mettono le righe della CI dopo i file della stessa cartella, e una prova in Kiri prepara
+  i due progetti con la versione di `.nvmrc`.
+
+  **Esempio.** Il negozio ha 22 in `.nvmrc` e un lavoro su Ubuntu con Node 20. Daodan mostra e installa 20, e una lacuna
+  nomina il 22.
 - **Due perimetri per la documentazione.** Il passo 1 etichetta come documentazione `docs/`, `examples/` e `samples/` in
   cima al progetto. Mercury e il controllo delle dipendenze saltano quei file, i lettori del passo 4 li leggono. Per
   `wallabag`, che è PHP, la preparazione chiede così Go 1.22.5 (`doc/go.mod`), per `gh-dash` Node 20 e pnpm 10.14.0
