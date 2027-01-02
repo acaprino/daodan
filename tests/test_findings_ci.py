@@ -892,9 +892,23 @@ def test_the_version_only_a_windows_or_macos_job_sets_up_is_the_projects():
         ("dotnet", "9.0.x", f"{release}#jobs.win.steps.0", "."), ("dotnet", "9.0.x", f"{release}#jobs.mac.steps.0", ".")]
 
 
-def test_the_folder_of_a_windows_job_is_one_of_the_checkout():
-    job = setup("dotnet", "9.0.x", system=False) | {"defaults": {"run": {"working-directory": ".\\src\\app"}}}
-    assert setups((CI, {"jobs": {"win": job}})) == [("dotnet", "9.0.x", f"{CI}#jobs.win.steps.0", "src/app")]
+@pytest.mark.parametrize("folder, root", [
+    (".\\src\\app", "src/app"), ("src/app", "src/app"), ("D:\\a\\shop", None), ("D:shop", None), ("\\shop", None),
+    ("\\\\host\\share\\shop", None), ("/Users/runner/shop", None), ("..\\shop", None), ("src\\..\\..\\shop", None),
+])
+def test_the_folder_of_a_windows_job_is_one_of_the_checkout(folder, root):
+    """A drive, a share and an absolute path are none, as they are none for a Linux job: no version comes from there."""
+    job = setup("dotnet", "9.0.x", system=False) | {"defaults": {"run": {"working-directory": folder}}}
+    assert setups((CI, {"jobs": {"win": job}})) == (
+        [("dotnet", "9.0.x", f"{CI}#jobs.win.steps.0", root)] if root else [])
+
+
+def test_an_absolute_windows_folder_is_none_of_the_checkout_on_a_runner_of_the_persons_own():
+    """The system of such a runner is not known, and the record says the version was not taken."""
+    job = setup("dotnet", "9.0.x", system=None) | {"defaults": {"run": {"working-directory": "D:\\a\\shop"}}}
+    facts, gaps = workflows((CI, {"jobs": {"own": job}}))
+    assert "toolchains" not in facts
+    assert [gap["path"] for gap in gaps] == [f"{CI}#jobs.own.steps.0"]
 
 
 def test_a_job_that_github_never_runs_names_no_version():

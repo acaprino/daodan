@@ -805,8 +805,8 @@ def _setup_tools(rel, doc, gaps):
                 continue
             place = f"{rel}#jobs.{name}.steps.{index}"
             folder = str(step.get("working-directory") or _directory(job) or _directory(doc) or ".")
-            path = (PureWindowsPath if elsewhere else PurePosixPath)(folder)
-            norm = posixpath.normpath(path.as_posix())
+            windows = PureWindowsPath(folder)  # its anchor is a drive, a share or a root, the root of Linux too
+            norm = posixpath.normpath(windows.as_posix() if elsewhere else folder)
             uses = _action(str(step.get("uses") or ""))
             script = step.get("run")
             if not foreign and isinstance(script, str) and ("${{" in script or (
@@ -825,7 +825,7 @@ def _setup_tools(rel, doc, gaps):
             if text is not None and (
                     not isinstance(version, (str, int, float)) or isinstance(version, bool) or
                     "${{" in text or "\n" in text or "\r" in text or
-                    "${{" in norm or norm.startswith("/") or norm == ".." or norm.startswith("../")):
+                    "${{" in norm or windows.anchor or norm == ".." or norm.startswith("../")):
                 if not foreign:
                     gaps.append({"kind": "model_partial", "path": place,
                                  "detail": "Computed setup version or directory. Check the resolved workflow inputs."})
