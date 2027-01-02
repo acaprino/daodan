@@ -1,9 +1,10 @@
+import { renovateConfig } from '../../managerFiles.js';
 import { register } from '../../register.js';
 
 register({
   tech: 'renovate',
   name: 'Renovate',
   type: 'ci',
-  files: ['.renovaterc.json', '.renovaterc', 'renovate.json', 'renovate.json5'],
+  files: renovateConfig,
   dependencies: [{ type: 'npm', name: 'renovate' }],
 });

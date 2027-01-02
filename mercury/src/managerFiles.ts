@@ -8,6 +8,18 @@ const yaml = (name: string): string[] => [name + '.yaml', name + '.yml'];
 // pip fixes no name for a requirements file: these are the names of the `pip_requirements` manager, and the Python
 // reader opens the same ones.
 export const requirementsName = /(?:^|\/)[\w-]*requirements(?:[-._]\w+)?\.(?:txt|pip)$/;
+// The names Renovate looks for its configuration under (`configFileNames` in its lib/config/app-strings.ts), at the root
+// and in the folder of a platform. `package.json`, which holds it under a key, tells nothing by its name. The rule that
+// recognizes Renovate has the same list.
+export const renovateConfig = [
+  '.renovaterc',
+  '.renovaterc.json',
+  '.renovaterc.jsonc',
+  '.renovaterc.json5',
+  'renovate.json',
+  'renovate.jsonc',
+  'renovate.json5',
+];
 const gitlab = yaml('.gitlab-ci');
 const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   ansible: [/(?:^|\/)tasks\/[^/]+\.ya?ml$/],
@@ -128,7 +140,7 @@ const selectors: Partial<Record<keyof typeof managers, FileSelector[]>> = {
   puppet: ['Puppetfile'],
   pyenv: ['.python-version'],
   quadlet: [/\.(?:container|image|volume)$/],
-  'renovate-config': ['.renovaterc', /(?:^|\/)(?:\.renovaterc|renovate)\.json[5c]?$/],
+  'renovate-config': renovateConfig,
   'ruby-version': ['.ruby-version'],
   'runtime-version': ['runtime.txt'],
   'rust-toolchain': ['rust-toolchain', 'rust-toolchain.toml'],
