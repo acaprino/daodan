@@ -16,9 +16,9 @@ from xml.parsers import expat
 from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.manifest_syntax import tree, xml
-from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS, every, package_items
+from daodan.core.premap.dotnet import CENTRAL, GLOBAL, PROJECTS, both, package_items, shared_versions
 
-NAME, VERSION, RANK = "project-files", "daodan/premap/v10", "reader"
+NAME, VERSION, RANK = "project-files", "daodan/premap/v11", "reader"
 # The framework a project targets is `dotnet-target`: `dotnet` is the SDK that builds it (`global.json`).
 MSBUILD = {"TargetFramework": "dotnet-target", "TargetFrameworks": "dotnet-target", "LangVersion": "c#"}
 SWIFT = "Package.swift"
@@ -29,15 +29,23 @@ PROJECT_FILES = {"swiftpm": SWIFT, "dotnet": (*(f"*{suffix}" for suffix in PROJE
 def _central(text: str) -> dict[str, list[dict]]:
     """A `Directory.Packages.props`' `PackageVersion`s: name (casefolded) -> one row for each condition."""
     try:
-        return {name: rows for (_, name), rows in package_items(*xml(text), "PackageVersion").items()}
+        return {name: shared for (_, name), rows in package_items(*xml(text), "PackageVersion").items()
+                if (shared := shared_versions(rows))}
     except (ValueError, expat.ExpatError):
         return {}
 
 
-def _supplied(row: dict, central: list[dict]) -> list[dict]:
-    """A reference without a version of its own, with each version that the central file gives it, and its condition."""
-    return [{**row, "version": one.get("version", ""), "target": every([each["target"] for each in (row, one) if "target" in each])}
-            for one in central]
+def _supplied(rows: list[dict], central: list[dict]) -> list[dict]:
+    """A project's references to a package: one without a version of its own has each that the central file gives it, where
+    both conditions hold. Of several conditions on each side most exclude each other, and only MSBuild knows which."""
+    if len(rows) > 1 and len(central) > 1:
+        return rows
+    given = []
+    for row in rows:
+        asked = [] if "version" in row else [(one, both(row.get("target", ""), one.get("target", ""))) for one in central]
+        given += [{**row, "version": one.get("version", ""), "target": target} for one, target in asked
+                  if target is not None] or [row]
+    return given
 
 
 def _nearest(rel: str, centrals: dict[str, dict]) -> dict[str, list[dict]]:
@@ -63,7 +71,7 @@ def _msbuild(rel: str, text: str, toolchains: list, packages: list, gaps: list, 
             continue
         seen.add(name)
         if kind == "PackageReference" and name in central:  # central package management
-            rows = [given for row in rows for given in ([row] if "version" in row else _supplied(row, central[name]))]
+            rows = _supplied(rows, central[name])
         # A reference without a version says no more than the conditions that give it one.
         rows = [row for row in rows if row.get("version") or row.get("target")] or rows
         packages += [{"ecosystem": "nuget", "name": row["name"], "declared_in": f"{rel}#L{row['line']}",

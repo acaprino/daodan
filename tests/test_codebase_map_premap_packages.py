@@ -660,6 +660,11 @@ def _read(central, project) -> dict:
      _items('<PackageReference Include="Kit" />'),
      [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", f"!({NET8})", 2)],
      [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", f"!({NET8})", 2)]),
+    # MSBuild takes the first branch whose condition holds: each keeps the one it writes, the last the negation of them all.
+    ("<Project />", f'<Project><Choose><When Condition="{NET8}"><ItemGroup><PackageReference Include="Kit" Version="8.0.1" /></ItemGroup></When>\n'
+                    f'<When Condition="{NET9}"><ItemGroup><PackageReference Include="Kit" Version="9.0.0" /></ItemGroup></When>\n'
+                    '<Otherwise><ItemGroup><PackageReference Include="Kit" Version="10.0.0" /></ItemGroup></Otherwise></Choose></Project>',
+     [], [("Kit", "8.0.1", NET8, 1), ("Kit", "9.0.0", NET9, 2), ("Kit", "10.0.0", f"!({NET8}) and !({NET9})", 3)]),
     # A project that gives its own version to a reference, in a group with a condition.
     ("<Project />", '<Project><ItemGroup><PackageReference Include="Kit" /></ItemGroup>\n'
                     f'<ItemGroup Condition="{NET8}">\n<PackageReference Update="Kit" Version="8.0.1" /></ItemGroup></Project>',
@@ -668,6 +673,15 @@ def _read(central, project) -> dict:
     (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />'),
      _items("<PackageReference Include=\"Kit\" Condition=\"'$(CI)' == ''\" />"),
      [("Kit", "8.0.1", NET8, 2)], [("Kit", "8.0.1", f"('$(CI)' == '') and ({NET8})", 2)]),
+    # Two conditions in each file: most pairs exclude each other, and no version is given to either reference.
+    (_items(f'<PackageVersion Include="Kit" Version="8.0.1" Condition="{NET8}" />',
+            f'<PackageVersion Include="Kit" Version="9.0.0" Condition="{NET9}" />'),
+     _items(f'<PackageReference Include="Kit" Condition="{NET8}" />', f'<PackageReference Include="Kit" Condition="{NET9}" />'),
+     [("Kit", "8.0.1", NET8, 2), ("Kit", "9.0.0", NET9, 3)], [("Kit", None, NET8, 2), ("Kit", None, NET9, 3)]),
+    # More versions than each project below can repeat: the central file alone says them.
+    (_items(*(f"<PackageVersion Include=\"Kit\" Version=\"1.0.{i}\" Condition=\"'$(Kit)' == '{i}'\" />" for i in range(40))),
+     _items('<PackageReference Include="Kit" />'),
+     [("Kit", f"1.0.{i}", f"'$(Kit)' == '{i}'", i + 2) for i in range(40)], [("Kit", None, None, 2)]),
     # MSBuild alone knows the value: the request stays, with its condition and no version.
     ("<Project />", _items(f'<PackageReference Include="Kit" Version="$(KitVersion)" Condition="{NET8}" />'),
      [], [("Kit", None, NET8, 2)]),
@@ -675,9 +689,54 @@ def _read(central, project) -> dict:
     (_items('<PackageVersion Include="Kit" Version="1.2.3" Condition="true" />',
             """<PackageVersion Include="Kit" Version="1.0.0" Condition="'false'" />"""),
      _items('<PackageReference Include="Kit" />'), [("Kit", "1.2.3", None, 2)], [("Kit", "1.2.3", None, 2)]),
-], ids=["central alternatives", "branches", "an update", "two conditions", "an expression", "literal conditions"])
+], ids=["central alternatives", "branches", "three branches", "an update", "two conditions", "two conditions in each file",
+        "too many central alternatives", "an expression", "literal conditions"])
 def test_each_condition_of_an_msbuild_file_has_its_version_and_none_is_chosen(central, project, given, asked):
     assert _read(central, project) == {"Directory.Packages.props": given, "App/App.csproj": asked}
+
+
+def test_a_condition_longer_than_daodan_reads_leaves_its_package_without_it_and_its_version():
+    def long(length):
+        return "'$(Kit)' == '" + "k" * (length - 14) + "'"
+
+    project = _items(f'<PackageReference Include="Kept" Version="1.0.0" Condition="{long(512)}" />',
+                     f'<PackageReference Include="Long" Version="1.0.0" Condition="{long(513)}" />',
+                     f'</ItemGroup><ItemGroup Condition="{long(300)}">',
+                     f'<PackageReference Include="Nested" Version="1.0.0" Condition="{long(300)}" />',
+                     f'<PackageReference Remove="Kept" Condition="{long(300)}" />')
+    assert _read("<Project />", project)["App/App.csproj"] == [
+        ("Kept", "1.0.0", long(512), 2), ("Long", None, None, 3), ("Nested", None, None, 5)]
+
+
+def _branch(i, content=""):
+    return f"<When Condition=\"'$(Kit)' == '{i}'\"><ItemGroup>{content}</ItemGroup></When>"
+
+
+def _kit(i, condition="true"):
+    return f'<PackageReference Include="Kit{i}" Version="1.0.0" Condition="{condition}" />'
+
+
+@pytest.mark.parametrize("rows", [
+    f"<Choose>{''.join(_branch(i, _kit(i)) for i in range(1000))}</Choose>",
+    f"<Choose>{''.join(map(_branch, range(1000)))}<Otherwise><ItemGroup>{''.join(map(_kit, range(1000)))}</ItemGroup></Otherwise></Choose>",
+    f"<ItemGroup Condition=\"'$(Kit)' == '{'k' * 50_000}'\">"
+    + "".join(_kit(i, f"'$(CI)' == '{i}'") for i in range(1000)) + "</ItemGroup>",
+], ids=["its branches", "its last branch", "a group with a long condition"])
+def test_the_packages_of_a_project_have_less_text_than_its_file(rows):
+    """A file of an untrusted repository: a condition that went with every package below it would grow with its square."""
+    found = _read("<Project />", f"<Project>{rows}</Project>")["App/App.csproj"]
+    assert len(found) == 1000 and len(json.dumps(found)) < len(rows)
+
+
+def test_the_updates_of_a_package_take_a_time_that_grows_with_their_file():
+    import time
+
+    rows = "".join(f"<PackageReference Include=\"Kit\" Version=\"1.0.0\" Condition=\"'$(Kit)' == '{i}'\" />" for i in range(20_000))
+    updates = "".join(f'<PackageReference Update="Kit" Version="2.0.{i}" />' for i in range(20_000))
+    start = time.perf_counter()
+    found = _read("<Project />", f"<Project><ItemGroup>{rows}{updates}</ItemGroup></Project>")["App/App.csproj"]
+    assert len(found) == 20_000 and {version for _, version, *_ in found} == {"2.0.19999"}
+    assert time.perf_counter() - start < 10
 
 
 @pytest.mark.parametrize("fields", ["Version=\"1.0.0\" Condition=\"'$(Feed)' == 'https://user:invented@packages.example.org/'\"",
