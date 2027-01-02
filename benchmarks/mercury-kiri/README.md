@@ -394,12 +394,12 @@ with the readers alone and step 9 without a catalogue.
 | `harlequin`, `mealie`, `bank-of-anthos` | 128, 85, 45 | Packages of `uv.lock` that no manifest declares | All there, with the locked version |
 | `fastapi-forge` | 25 | Declarations of a cookiecutter template, which is no TOML until it is rendered | `manifest_unreadable` gap |
 | `tqdm` | 9 | `.meta/requirements-build.txt` and `.meta/requirements-test.txt` | Missing before, there after |
-| `pdm` | 2 | URLs named by `#egg=` in a fixture | Missing before, there after |
-| `pdm` | 1 | `core`, a module of the project behind a `file:` URL. The name is deduced | A link between modules |
+| `pdm` | 2 | `pip` and `test-project`, two Git URLs with `#egg=` in a fixture. The old reader named the second after its repository. pip and the map call it `pep508-package` | Missing before, there after |
+| `pdm` | 1 | `extra`, from the text `extra == '{extra}'` in `src/pdm/models/setup.py`: a Python string, no requirement | Rightly gone |
 
-The names of `harlequin` match the record of its run one by one. For the others the same rule gives the recorded
-number. Without a container the old revision has none of the 295 either: its own walk left `.meta/` out too. Only
-its Renovate source, which read the whole checkout in the container, can have given them.
+The 295 names match the record of the runs one by one. Without a container the old revision has none of them
+either: its own walk left `.meta/` out too. Only its Renovate source, which read the whole checkout in the
+container, can have given them.
 
 What uv 0.11.28 and pip 26.3.1 do with them ran in Kiri on 2 January 2027:
 
