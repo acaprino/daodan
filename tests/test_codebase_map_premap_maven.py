@@ -426,6 +426,28 @@ def test_a_bom_manages_versions_and_only_the_modules_that_ask_for_a_library_use_
     assert not [g for g in record["gaps"] if g["kind"] == "manifest_partial"]
 
 
+@pytest.mark.parametrize("release, mark, own", [("1", "1", True), ("${project.version}", "${revision}", True), ("0.9", "0.9", False)],
+                         ids=["the one of the sources", "a property", "a published one"])
+def test_a_module_can_import_a_published_release_of_a_bom_of_the_project(tmp_path, release, mark, own):
+    """The BOM of the project is a module, and what it manages is used from the line of its pom. Maven takes another
+    release of it from a registry: that one is an external BOM, and the version it manages is not the one of the sources.
+    A mark has the release as its pom writes it, before a property has its value (`ModelProblemUtils.toId`)."""
+    files = {"pom.xml": pom("shop", "<packaging>pom</packaging><modules><module>shop-bom</module><module>api</module></modules>"),
+             "shop-bom/pom.xml": pom("shop-bom", managed(entry("org.invented", "core", "4.5", ""))),
+             "api/pom.xml": pom("api", managed(entry("com.acme", "shop-bom", release)) + "<dependencies>\n"
+                                + entry("org.invented", "core", "", "") + "</dependencies>\n")}
+    shown = ("org.invented:core", "4.5" if own else "4", f"com.acme:shop-bom:{mark}", 4)
+    record = read(tmp_path, files, "<projects>" + effective("shop", "/work", "<modules><module>shop-bom</module>"
+        "<module>api</module></modules>") + effective("shop-bom", "/work/shop-bom", "") + effective("api", "/work/api",
+        f"<dependencyManagement><dependencies>{library(*shown)}</dependencies></dependencyManagement>"
+        f"<dependencies>{library(*shown, 'com.acme:api:1')}</dependencies>") + "</projects>")
+    bom, asked = ("com.acme:shop-bom", "api/pom.xml#L4"), ("org.invented:core", "api/pom.xml#L7")
+    assert rows(record) == {("org.invented:core", "shop-bom/pom.xml#L4"): (None, "4.5"),
+                            **({} if own else {bom: ("bom", "0.9"), asked: (None, None)})}
+    assert {(p["name"], p["declared_in"]) for p in record["packages"] if LABEL in p["sources"]} == (
+        {("org.invented:core", "shop-bom/pom.xml#L4")} if own else {bom, asked})
+
+
 def test_the_model_states_the_release_in_force_over_the_one_the_pom_writes(tmp_path):
     """An active profile gives the property another value, in the effective pom too: the release Maven imported stays and
     the one this pom writes is the conflict. Where the model shows only another release of the BOM (a `-D` of
