@@ -1,13 +1,23 @@
-import { DockerfileParser, Run } from 'dockerfile-ast';
+import { Copy, DockerfileParser, Run } from 'dockerfile-ast';
 
 import { imageReference, imageRepository } from '../../../common/packageIdentity.js';
 import { Payload } from '../../../payload/index.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
+import type { Instruction } from 'dockerfile-ast';
 
 export const dockerfile =
   /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
+
+/** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */
+function origins(step: Instruction): string[] {
+  if (!(step instanceof Copy || step instanceof Run)) return [];
+  return step.getFlags().flatMap((flag) => {
+    const from = flag.getName() === 'mount' ? flag.getOption('from') : flag;
+    return from?.getName() === 'from' ? (from.getValue() ?? []) : [];
+  });
+}
 
 export const detectDockerfile: ComponentMatcher = async (files, provider) => {
   const group = new Payload({ name: null, folderPath: new Set<string>() });
@@ -26,6 +36,12 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
+    }
+    // BuildKit takes `from` for a stage, also one further down, and then for an image (dockerfile2llb's toCommand and
+    // detectRunMount). A number is a stage's position, and a variable there stops the build.
+    for (const reference of parsed.getInstructions().flatMap((step) => origins(step))) {
+      if (!stages.has(reference.toLowerCase()) && !/^\d*$|\$/.test(reference))
+        images.add(reference);
     }
 
     const component = new Payload({ name: file.name, folderPath: file.fp });
