@@ -857,6 +857,11 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `vendor/widget`. The row has a `replace` field, and the two rows have the same name and version, so the published one goes
   out of SCALIBR's list too (`mercury/scalibr/main.go`, [test](../../tests/test_stack_package_declarations.py)). After a
   change there, build the readers again with `mercury/scalibr/build.sh`.
+- **`[patch]` to a folder keeps the registry in the request (2 January 2027).** `cargo metadata` gives the registry as the
+  `source` of the request, and only `resolve.nodes[].deps[].pkg` names the crate of the folder. Without that link the map
+  had no edge, and step 9 asked to check a request that the project answers itself
+  ([tests](../../tests/test_cargo_resolution.py)). A simulated answer needs one for the patched folder too: Cargo refuses
+  `--locked` there and answers `--no-deps`.
 - **Go requirements after removing the external reader.** Filtering indirect requirements out of both
   Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
@@ -867,8 +872,10 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   A replacement in one member holds for every member, and a member is never replaced. One missing folder makes Go refuse
   the whole workspace: read its modules with `GOWORK=off`. Two members that replace one module differently make Go
   refuse it too, and there `go list -m` can succeed while `go list ./...` fails. For that module each member then follows
-  its own `go.mod`. Write each case with direct and with `// indirect` requests: cases with only the second form hid that
-  Mercury listed a member of the workspace as a published package. When a rule of Go changes, ask the real command in Kiri
+  its own `go.mod`. `go mod edit -json` reads a `go.mod` without a `module` line and prints an empty path: no module is
+  there. Only where that command fails is the path unknown, and the edges wait. Write each case with direct and with
+  `// indirect` requests: cases with only the second form hid that Mercury listed a member of the workspace as a published
+  package. When a rule of Go changes, ask the real command in Kiri
   with [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about
   three minutes.
 - **Go: a module that asks only for local ones still downloads (2 January 2027).** `go build` compiles the local modules

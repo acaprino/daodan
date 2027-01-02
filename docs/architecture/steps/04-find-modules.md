@@ -155,7 +155,12 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    A source that answers for every unit or gap of a kind at a path (`covers`) closes what the other sources state
    there: their units of that kind become `superseded` gaps and their gaps of that kind go (Gradle's model: the Java
    version of each build it configured); a `model_unit_missing` cover means the module graph asks that source for no
-   unit there (Gradle: a TestKit fixture among a configured project's resources).
+   unit there (Gradle: a TestKit fixture among a configured project's resources). It can also answer for every package
+   of a file, and the rows that the others read there leave the map (the go command: each `go.mod` it read).
+
+   **Example.** `examples/demo` is a member of the shop's Go workspace and replaces `wire` with a fork. Mercury does not
+   open that folder and lists `wire` for `app`. Go lists the fork, so the row of `wire` leaves the map. Where Go could
+   not read a `go.mod`, the rows of Mercury stay.
 
    **Example.** Daodan's own reader finds the name `shop` in a build file, and the build tool, asked in the
    container, answers `shop-api`. The module is called `shop-api`, because the tool knows what the build really

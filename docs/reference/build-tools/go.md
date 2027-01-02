@@ -55,19 +55,35 @@ For that module each member follows its own `go.mod`, as Go builds it with `GOWO
 workspace stay. **Example.** `api` replaces `example.org/codec` with `fork-a`, and `gen` replaces it with `fork-b`. The
 map gives `fork-a` to `api` and `fork-b` to `gen`.
 
+A `go.mod` without a `module` line is often an empty file that keeps its folder out of the module around it. No module
+can ask for it, so its gap keeps Go's reason and the links of the others stay. **Example.** `testdata/go.mod` is empty.
+`api` keeps its link to `lib`.
+
 A fast scan, which asks Go nothing, follows the same rules on the files, for direct and `// indirect` requirements. A
 module taken from a folder or from a member is no published package. A fork takes the place of the original. Its row
 keeps the path that `go.mod` requires as an alias, which also tells the technology. **Example.** `api` requires
 `example.org/codec` v1.0.0, a member of the workspace. The fast scan lists no published package for it. The full
 analysis also links `api` to its folder.
 
+**Example.** `api` requires `github.com/openai/openai-go` and replaces it with `example.org/openai-go` v1.2.1. The map
+lists `example.org/openai-go`, and OpenAI is still a technology of `api`.
+
 **Open:** Mercury opens no folder of examples, so a fast scan misses the `replace` of a member that is there. The full
 analysis has Go's answer for every `go.mod` that Go read. **Example.** `api` requires `example.org/wire`, and the
 member `examples/demo` replaces it with a fork. The fast scan lists the original, the full analysis lists the fork.
 
+**Open:** a [`tool` line](https://go.dev/ref/mod#go-mod-file-tool) makes a program a dependency of the module. Go writes
+`// indirect` beside its requirement when no package imports it, so Daodan does not count it among what the module asks
+for. **Example.** `api` has `tool example.org/gen/cmd/gen` and requires `example.org/gen` v1.0.0 `// indirect`. The
+inventory lists `gen` as indirect, and the dependencies of `api` leave it out.
+
 The restore is `go mod download` in each module, in the preparation
 ([Restore dependencies in the preparation](../../adr/2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).
 The execution runs with `GOPROXY=off`.
+
+A module with C code is prepared with a download also when only the local modules it builds ask for published ones.
+**Example.** `app` holds C code and requires only the folder `../codec`, which requires `example.org/wire`. The
+preparation downloads `wire` before it builds `app`.
 
 With no declaration mise installs the current stable Go release. A version in `go.mod` or `go.work` is a minimum.
 A bundled Go that satisfies the minimum can run these commands. A separate exact request takes precedence
