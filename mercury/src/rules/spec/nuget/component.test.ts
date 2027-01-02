@@ -261,6 +261,11 @@ async function references(...rows: string[]): Promise<Partial<Declaration>[]> {
   return found.map(({ path: _path, ...item }) => item);
 }
 
+/** A condition of this length. */
+function long(length: number): string {
+  return `'$(Kit)' == '${'k'.repeat(length - 14)}'`;
+}
+
 describe('package references of a project', () => {
   it('should declare one version for each condition, and choose none', async () => {
     expect(
@@ -285,7 +290,7 @@ describe('package references of a project', () => {
     ]);
   });
 
-  it('should give a branch the conditions of those that MSBuild tries before it', async () => {
+  it('should give a branch the condition that it writes, and the last one the negation of the others', async () => {
     expect(
       await references(
         '<Choose>',
@@ -297,8 +302,8 @@ describe('package references of a project', () => {
       )
     ).toStrictEqual([
       { name: 'Example.Kit', version: '8.0.1', target: net8 },
-      { name: 'Example.Kit', version: '9.0.0', target: `(!(${net8})) and (${net9})` },
-      { name: 'Example.Kit', version: '10.0.0', target: `(!(${net8})) and (!(${net9}))` },
+      { name: 'Example.Kit', version: '9.0.0', target: net9 },
+      { name: 'Example.Kit', version: '10.0.0', target: `!(${net8}) and !(${net9})` },
     ]);
   });
 
@@ -334,6 +339,73 @@ describe('package references of a project', () => {
       { name: 'Example.Versionless', version: '8.0.1', target: net8 },
     ]);
   });
+
+  it('should leave out the condition that is too long for Daodan to read, with the version that it gives', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        `  <PackageReference Include="Example.Kept" Version="1.0.0" Condition="${long(512)}" />`,
+        `  <PackageReference Include="Example.Long" Version="1.0.0" Condition="${long(513)}" />`,
+        '</ItemGroup>',
+        `<ItemGroup Condition="${long(300)}">`,
+        `  <PackageReference Include="Example.Nested" Version="1.0.0" Condition="${long(300)}" />`,
+        `  <PackageReference Remove="Example.Kept" Condition="${long(300)}" />`,
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Kept', version: '1.0.0', target: long(512) },
+      { name: 'Example.Long' },
+      { name: 'Example.Nested' },
+    ]);
+  });
+});
+
+function many(size: number, row: (i: number) => string): string {
+  return Array.from({ length: size }, (_, i) => row(i)).join('\n');
+}
+
+function kit(i: number, condition = 'true'): string {
+  return `<PackageReference Include="Example.Kit${i}" Version="1.0.0" Condition="${condition}" />`;
+}
+
+function branch(i: number, content = ''): string {
+  return `<When Condition="'$(Kit)' == '${i}'"><ItemGroup>${content}</ItemGroup></When>`;
+}
+
+describe('a large file of an untrusted repository', () => {
+  it.each([
+    { about: 'its branches', rows: `<Choose>${many(1000, (i) => branch(i, kit(i)))}</Choose>` },
+    {
+      about: 'its last branch',
+      rows: `<Choose>${many(1000, (i) => branch(i))}<Otherwise><ItemGroup>${many(1000, (i) => kit(i))}</ItemGroup></Otherwise></Choose>`,
+    },
+    {
+      about: 'a group with a long condition',
+      rows: `<ItemGroup Condition="'$(Kit)' == '${'k'.repeat(50_000)}'">${many(1000, (i) => kit(i, `'$(CI)' == '${i}'`))}</ItemGroup>`,
+    },
+  ])('should declare the packages of $about in less text than the file', async ({ rows }) => {
+    const found = await references(rows);
+
+    expect(found).toHaveLength(1000);
+    expect(JSON.stringify(found).length).toBeLessThan(rows.length);
+  });
+
+  it.each<{ about: string; file: string; text: string; last: Partial<Declaration> }>([
+    {
+      about: 'the updates of a package with many conditions',
+      file: 'App.csproj',
+      text: `<Project><ItemGroup>${many(40_000, (i) => `<PackageReference Include="Example.Kit" Version="1.0.0" Condition="'$(Kit)' == '${i}'" />`)}${many(40_000, (i) => `<PackageReference Update="Example.Kit" Version="2.0.${i}" />`)}</ItemGroup></Project>`,
+      last: { name: 'Example.Kit', version: '2.0.39999', target: "'$(Kit)' == '39999'" },
+    },
+  ])(
+    'should read $about in a time that grows with the file',
+    { timeout: 60_000 },
+    async ({ file, text, last }) => {
+      const found = await declared({ [file]: text });
+
+      expect(found.at(-1)).toStrictEqual({ path: file, ...last });
+    }
+  );
 });
 
 describe('global package references', () => {
