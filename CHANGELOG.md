@@ -3,6 +3,17 @@
 One section per release, newest first: `## <version>` and what changed for whoever uses the app. The section of the
 version the files hold is the release's notes on GitHub; the pull request into main is refused without it.
 
+## 0.2.1
+
+- C# calls to overloaded extension and generic methods point to the overload the compiler picks. The map no longer marks them as uncertain.
+- Python projects that use recent NumPy or SciPy no longer block the call analysis. Where the packages' types still stop it, Daodan reads the project again without them and says the result is partial.
+- TypeScript projects with an error in their configuration are indexed with what TypeScript can read, and the error is reported. Nuxt projects get the configuration Nuxt writes.
+- When an analyzer fails, is stopped or runs out of time, the map keeps the parts that were finished and says what is missing. Each analyzer has one time limit of four hours.
+- Bundled files written on one very long line no longer hold up the map.
+- Mercury keeps indirect Go requirements, respects which modules a Go workspace includes, and links npm overrides to the locked copies they change.
+- With a model configured, Daodan can ask it about addresses it found but could not assign, and checks the lines each answer cites.
+- The desktop app and bundled pages now use Sigrid 0.0.86.
+
 ## 0.2.0
 
 - Mercury links more direct dependencies to their locked versions in pnpm and Yarn projects. For uv projects, it follows platform conditions and requested extras when reading dependency paths.
