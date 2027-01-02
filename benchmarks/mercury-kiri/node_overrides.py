@@ -1,90 +1,187 @@
-"""Replay the missing npm rows against inert copies of the input files. See README for the layout."""
+"""Compare the npm overrides that Mercury relates to each unit with npm's own reading. README says how to run it.
+
+The units are those of the recorded Kiri analysis of each project, of every kind, so nothing here decides who owns a
+lockfile. What npm says comes from npm's published class (`mercury/benchmarks/npm-pairs.mjs`). Nothing of a project runs.
+"""
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 import csv
-from collections import Counter
 import hashlib
 import json
-from pathlib import Path
+import os
+from pathlib import Path, PurePosixPath
+import shutil
+import subprocess
 import sys
 import tempfile
 
 import yaml
 
-from daodan.core import premap, service_registry, snapshot, stack_recognition, technologies
+from daodan.core import mercury, modules, premap, service_registry, snapshot, stack_recognition, technologies
 from daodan.core.premap import npm_lock, stack_packages
 
-
-# Mercury .42 npmLocks on the 14 input pairs, before any unit attribution.
+HERE = Path(__file__).resolve().parent
+CASES = HERE.parent / "step4-baseline/cases"
+TABLE = HERE / "npm-overrides.csv"
+# The npm selections that Mercury .42 and the revision with Renovate read from the 14 lockfiles of the table.
 BASELINE = "44c4e9cd969f19a21116abd45a4ed621491829c76fa682987e0082ccbfa15231"
+INPUTS = {"package.json", ".npmrc", *npm_lock.SOURCES, *mercury.LOCKS}
+# A build relation that Daodan records nowhere, found by reading the source of the project.
+MISSING = {("spring-boot-admin", "maven-module"): "pom.xml runs npm here through frontend-maven-plugin"}
 
 
-def review(inputs: Path, work: Path) -> None:
-    with Path(__file__).with_name("npm-overrides.csv").open(encoding="utf-8") as stream:
-        rows = list(csv.DictReader(stream))
-    project, manifest = work / "project", work / "map/manifest.sqlite"
-    modules = {}
-    files = set()
-    for entry in rows:
-        case, kind = entry["case"], entry["unit_kind"]
-        key = case + "/" + entry["unit_id"]
-        lock = Path(case, entry["lockfile"])
-        site = lock.with_name("package.json")
-        files.update([lock, site])
-        # Only the previously recorded unit identities are supplied. Do not infer native builds from a file pair.
-        modules[key] = {"id": key, "kind": kind, "name": key, "provenance": "build",
-                        "paths": [site.parent.as_posix()], "files": [site.as_posix(), lock.as_posix()],
-                        "manifests": [site.as_posix()] if kind == "npm-package" else []}
-    for path in files:
-        dest = project / path
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        dest.write_bytes((inputs / "npm" / path).read_bytes())
-    for case in ("react-email", "umami"):
-        (project / case).mkdir()
-        for name in ("package.json", "pnpm-lock.yaml", "pnpm-workspace.yaml"):
-            (project / case / name).write_bytes((inputs / "pnpm" / case / name).read_bytes())
+def chain(rule):
+    return ">".join(s["name"] + ("@" + s["range"] if "range" in s else "") for s in rule["selector"])
 
+
+def copy(source: Path, project: Path, units: list) -> None:
+    """Only what the npm readers take, and the file that made each recorded unit."""
+    wanted = {unit["manifest"] for unit in units if unit.get("manifest")}
+    for folder, folders, files in os.walk(source):
+        folders[:] = [name for name in folders if name not in (".git", "node_modules")]
+        for name in files:
+            path = Path(folder, name)
+            rel = path.relative_to(source)
+            if (name in INPUTS or rel.as_posix() in wanted) and not path.is_symlink():
+                (project / rel).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(path, project / rel)
+
+
+def derive(source: Path, work: str, whole: bool = False) -> tuple:
+    """The facts of steps 3 and 4 that need no container, on the units that the recorded Kiri analysis found.
+
+    `whole` reads every file of the project, and otherwise only what the npm readers take."""
+    units = json.loads((CASES / f"{source.name}.json").read_text(encoding="utf-8"))["runnable_baseline"]
+    project, manifest = Path(work, source.name), Path(work, "map/manifest.sqlite")
+    if whole:
+        shutil.copytree(source, project, symlinks=True, ignore=shutil.ignore_patterns(".git", "node_modules", ".done"))
+    else:
+        project.mkdir()
+        copy(source, project, units)
     snapshot.read_project(project, manifest)
     stack = stack_recognition.ensure(manifest)
     facts = premap.write(manifest, sources=(npm_lock, stack_packages))
-    assert "stack-analyser" in stack["ran"] and not stack["gaps"], stack["gaps"]
-    assert not [g for g in facts["gaps"] if g["kind"] == "source_failed"]
+    assert "stack-analyser" in stack["ran"], (source.name, stack["gaps"])
+    broken = [g for g in facts["gaps"] if g["kind"] in ("source_failed", "evidence_malformed")]
+    assert not broken, (source.name, broken)
+    files = [p.relative_to(project).as_posix() for p in project.rglob("*") if p.is_file()]
+    graph = {"modules": [{"id": u["id"], "kind": u["kind"], "name": u["unit"], "provenance": u["provenance"],
+                          "paths": [u["root"]], "excluded": [], "evidence": [], "manifests": [u["manifest"]] if u.get("manifest") else []}
+                         for u in units]}
+    owners = {rel: modules.owners_of(graph, rel) for rel in files}
+    for module in graph["modules"]:
+        module["files"] = [rel for rel in files if module["id"] in owners[rel]]
     view = technologies.derive(manifest, service_registry.load(), facts, recognized=stack,
-                               inputs=("replay", str(project), ".", {"modules": list(modules.values())}))
-    pins = {m["id"]: m.get("resolved_libraries", ()) for m in view["modules"]}
-    declarations = {item["root"]: item for item in facts["node_declarations"]}
-    selections = sorted((r["path"], r["location"], r["name"], r["version"])
-                        for d in declarations.values() for r in d.get("locked", ()))
-    digest = hashlib.sha256(json.dumps(selections, separators=(",", ":")).encode()).hexdigest()
-    assert digest == BASELINE, (len(selections), digest)
-    locked = {(path, name, version) for path, _, name, version in selections}
-    counts = Counter()
-    for entry in rows:
-        case = entry["case"]
-        name = entry["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
-        lock = case + "/" + entry["lockfile"]
-        assert (lock, name, entry["previous_version"]) in locked, entry
-        found = [r for r in pins[case + "/" + entry["unit_id"]] if r["name"] == name and r["path"] == lock]
-        assert all(not r["direct"] and r.get("role") == "override" for r in found), entry
-        versions = sorted({r["version"] for r in found})
-        assert "|".join(versions) == entry["versions_in_unit"], (entry, versions)
-        if entry["unit_kind"] != "npm-package":
-            assert not found, entry
-            outcome = "other-unit"
-        elif entry["previous_version"] in versions:
-            outcome = "matched"
-        else:
-            outcome = "different-version" if versions else "unconfirmed"
-        assert outcome == entry["outcome"], (entry, outcome)
-        counts[outcome] += 1
-    print("npm slots", len(selections), dict(counts))
-    for case in ("react-email", "umami"):
-        expected = yaml.safe_load((project / case / "pnpm-workspace.yaml").read_text(encoding="utf-8"))["overrides"]
-        rules = declarations[case]["overrides"]
-        actual = {">".join(p["name"] + ("@" + p["range"] if "range" in p else "") for p in r["selector"]):
-                  r["version"] for r in rules}
-        assert actual == expected and not any("locations" in r for r in rules)
-        print(case, len(actual), "pnpm selectors")
+                               inputs=("replay", str(project), ".", graph))
+    return units, project, stack, facts, owners, view
+
+
+def study(source: Path) -> dict:
+    """What one project shows: the npm selections, both readings of the rules, and the releases linked to each unit."""
+    with tempfile.TemporaryDirectory() as work:
+        units, project, stack, facts, owners, view = derive(source, work)
+        declarations = facts.get("node_declarations", [])
+        # For npm's own class, each folder where npm is the package manager in use, and not one that Bun's lockfile governs.
+        locks = {d["root"]: row["path"] for d in declarations if d.get("manager", "npm") == "npm" for row in d.get("locked", ())}
+        answer = subprocess.run(["node", HERE.parents[1] / "mercury/benchmarks/npm-pairs.mjs", *locks], cwd=project,
+                                check=True, capture_output=True, text=True).stdout if locks else "{}"
+        npm = {locks[root]: found for root, found in json.loads(answer).items()}
+        pnpm = {(project / d["root"] / "pnpm-workspace.yaml"): d.get("overrides", ()) for d in declarations
+                if d.get("manager") == "pnpm"}
+        return {"units": units, "owners": {rel: found for rel, found in owners.items() if rel.endswith("package.json")},
+                "selections": sorted({(r["path"], r["location"], r["name"], r["version"])
+                                      for d in declarations for r in d.get("locked", ())}),
+                "npm": npm, "gaps": [g for g in stack["gaps"] if g["kind"].startswith("override_")],
+                "mercury": sorted({(rule["lock"], chain(rule), place) for d in declarations for rule in d.get("overrides", ())
+                                   if rule.get("lock") in locks.values() for place in rule["locations"]}),
+                "pnpm": [(path.parent.relative_to(project).as_posix(), sorted((chain(r), r["version"]) for r in rules), sorted(written.items())) for path, rules in
+                         pnpm.items() if path.is_file() and rules
+                         and (written := (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("overrides"))],
+                "pins": {m["id"]: [r for r in m.get("resolved_libraries", ()) if r["ecosystem"] == "npm"]
+                         for m in view["modules"]}}
+
+
+def check(case: str, found: dict, wrong: list) -> dict:
+    """Mercury's pairs are npm's, and each unit has those of the project it is built from. Returns them by unit and name."""
+    expected = {(lock, ">".join(p["rule"]), p["location"]) for lock, said in found["npm"].items()
+                for p in said["pairs"] if not p.get("elsewhere") and not p.get("kept")}
+    wrong += [(case, "only Mercury", *row) for row in sorted(set(found["mercury"]) - expected)]
+    wrong += [(case, "only npm", *row) for row in sorted(expected - set(found["mercury"]))]
+    built = defaultdict(set)
+    for unit in found["units"]:
+        if unit.get("manifest"):
+            built[unit["manifest"]].add(unit["id"])
+    governed = defaultdict(lambda: defaultdict(list))
+    for lock, said in found["npm"].items():
+        site = PurePosixPath(lock).with_name("package.json").as_posix()
+        for pair in said["pairs"]:
+            if (lock, ">".join(pair["rule"]), pair["location"]) in expected:
+                for unit in built[site] or found["owners"][site]:
+                    governed[unit][lock, pair["name"]].append(pair)
+    for unit in found["units"]:
+        mine = {(r["path"], r["location"], r["name"], r["version"]) for r in found["pins"].get(unit["id"], ())}
+        asked = {(lock, p["location"], p["name"], p["version"]) for (lock, _), pairs in governed[unit["id"]].items()
+                 for p in pairs}
+        by_rule = {(r["path"], r["location"], r["name"], r["version"]) for r in found["pins"].get(unit["id"], ())
+                   if r.get("role") == "override" and r["path"] in found["npm"]}
+        wrong += [(case, "not in " + unit["id"], *row) for row in sorted(asked - mine)]
+        wrong += [(case, "only in " + unit["id"], *row) for row in sorted(by_rule - asked)]
+    return governed
+
+
+def classify(row: dict, found: dict, governed: dict) -> dict:
+    """One row of the table: an association that the revision with Renovate had and the first Mercury had not."""
+    name = row["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
+    unit = next(u for u in found["units"] if u["id"] == row["unit_id"] and u["kind"] == row["unit_kind"])
+    site = PurePosixPath(row["lockfile"]).with_name("package.json").as_posix()
+    assert (row["lockfile"], name, row["previous_version"]) in {(p, n, v) for p, _, n, v in found["selections"]}, row
+    pairs = governed[unit["id"]].get((row["lockfile"], name), [])
+    builder = next(u for u in found["units"] if u["manifest"] == site)
+    related = {builder["id"], builder["unit"]} & {*unit["uses"], *unit["used_by"]}
+    if pairs:
+        kind = "recovered" if row["previous_version"] in {p["version"] for p in pairs} else "wrong-version"
+    elif (row["case"], row["unit_kind"]) in MISSING or related:
+        kind = "missing"
+    else:
+        kind = "wrong-attribution"
+    return {**{k: row[k] for k in ("case", "unit_kind", "unit_id")}, "unit_manifest": unit["manifest"],
+            **{k: row[k] for k in ("name", "previous_version", "lockfile")}, "classification": kind,
+            "governed_versions": "|".join(sorted({p["version"] for p in pairs})),
+            "rules": "|".join(sorted({">".join(p["rule"]) for p in pairs}))}
+
+
+def main(checkouts: Path) -> None:
+    with TABLE.open(encoding="utf-8") as stream:
+        rows = list(csv.DictReader(stream))
+    with ProcessPoolExecutor(4) as pool:
+        folders = sorted(p for p in checkouts.iterdir() if p.is_dir())
+        found = dict(zip([p.name for p in folders], pool.map(study, folders)))
+    wrong = []
+    governed = {case: check(case, said, wrong) for case, said in found.items()}
+    table = [classify(row, found[row["case"]], governed[row["case"]]) for row in rows]
+    with TABLE.open("w", encoding="utf-8", newline="") as stream:
+        writer = csv.DictWriter(stream, table[0], lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(table)
+    locks = {(row["case"], row["lockfile"]) for row in rows}
+    held = sorted((f"{case}/{p}", at, name, version) for case, said in found.items()
+                  for p, at, name, version in said["selections"] if (case, p) in locks)
+    digest = hashlib.sha256(json.dumps(held, separators=(",", ":")).encode()).hexdigest()
+    assert digest == BASELINE, (len(held), digest)
+    print("the", len(locks), "lockfiles of the table hold", len(held), "npm selections:", dict(Counter(r["classification"] for r in table)))
+    print(len(found), "projects,", sum(bool(s["npm"]) for s in found.values()), "with an npm lockfile:",
+          sum(len(s["selections"]) for s in found.values()), "npm selections,", sum(len(s["mercury"]) for s in found.values()),
+          "pairs of a rule and a release,", len(wrong), "differences")
+    for row in wrong:
+        print("DIFFERENT", *row)
+    print("refused by npm:", {c: r["error"] for c, s in found.items() for r in s["npm"].values() if "error" in r})
+    print("gaps:", dict(Counter(g["kind"] for s in found.values() for g in s["gaps"])))
+    for case, said in found.items():
+        for folder, mine, written in said["pnpm"]:
+            print(case, folder, len(mine), "of", len(written), "pnpm rules", "" if mine == written else
+                  f"only Mercury {sorted(set(mine) - set(written))} only the file {sorted(set(written) - set(mine))}")
+    sys.exit(1 if wrong else 0)
 
 
 if __name__ == "__main__":
-    with tempfile.TemporaryDirectory() as folder:
-        review(Path(sys.argv[1]), Path(folder))
+    main(Path(sys.argv[1]).resolve())

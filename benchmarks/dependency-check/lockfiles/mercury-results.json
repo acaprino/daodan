@@ -1,6 +1,6 @@
 {
-  "mercury": "1.27.6-daodan.43",
-  "sha256": "78065d5a2899d34738a6d343bb942619c7c858ec4cf333183541c726df21aa06",
+  "mercury": "1.27.6-daodan.44",
+  "sha256": "367606260e514528d849b8f6ac7fef04794040a86dd3b8c1021153afeb7cb6d6",
   "osv": "2.8.1",
   "cases": [
     {
@@ -132,9 +132,9 @@
       "checked_locked": 590,
       "reader_gaps": [],
       "direct_edges": 54,
-      "dev_only": 238,
+      "dev_only": 168,
       "osv_dev": 0,
-      "dev_symmetric_difference": 238
+      "dev_symmetric_difference": 168
     }
   ]
 }

@@ -122,7 +122,9 @@ evidence. The shared [version engine](../../../daodan/core/versions.py) compares
 #### Lockfiles
 
 Mercury's own readers give `npm_selections`, from the lockfiles of npm 7 and later, and `node_lockfiles`, from
-`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`.
+`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`. `node_overrides` holds the rules of `overrides` and `resolutions`, each
+with the file that declares it and, where the lockfile proves them, the `locations` of the releases it asked for
+([how each package manager is read](../../upstream-gaps.md#node-override-selectors)).
 [OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly, read
 24 other lockfile names, `pylock.*.toml` and what those refuse, such as a `pnpm-lock.yaml` of pnpm 8. For each file they
 read, `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `origins` says
