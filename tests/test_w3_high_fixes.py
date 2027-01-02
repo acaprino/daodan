@@ -450,13 +450,19 @@ def test_a6_java_vendor_pin_narrowing_and_node_version_rules():
 
 
 def test_the_projects_own_version_goes_before_an_images_whoever_read_it_first():
-    image = {"tool": "node", "version": "18", "declared_in": ".devcontainer/devcontainer.json"}
+    image = {"tool": "node", "version": "18", "declared_in": "Dockerfile"}
     native = {"tool": "node", "version": "20", "declared_in": ".github/workflows/ci.yml"}
     for stated in ([image, native], [native, image]):
         wanted, _ranges, gaps, _hosts = preparation._requests(stated)
         assert wanted == {"node": "20"}
         assert [(gap["kind"], gap["path"]) for gap in gaps] == [("toolchain_unavailable", image["declared_in"])]
     assert preparation._requests([image])[0] == {"node": "18"}  # alone, the image says it
+    # The developer's container is where the code is edited: another version there is no conflict.
+    editor = {**image, "declared_in": ".devcontainer/devcontainer.json"}
+    for stated in ([editor, native], [native, editor]):
+        wanted, _ranges, gaps, _hosts = preparation._requests(stated)
+        assert (wanted, gaps) == ({"node": "20"}, [])
+    assert preparation._requests([editor])[0] == {"node": "18"}
 
 
 # -------------------------------------------------------------------------------- A7: pkg-config missing-file path

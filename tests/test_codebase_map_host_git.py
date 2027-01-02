@@ -3,8 +3,8 @@
     PATH=/usr/bin:/bin python -B -m pytest -q -p no:cacheprovider tests/test_codebase_map_host_git.py
 
 The project is a partial clone with a sparse index: a command that needs an object its store does not hold fetches it,
-and each promisor remote names a program of the project for its transport. The control asks the same questions without
-Daodan's options and environment: a `git` that cleans the configuration first leaves no mark and proves nothing.
+and each promisor remote names a program of the project for its transport, and the fetch itself one for the password of a
+certificate. The control asks the same questions without Daodan's options and environment: a `git` that cleans the configuration first leaves no mark and proves nothing.
 """
 from __future__ import annotations
 
@@ -71,6 +71,9 @@ def hostile(tmp_path):
             "remote.ext.url": "ext::" + program("ext"), "protocol.ext.allow": "always",
             "remote.gitproxy.url": "git://shop.invalid/shop.git", "core.gitProxy": program("gitproxy"),
             "remote.nameless.url": "::x", "alias.remote-": "!" + program("nameless"),  # Git asks `git remote-` for it
+            # read before any transport is checked, and the password is asked before the network
+            "fetch.bundleURI": "https://shop.invalid/shop.bundle", "http.sslCert": (new / "cert.pem").as_posix(),
+            "http.sslCertPasswordProtected": "true", "credential.helper": "!" + program("bundle"),
             "remote.origin.url": "ssh://git@shop.invalid/shop.git"}.items():
         git(project, "config", "--local", name, value)
     for name in TRANSPORTS:
@@ -116,17 +119,19 @@ def command(argv: list[str]) -> str:
 
 @pytest.mark.parametrize("older", [False, True], ids=["this Git", "a Git without GIT_NO_LAZY_FETCH"])
 def test_no_question_to_git_runs_a_program_the_repository_names(hostile, monkeypatch, older):
-    """A Git older than the releases that read GIT_NO_LAZY_FETCH still fetches: GIT_ALLOW_PROTOCOL refuses every
-    transport before its program starts, whatever `protocol.<name>.allow` the project sets."""
+    """A Git older than the releases that read GIT_NO_LAZY_FETCH still starts a fetch: it ends before it reads an address,
+    and GIT_ALLOW_PROTOCOL refuses every transport, whatever `protocol.<name>.allow` the project sets."""
     project, work, marks = hostile
     real, asked = subprocess.run, []
 
     def run(argv, **options):
         if older:
-            options["env"] = dict(options["env"])
+            options["env"] = {**options["env"], "LC_ALL": "C"}
             del options["env"]["GIT_NO_LAZY_FETCH"]
         done = real(argv, **options)
         asked.append((argv, options, done.returncode))
+        if command(argv) != "fetch":  # the one Daodan asks for names its transports
+            assert "not allowed" not in str(done.stderr), "Git's own fetch went as far as its transport"
         return done
 
     monkeypatch.setattr(subprocess, "run", run)
@@ -135,13 +140,18 @@ def test_no_question_to_git_runs_a_program_the_repository_names(hostile, monkeyp
     assert sorted(path.name for path in marks.iterdir()) == []
     # Such a Git can also die while it writes to the fetch that was refused: Daodan then asks no further.
     assert {command(argv) for argv, *_ in asked} == QUESTIONS or any(code < 0 for *_, code in asked)
+    # Before Git 2.29 the name of the transport is all that stands between the project and its program.
+    allowed = {options["env"]["GIT_ALLOW_PROTOCOL"] for argv, options, _ in asked if command(argv) != "fetch"}
+    assert "" not in allowed and len(allowed) > 1
 
     for argv, options, _ in asked:
         plain = {name: value for name, value in (options.get("env") or os.environ).items() if name not in GUARDS}
-        subprocess.run([argv[0], *argv[1 + len(tree_scope.GIT_OPTIONS):]], **{**options, "env": plain})
+        while argv[1] == "-c":
+            argv = [argv[0], *argv[3:]]
+        subprocess.run(argv, **{**options, "env": plain})
         if not any(marks.iterdir()):  # the first question reads the index
             pytest.skip("this machine's Git runs no program of the repository even when asked plainly")
-    assert {path.name for path in marks.iterdir()} == {*TRANSPORTS, "fsmonitor"}
+    assert {path.name for path in marks.iterdir()} == {*TRANSPORTS, "fsmonitor", "bundle"}
 
 
 def test_no_question_writes_the_index_whose_hook_the_configuration_names(tmp_path):

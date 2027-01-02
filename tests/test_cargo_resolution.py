@@ -72,6 +72,10 @@ def workspace(crates, members, tables="", lock=True):
     return files, run
 
 
+# `[patch]` builds the folder's crate for `app`, while `other` still takes a release of crates.io with its name.
+PATCHED = {"app 0.1.0": ("app", {"widget 1.5": (None, "widget 1.5.0"), "other 1": (None, "other 1.0.0")}),
+           "widget 1.5.0": ("vendor/widget", {}), "other 1.0.0": (None, {"widget 0.9": (None, "widget 0.9.9")}), "widget 0.9.9": (None, {})}
+PATCH = 'exclude = ["vendor"]\n[patch.crates-io]\nwidget = { path = "vendor/widget" }\n'
 # Without a lock: `app` asks crates.io for the crate that `tool` takes from the workspace.
 UNLOCKED = {"app 0.1.0": ("app", {"widget 1.9": (None, None)}), "tool 0.1.0": ("tool", {"widget 1.5": ("widget", None)}),
             "widget 1.5.0": ("widget", {})}
@@ -80,6 +84,20 @@ UNLOCKED = {"app 0.1.0": ("app", {"widget 1.9": (None, None)}), "tool 0.1.0": ("
 def at_the_root(crates):
     """The same crates with `app` in the folder of the workspace."""
     return {crate: ("." if folder == "app" else folder, requests) for crate, (folder, requests) in crates.items()}
+
+
+def test_a_crate_that_patch_takes_from_a_folder_is_an_edge(tmp_path):
+    """Cargo keeps the registry as the source of the request. Only its graph says that it builds the folder's crate."""
+    from test_codebase_map_stack_recognition import snapshot_of
+
+    from daodan.core import modules, premap
+
+    files, run = workspace(PATCHED, ["app 0.1.0"], PATCH)
+    manifest = snapshot_of(tmp_path, files)
+    graph = modules.sync_with_premap(manifest, premap.write(manifest, sources=(cargo,), runner=run))
+    folder = {module["id"]: module["members"][0]["path"] for module in graph["modules"] if module["members"]}
+    assert [(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"] == [("app", "vendor/widget")]
+    assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
 
 
 def test_without_a_lock_the_folder_one_member_names_says_nothing_of_the_crate_another_asks_of_crates_io():

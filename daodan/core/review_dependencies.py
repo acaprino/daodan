@@ -60,7 +60,7 @@ def _packages(stack, manifests, ranges):
         roots = tuple(sorted(unit["paths"]))
         for field in ("libraries", "resolved_libraries"):
             for lib in unit.get(field, ()):
-                given = service_registry._split_declared_in(lib.get("version_from"))[0]
+                given, given_line = service_registry._split_declared_in(lib.get("version_from"))
                 for site in {lib.get("path"), given} & manifests:
                     eco, key, marker, target = versions.library_key(lib)
                     local, name = key if eco == "npm" else (key, key)
@@ -69,7 +69,7 @@ def _packages(stack, manifests, ranges):
                                             lib.get("optional"), lib.get("direct")))
                     # An archive or path request may carry no version. Its recorded declaration line
                     # is still evidence of contact with the diff, never a guess at a release.
-                    line = lib.get("line")
+                    line = lib.get("line") if site == lib.get("path") else given_line
                     if not lib.get("version") and line and any(r["start"] <= line <= r["end"] for r in ranges[site]):
                         touched.add(identity)
     return packages, touched

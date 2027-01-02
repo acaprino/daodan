@@ -87,10 +87,16 @@ def answers(files, commands):
     return out
 
 
-def read(files):
+def read(files, cgo=()):
+    """The reader's answer. `cgo`: the folders of the modules with a package in C too."""
     context = SimpleNamespace(inventory=SimpleNamespace(files=sorted(files)))
     commands = go.commands(context)
-    return go.read(context, commands, answers(files, commands))
+    results = answers(files, commands)
+    for command, result in zip(commands, results):
+        if command["cwd"] in cgo and " ".join(command["argv"][1:]) == PACKAGES:
+            result["stdout"] = json.dumps({"ImportPath": files[f"{command['cwd']}/go.mod"]["Module"]["Path"], "Name": "x",
+                                           "Dir": f"/work/{command['cwd']}", "CgoFiles": ["x.go"], "CFiles": ["x.c"]})
+    return go.read(context, commands, results)
 
 
 LIB, CODEC, WIRE, FORK = (f"example.org/{name}" for name in ("lib", "codec", "wire", "wire-fork"))
@@ -210,7 +216,7 @@ def check(manifest, record, files, edges, registry):
     assert {(folder[e["source"]], folder[e["target"]]) for e in graph["edges"] if e["kind"] == "declares"} == edges
     assert not [gap for gap in graph["gaps"] if gap["kind"] == "dependency_unresolved"]
     assert left(record.get("packages", ())) == registry
-    # Only a module that leaves a requirement to a registry names one.
+    # Only a module that leaves a requirement to a registry names one. None of the cases builds a local module that has some.
     assert {unit["root"] for unit in record["units"] if unit.get("registries")} == {line.split()[0] for line in registry}
 
 
@@ -259,6 +265,20 @@ def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_sta
     record = premap.write(manifest, sources=(go, stack_packages), runner=lambda commands, **_: answers(files, commands))
     [module] = technologies.ensure(manifest, facts=record)["modules"]
     assert {" ".join((lib["name"], lib["version"])): lib.get("id") for lib in module["libraries"]} == {fork: "openai", f"{WIRE} v1.1.0": None}
+
+
+def test_a_module_downloads_what_the_local_modules_it_builds_take_from_a_registry():
+    """`go build` of `app` compiles `lib` too, and with it the published module that only `lib` asks for. `plain` takes `bare` alone, which
+    asks for nothing."""
+    from daodan.core.indexers import clang
+
+    files = {"app/go.mod": mod("example.org/app", f"{CODEC} v1.0.0", replace=(f"{CODEC} => ../codec",)),
+             "codec/go.mod": mod(CODEC, f"{LIB} v1.0.0 indirect", replace=(f"{LIB} => ../lib",)), "lib/go.mod": mod(LIB, f"{WIRE} v1.1.0"),
+             "plain/go.mod": mod("example.org/plain", "example.org/bare v1.0.0", replace=("example.org/bare => ../bare",)),
+             "bare/go.mod": mod("example.org/bare")}
+    units = read(files, cgo=("app", "plain"))["facts"]["units"]
+    assert {unit["root"] for unit in units if unit.get("registries")} == {"app", "codec", "lib"}
+    assert {build["root"]: build.get("download") for build in clang.builds(units, (), None)} == {"app": True, "plain": None}
 
 
 def test_what_a_module_asks_for_comes_before_what_its_dependencies_need(tmp_path):

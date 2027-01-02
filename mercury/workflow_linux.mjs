@@ -20,7 +20,10 @@ class Context extends data.Dictionary {
 const status = new Map(['always', 'success', 'failure', 'cancelled'].map(name =>
   [name, {name, minArgs: 0, maxArgs: 0, call: () => new data.BooleanData(['always', 'success'].includes(name))}]));
 const events = typeof doc?.on === 'string' ? [doc.on] : Array.isArray(doc?.on) ? doc.on : Object.keys(doc?.on ?? {});
-const github = events.length === 1 && typeof events[0] === 'string' ? {event_name: events[0]} : {};
+// A reusable workflow has the `github` context of the workflow that calls it, its event too (docs.github.com, «Reusing workflow
+// configurations», «`github` context»): `workflow_call` is no event name. Beside other events the name is one of theirs or
+// the caller's, so it stays unknown as with any two events.
+const github = events.length === 1 && typeof events[0] === 'string' && events[0] !== 'workflow_call' ? {event_name: events[0]} : {};
 // Gitea names this context `gitea` too, Forgejo `forgejo` and `forge`: the same object (their `exprparser`).
 const contexts = {github, gitea: github, forgejo: github, forge: github};
 
