@@ -118,9 +118,8 @@ def checkout_home(project):
         return project
 
     def git(*args):
-        return subprocess.run([git_bin, *tree_scope.GIT_OPTIONS, "-C", str(project), *args], capture_output=True, text=True,
-                              encoding="utf-8", errors="replace", check=False, timeout=GIT_WAIT,
-                              stdin=subprocess.DEVNULL)
+        return tree_scope.run_git(git_bin, "-C", str(project), *args, text=True, encoding="utf-8", errors="replace",
+                                  check=False, timeout=GIT_WAIT, stdin=subprocess.DEVNULL)
 
     try:
         common = git("rev-parse", "--path-format=absolute", "--git-common-dir")
