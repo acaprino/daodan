@@ -10,9 +10,12 @@ build's Java version, which lives in build scripts only Gradle runs, are `toolch
 build's `gradle/gradle-daemon-jvm.properties` states it: its `toolchainVersion` and `toolchainVendor`; Gradle's model
 closes the build's gap where it configures the build (`premap.gradle`, `covers`). A `libs.*` accessor in a build
 script is the package `gradle/libs.versions.toml` of its build names: the catalog declares it, the script's line uses
-it (`used_in`). A plugin is the package of its id's artifact (`_marker`). A dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
-dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`) is one
-`manifest_partial` gap per script, with its lines: Gradle's model states only the platforms among them. The group, the
+it (`used_in`). A plugin is the package of its id's artifact (`_marker`). Every script of the project is read, one that
+another applies and an init script too. What a script leaves to Gradle is a `manifest_partial` gap by its cause, with the
+lines (`LEFT`): a dependency that is no literal coordinate, no use of the `libs` catalog and no project or file
+dependency (a map, an interpolated group or name, another catalog, a helper such as `kotlin("test")`), one in a
+condition, a loop or a function, where a coordinate written in full is a package all the same, and a script it applies
+that the project does not hold: of these Gradle's model states only the platforms. The group, the
 artifact and the version of a pom's dependency can name a property of the same pom, its coordinates or its parent's. The
 ones that are a module of the project leave where its units do (`module_graph.external_packages`, `projects`). A BOM
 that `dependencyManagement` imports, in a profile too, is a package with `role` `bom`, never one for a library it manages,
@@ -22,8 +25,9 @@ Gradle and Maven models attach wrapper configuration to their own units.
 """
 from __future__ import annotations
 
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import PurePosixPath
+import posixpath
 import re
 from urllib.parse import urlsplit
 from xml.parsers import expat
@@ -47,8 +51,22 @@ COMPILER_FIELDS = ("release", "source", "target")
 CATALOG, CATALOGS = "gradle/libs.versions.toml", ".versions.toml"  # the one `libs` names, and the suffix of any
 POM, MANAGED = "pom.xml", "dependencyManagement/dependencies/dependency"
 PROFILED = f"profiles/profile/{MANAGED}"
-PROJECT_FILES = {"gradle": (*gradle.SETTINGS, *gradle.BUILDS, WRAPPERS["gradle"][0], DAEMON, f"*{CATALOGS}"),
+SCRIPTS = (".gradle", ".gradle.kts")
+PROJECT_FILES = {"gradle": (*(f"*{suffix}" for suffix in SCRIPTS), WRAPPERS["gradle"][0], DAEMON, f"*{CATALOGS}"),
                  "maven": (POM, WRAPPERS["maven"][0])}
+
+# What a script leaves to Gradle, by cause: the detail, with its lines, and the remedy.
+LEFT = {
+    gradle_syntax.UNREAD: (
+        "Dependencies at lines {} are not a literal coordinate or a use of the libs catalog: Gradle alone resolves them.",
+        "Declare the dependency as a literal coordinate or a libs catalog entry."),
+    gradle_syntax.CONDITIONAL: (
+        "Dependencies at lines {} are inside a condition, a loop or a function: Gradle alone knows whether they apply.",
+        "Declare the dependency outside it, or check that it applies to the build you analyze."),
+    gradle_syntax.APPLIED: (
+        "Scripts applied at lines {} are not among the project's: what they declare is missing.",
+        "Add the script to the project or declare its dependencies in a build script."),
+}
 
 
 def _marker(plugin: str) -> str | None:
@@ -324,7 +342,7 @@ def imported(context, rel: str, properties: dict, models: dict) -> tuple[list[di
 
 
 def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, accessors: dict | None = None,
-                     catalog: str | None = None, gaps: list | None = None) -> dict:
+                     catalog: str | None = None, left: dict | None = None) -> dict:
     def add(name: str, number: int | None, version: str | None = None, used: bool = False) -> None:
         if (name.casefold(), rel) in seen:
             return
@@ -340,27 +358,23 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
             raise ValueError(", ".join(errors))
         return _catalog(data, lines, add)
 
-    unread = []
-    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, unread):
+    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, left):
         if name := name if ":" in name else _marker(name):  # a plugin's id in a script
             add(name, line, version, alias is not None)
-    if unread and gaps is not None:
-        gaps.append({"kind": "manifest_partial", "path": rel, "cause": "dependency form not read",
-                     "detail": f"Dependencies at lines {', '.join(map(str, sorted(set(unread))))} are not a literal "
-                               "coordinate or a use of the libs catalog: Gradle alone resolves them.",
-                     "remedy": "Declare the dependency as a literal coordinate or a libs catalog entry."})
     return {}
 
 
 def run(context: FactContext) -> FactResult | None:
-    scripts, poms = [], []
+    scripts, others, poms = [], [], []
     for rel in context.inventory.files:
         base = PurePosixPath(rel).name
         if base in gradle.SETTINGS + gradle.BUILDS:
             scripts.append(rel)
+        elif base.endswith(SCRIPTS):  # one that another applies, or an init script
+            others.append(rel)
         elif base == POM:
             poms.append(rel)
-    if not scripts and not poms and not any(rel.endswith(CATALOGS) for rel in context.inventory.files):
+    if not scripts and not others and not poms and not any(rel.endswith(CATALOGS) for rel in context.inventory.files):
         return None
     toolchains, packages, gaps, seen = [], [], [], set()
     for rel in poms:
@@ -393,13 +407,19 @@ def run(context: FactContext) -> FactResult | None:
                 catalogs[rel[:-len(CATALOG)].rstrip("/") or "."] = (entries, rel)
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
-    for rel in scripts:
+    held, homes = {*scripts, *others}, {gradle._folder(rel) for rel in scripts}
+    for rel in (*scripts, *others):
         build = max((f for f in catalogs if inside(rel, f)), key=len, default=None)
-        text = context.inventory.text(rel)
+        text, left = context.inventory.text(rel), defaultdict(set)
         try:
-            _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), gaps=gaps)
+            _gradle_packages(rel, text, packages, seen, *catalogs.get(build, (None, None)), left=left)
+            # Gradle resolves the path against the folder of the project that the script configures (`Project.uri`)
+            left[gradle_syntax.APPLIED] |= {line for line, path in gradle_syntax.applied(rel, text) if not path or not any(
+                posixpath.normpath(posixpath.join(home, path)) in held for home in (gradle._folder(rel), *homes))}
         except (ValueError, LookupError) as error:
             gaps.append(_unread(rel, error))
+        gaps += [{"kind": "manifest_partial", "path": rel, "cause": cause, "remedy": LEFT[cause][1],
+                  "detail": LEFT[cause][0].format(", ".join(map(str, sorted(lines))))} for cause, lines in left.items() if lines]
     # Kotlin's plugins (not its libraries) share a compiler version within a catalog.
     kotlin = dict.fromkeys((item["declared_in"].partition("#")[0], item["version"]) for item in packages
                            if item["name"].startswith("org.jetbrains.kotlin.") and item["name"].endswith(".gradle.plugin")

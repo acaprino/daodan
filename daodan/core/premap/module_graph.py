@@ -222,11 +222,11 @@ def external_packages(graph: dict, packages: list[dict], units=(), poms=None) ->
             return True
         file = (package.get("declared_in") or "").partition("#")[0]
         eco, name = package["ecosystem"], _own(package["name"], package["ecosystem"])
-        if (eco, file, name) in local or package.get("role") == "bom" and (eco, name) in names:
+        if (eco, file, name) in local:
             return False
         if eco == "maven" and PurePosixPath(file).name == "pom.xml" and (built := (poms or {}).get(name)):
             return bool(package.get("version")) and None not in built and package["version"] not in built
-        return True
+        return package.get("role") != "bom" or (eco, name) not in names
 
     return [package for package in packages if external(package)]
 
