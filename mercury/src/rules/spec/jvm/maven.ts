@@ -16,13 +16,20 @@ function children(parent: undefined | XmlElement, key: string): XmlElement[] {
     .filter((item): item is XmlElement => !!item);
 }
 
-/**
- * What a pom declares: its dependencies, plugins, extensions and parent, and apart from them the BOMs it imports. A BOM
- * says the version of libraries that the project uses only where another element declares them.
- */
-export function mavenProject(
-  content: string
-): { name: string; dependencies: Dependency[]; boms: Dependency[] } | null {
+/** What a pom declares, each list as it writes it. */
+interface MavenProject {
+  name: string;
+  /** Its dependencies, plugins and extensions, and its parent, which is also `parent`. */
+  dependencies: Dependency[];
+  /** The BOMs it imports: each says the version of libraries that the project uses only where another element declares
+   * them. */
+  boms: Dependency[];
+  /** Those a profile imports: they say it only for the builds that activate the profile. */
+  conditionalBoms: Dependency[];
+  parent?: Dependency;
+}
+
+export function mavenProject(content: string): MavenProject | null {
   const root = element(
     parseProjectXml(content, {
       namespaces: ['http://maven.apache.org/POM/4.0.0', 'http://maven.apache.org/POM/4.1.0'],
@@ -30,14 +37,25 @@ export function mavenProject(
   );
   if (!root || typeof root.artifactId !== 'string') return null;
   const parent = element(root.parent);
+  const model: XmlElement = {
+    groupId: root.groupId ?? parent?.groupId,
+    artifactId: root.artifactId,
+    version: root.version ?? parent?.version,
+    'parent.groupId': parent?.groupId,
+    'parent.artifactId': parent?.artifactId,
+    'parent.version': parent?.version,
+  };
+  // Where Maven looks first wins (`AbstractStringBasedModelInterpolator.createValueSources`): the model under its two
+  // prefixes, the properties, the model with no prefix.
   const properties: XmlElement = {
+    ...model,
     ...element(root.properties),
-    'project.groupId': root.groupId ?? parent?.groupId,
-    'project.version': root.version ?? parent?.version,
-    'project.artifactId': root.artifactId,
-    'project.parent.groupId': parent?.groupId,
-    'project.parent.version': parent?.version,
-    'project.parent.artifactId': parent?.artifactId,
+    ...Object.fromEntries(
+      Object.entries(model).flatMap(([name, value]) => [
+        [`project.${name}`, value],
+        [`pom.${name}`, value],
+      ])
+    ),
   };
   function resolve(value: unknown): string {
     if (typeof value !== 'string') return '';
@@ -65,18 +83,20 @@ export function mavenProject(
 
   const dependencies: Dependency[] = [];
   const boms: Dependency[] = [];
+  const conditionalBoms: Dependency[] = [];
   function add(entry: XmlElement, defaultGroup?: string): void {
     dependencies.push(...stated(entry, defaultGroup));
   }
   // Maven imports the entries of type pom and scope import (`DefaultModelBuilder.importDependencyManagement`).
-  function addImports(holder: XmlElement): void {
+  function addImports(holder: XmlElement, into: Dependency[]): void {
     const managed = element(element(holder.dependencyManagement)?.dependencies);
     for (const entry of children(managed, 'dependency')) {
-      if (entry.type === 'pom' && entry.scope === 'import') boms.push(...stated(entry));
+      if (entry.type === 'pom' && entry.scope === 'import') into.push(...stated(entry));
     }
   }
-  if (parent) add(parent);
-  addImports(root);
+  const inherited = parent ? stated(parent) : [];
+  dependencies.push(...inherited);
+  addImports(root, boms);
   for (const dependency of children(element(root.dependencies), 'dependency')) add(dependency);
   const build = element(root.build);
   for (const plugin of children(element(build?.plugins), 'plugin')) {
@@ -87,11 +107,11 @@ export function mavenProject(
   // A profile's dependencies, imports and plugins are the project's when the profile is active (`-P`, a property, the JDK):
   // possible build targets, as the conditional item groups of MSBuild.
   for (const profile of children(element(root.profiles), 'profile')) {
-    addImports(profile);
+    addImports(profile, conditionalBoms);
     for (const dependency of children(element(profile.dependencies), 'dependency')) add(dependency);
     for (const plugin of children(element(element(profile.build)?.plugins), 'plugin')) {
       add(plugin, 'org.apache.maven.plugins');
     }
   }
-  return { name: root.artifactId, dependencies, boms };
+  return { name: root.artifactId, dependencies, boms, conditionalBoms, parent: inherited.at(0) };
 }

@@ -16,6 +16,7 @@ from daodan.core.pipeline import Context, FindModules, RecognizeStack, events  #
 from daodan.core.premap import dotnet, gradle, jvm_files, maven, module_graph, project_files, mercury_manifests, requirements  # noqa: E402
 from daodan.core import service_registry  # noqa: E402
 from daodan.core import snapshot  # noqa: E402
+from daodan.core import stack_analyser  # noqa: E402
 from daodan.core import technologies  # noqa: E402
 from daodan.core.snapshot_store import open_snapshot  # noqa: E402
 
@@ -61,8 +62,7 @@ def test_fast_scan_preserves_node_declarations_without_resolving_the_workspace(t
     assert libs["remote"] == {"sentry-sdk"}
 
 
-def _versions(tmp_path, files, source) -> dict:
-    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+def _snapshot(tmp_path, files) -> Path:
     project = tmp_path / "proj"
     for rel, text in files.items():
         path = project / rel
@@ -70,6 +70,12 @@ def _versions(tmp_path, files, source) -> dict:
         path.write_text(text, encoding="utf-8")
     manifest = tmp_path / "out" / "manifest.sqlite"
     snapshot.read_project(project, manifest)
+    return manifest
+
+
+def _versions(tmp_path, files, source) -> dict:
+    """(ecosystem, name, declared file) -> the `version` one source states for that package, None for none."""
+    manifest = _snapshot(tmp_path, files)
     with open_snapshot(manifest) as store:
         result = source.run(premap.Context(manifest, store)) or {}
     return {(p["ecosystem"], p["name"], p["declared_in"].split("#", 1)[0]): p.get("version")
@@ -329,15 +335,42 @@ def test_jvm_files_carry_pom_and_gradle_versions_and_the_catalog_s(tmp_path):
         ("maven", "org.junit.jupiter:junit-jupiter", toml): "5.11.0",
         ("maven", "org.slf4j:slf4j-api", toml): None,
         ("maven", "a.b:c", toml): None,
-        ("maven", "org.springframework.boot", toml): "3.4.0",
-        ("maven", "org.springframework.boot", kts): "3.4.0",
-        ("maven", "org.jetbrains.kotlin.plugin.serialization", kts): "2.0.0",
-        ("maven", "io.spring.dependency-management", kts): None,
+        ("maven", jvm_files._marker("org.springframework.boot"), toml): "3.4.0",
+        ("maven", jvm_files._marker("org.springframework.boot"), kts): "3.4.0",
+        ("maven", jvm_files._marker("org.jetbrains.kotlin.plugin.serialization"), kts): "2.0.0",
+        ("maven", jvm_files._marker("io.spring.dependency-management"), kts): None,
         ("maven", "org.junit.jupiter:junit-jupiter", kts): "5.11.0",
         ("maven", "com.squareup.okhttp3:okhttp", kts): None,
         ("maven", "io.x:y", kts): None,
-        ("maven", "org.flywaydb.flyway", "h/build.gradle"): "10.0.0",
+        ("maven", jvm_files._marker("org.flywaydb.flyway"), "h/build.gradle"): "10.0.0",
     }
+
+
+def test_a_gradle_plugin_is_one_package_with_the_artifact_gradle_publishes_for_it(tmp_path):
+    """Gradle looks a plugin up by its id as `<id>:<id>.gradle.plugin` (Plugin Marker Artifacts), the name Mercury gives:
+    a script's plugin and a catalog's, with its uses, are one package each. One of Gradle's own distribution is none."""
+    files = {
+        "settings.gradle.kts": 'rootProject.name = "shop"\n',
+        "gradle/libs.versions.toml": '[plugins]\ncodegen = { id = "com.acme.codegen", version = "2.0" }\n'
+                                     'java = { id = "org.gradle.java", version = "1" }\n',
+        "build.gradle.kts": 'plugins {\n  alias(libs.plugins.codegen)\n  id("com.acme.publish") version "1.1"\n'
+                            '  kotlin("jvm") version "2.0.0"\n  id("org.gradle.java")\n'
+                            '  id("org.gradle.toolchains.foojay-resolver") version "0.9"\n}\n'}
+    asked = {"com.acme.codegen": "2.0", "com.acme.publish": "1.1", "org.jetbrains.kotlin.jvm": "2.0.0",
+             "org.gradle.toolchains.foojay-resolver": "0.9"}
+    said = [{"ecosystem": "maven", "name": f"{name}:{name}.gradle.plugin", "version": version,
+             "declared_in": "build.gradle.kts"} for name, version in asked.items()]
+    with open_snapshot(_snapshot(tmp_path, files)) as store:
+        found = premap.derive(tmp_path / "out" / "manifest.sqlite", store, sources=(jvm_files, premap.stack_packages),
+                              stack={"package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+    assert [(p["name"], p["version"], p["declared_in"], p.get("used_in"), len(p["sources"])) for p in found["packages"]] == [
+        ("com.acme.codegen:com.acme.codegen.gradle.plugin", "2.0", "gradle/libs.versions.toml#L2", ["build.gradle.kts#L2"], 2),
+        ("com.acme.publish:com.acme.publish.gradle.plugin", "1.1", "build.gradle.kts#L3", None, 2),
+        ("org.jetbrains.kotlin.jvm:org.jetbrains.kotlin.jvm.gradle.plugin", "2.0.0", "build.gradle.kts#L4", None, 2),
+        ("org.gradle.toolchains.foojay-resolver:org.gradle.toolchains.foojay-resolver.gradle.plugin", "0.9",
+         "build.gradle.kts#L6", None, 2)]
+    assert [(t["tool"], t["version"], t["declared_in"]) for t in found["toolchains"]] == [
+        ("kotlin", "2.0.0", "build.gradle.kts")]
 
 
 def test_a_package_of_the_version_catalog_is_one_entry_used_by_each_build_script(tmp_path):
@@ -393,6 +426,47 @@ def test_a_request_of_its_own_stays_beside_the_one_taken_from_the_shared_file(ec
         (central["declared_in"], "^2.1.0"), (f"{member}#L5", own["version"])]
 
 
+def _pom_sources(model, read):
+    """What Maven's model, the reader of the poms (`read`, with lines) and the scanner (the same, without) state."""
+    return [{"source": source, "rank": rank, "facts": {"packages": rows}} for source, rank, rows in (
+        ("maven@1", "model", model), ("jvm-files@1", "reader", read),
+        ("stack-analyser@1", "scanner", [{**row, "declared_in": row["declared_in"].split("#")[0]} for row in read]))]
+
+
+def test_the_role_a_pom_gives_an_artifact_keeps_its_requests_apart():
+    """A pom can depend on the artifact that is its parent or a BOM it imports: three requests, each with its line, its
+    version and the sources that read it."""
+    kit = {"ecosystem": "maven", "name": "org.invented:platform"}
+    parent, bom, asked = ({**kit, "declared_in": "pom.xml#L4", "version": "6", "role": "parent"},
+                          {**kit, "declared_in": "pom.xml#L9", "version": "7", "role": "bom"}, {**kit, "declared_in": "pom.xml#L15"})
+    joined = premap.join(_pom_sources([{**kit, "declared_in": "pom.xml"}, bom], [parent, bom, asked]))["packages"]
+    assert {p["declared_in"]: (p.get("role"), p.get("version"), len(p["sources"]), "conflicts" in p) for p in joined} == {
+        "pom.xml#L4": ("parent", "6", 2, False), "pom.xml#L9": ("bom", "7", 3, False), "pom.xml#L15": (None, None, 3, False)}
+
+
+@pytest.mark.parametrize("model, expected", [
+    ([], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 2)}),
+    ([("pom.xml#L10", "2")], {("pom.xml#L5", "1", 2), ("pom.xml#L10", "2", 3)}),
+    ([("pom.xml#L5", "1"), ("pom.xml#L10", "2")], {("pom.xml#L5", "1", 3), ("pom.xml#L10", "2", 3)}),
+], ids=["not run", "the second in force", "both in force"])
+def test_two_imports_of_one_bom_are_two_requests_each_at_its_line(model, expected):
+    """A profile can import the release that replaces the one of the pom, and the model then states that one alone."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom"}
+    rows = [[{**bom, "declared_in": place, "version": version} for place, version in said]
+            for said in (model, [("pom.xml#L5", "1"), ("pom.xml#L10", "2")])]
+    joined = premap.join(_pom_sources(*rows))["packages"]
+    assert {(p["declared_in"], p["version"], len(p["sources"])) for p in joined} == expected
+    assert len(joined) == 2 and not [p for p in joined if "conflicts" in p]
+
+
+def test_another_release_at_the_line_of_an_import_is_a_conflict_of_that_import():
+    """An active profile can give the property of the version another value: one import, and what the pom writes for it."""
+    bom = {"ecosystem": "maven", "name": "org.invented:platform-bom", "role": "bom", "declared_in": "pom.xml#L5"}
+    [joined] = premap.join(_pom_sources([{**bom, "version": "8"}], [{**bom, "version": "7"}]))["packages"]
+    assert (joined["version"], [(c["value"], c["source"]) for c in joined["conflicts"]]) == (
+        "8", [("7", "jvm-files@1"), ("7", "stack-analyser@1")])
+
+
 def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
     """Another source's entry at a file of `used_in` is that use (its line kept); its entry at the central file joins."""
     model = {"ecosystem": "nuget", "name": "Serilog", "declared_in": "Directory.Packages.props", "version": "4.1.0",
@@ -426,6 +500,32 @@ def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(firs
                                      "facts": {"packages": [{**package, "version": written}]}}])["packages"]
     assert joined["version"] == version
     assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+@pytest.mark.parametrize("read,scanned,conflicts", [
+    (">=4,<8", "<8,>=4", None), ("<8,>=4", "(>=4,<8)", None), ("^8.1", "^8.1", None),
+    (">=4,<8", "<9,>=4", ["<9,>=4"]), ("^8.1", "^8.2", ["^8.2"])],
+    ids=["another order", "in parentheses", "Poetry's own", "another constraint", "another one of Poetry"])
+def test_two_spellings_of_a_python_constraint_are_one_request(read, scanned, conflicts):
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    [joined] = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [{**package, "version": read}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [{**package, "version": scanned}]}},
+    ])["packages"]
+    assert joined["version"] == read
+    assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+def test_a_python_package_that_two_groups_ask_for_stays_two_rows_however_each_source_spells_it():
+    package = {"ecosystem": "pypi", "name": "till", "declared_in": "pyproject.toml"}
+    joined = premap.join([
+        {"source": "modules.py@1", "rank": "reader", "facts": {"packages": [
+            {**package, "group": "main", "version": ">=4,<8"}, {**package, "group": "dev", "version": ">=5,<9"}]}},
+        {"source": "stack-analyser@1", "rank": "scanner", "facts": {"packages": [
+            {**package, "version": version} for version in ("<9,>=5", "<8,>=4", "<10,>=6")]}},
+    ])["packages"]
+    assert [(p.get("group"), p["version"], len(p["sources"])) for p in joined] == [
+        ("main", ">=4,<8", 2), ("dev", ">=5,<9", 2), (None, "<10,>=6", 1)]
 
 
 NET8, NET9 = "'$(TargetFramework)' == 'net8.0'", "'$(TargetFramework)' == 'net9.0'"
@@ -470,20 +570,18 @@ def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_pat
     from test_mercury import recognize
     _, facts = recognize(tmp_path, {
         "pnpm-workspace.yaml": "catalog:\n  react: ^18.3.1\ncatalogs:\n  legacy:\n    react: ^17.0.2\n",
-        "apps/web/package.json": {"peerDependencies": {"react": "catalog:", "zod": "catalog:"}},
-        "apps/old/package.json": {"dependencies": {"react": "catalog:legacy"}},
+        "apps/web/package.json": '{"peerDependencies": {\n  "react": "catalog:",\n  "zod": "catalog:"}}\n',
+        "apps/old/package.json": '{"dependencies": {\n  "react": "catalog:legacy"}}\n',
         "tools/pnpm-workspace.yaml": "catalog:\n  react: ^19.0.0\n",
         "tools/cli/package.json": {"dependencies": {"react": "catalog:"}},
         "Cargo.toml": '[workspace]\nmembers = ["crates/core"]\n[workspace.dependencies]\nserde = "1.0.210"\n',
         "crates/core/Cargo.toml": '[package]\nname = "core"\n[dependencies]\nserde.workspace = true\n'})
-    rows = facts["packages"]
-    assert sorted((p["name"], p["declared_in"].split("#")[0], p.get("version"),
-                   [site.split("#")[0] for site in p.get("used_in", [])]) for p in rows) == [
-        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json"]),
-        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json"]),
-        ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
-        ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
-        ("zod", "apps/web/package.json", None, [])]
+    assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in", [])) for p in facts["packages"]) == [
+        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json#L2"]),
+        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json#L2"]),
+        ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json#L1"]),
+        ("serde", "Cargo.toml#L4", "1.0.210", ["crates/core/Cargo.toml#L4"]),
+        ("zod", "apps/web/package.json#L3", None, [])]
     sites = service_registry.package_sites(Path("unused"), facts)
     assert {(path, p["version"], p.get("group")) for _, name, path, _, p in sites
             if name == "react" and path.startswith("apps/")} == {
@@ -693,7 +791,7 @@ def test_readers_collect_declared_packages_across_jvm_dotnet_flutter_pip_and_doc
     assert ("maven", "org.springframework.boot:spring-boot-starter-parent", "pom.xml") in got
     assert ("maven", "com.fasterxml.jackson.core:jackson-databind", "pom.xml") in got
     assert ("maven", "io.ktor:ktor-server-core", "gradle-app/gradle/libs.versions.toml") in got
-    assert ("maven", "org.springframework.boot", "gradle-app/build.gradle.kts") in got
+    assert ("maven", jvm_files._marker("org.springframework.boot"), "gradle-app/build.gradle.kts") in got
     assert ("maven", "org.junit.jupiter:junit-jupiter", "gradle-app/build.gradle.kts") in got
     assert ("nuget", "Microsoft.AspNetCore.App", "dotnet-app/App.csproj") not in got  # the Web SDK's: MSBuild's
     assert ("nuget", "Microsoft.EntityFrameworkCore", "dotnet-app/App.csproj") in got
@@ -798,6 +896,43 @@ def test_a_package_a_unit_depends_on_as_a_unit_of_the_project_is_not_external():
         ("example.com/lib", "tools/go.mod#L3"), ("github.com/x/y", "api/go.mod#L6"), ("react", "web/package.json#L5"),
         ("example.com/lib", "api/go.mod")]
     assert module_graph.external_packages({"modules": [], "edges": []}, packages) == packages  # no unit, nothing leaves
+
+
+def test_the_maven_modules_of_the_project_and_their_parents_are_no_external_packages(tmp_path):
+    """The poms say which coordinates are the project's own, whether Maven ran or not: what asks for one leaves, whoever
+    read it and wherever in the pom (a profile, which Mercury alone reads). A published parent stays, and so does a
+    release of a module that is not the one of the sources: Maven takes that from a registry."""
+    def pom(artifact, body="", parent="<groupId>com.acme</groupId><artifactId>shop</artifactId><version>2.0</version>"):
+        return f"<project><parent>{parent}</parent><artifactId>{artifact}</artifactId>{body}</project>"
+
+    def asks(name, version):
+        return (f"<dependencies><dependency><groupId>com.acme</groupId><artifactId>{name}</artifactId>"
+                f"<version>{version}</version></dependency></dependencies>")
+
+    files = {
+        "pom.xml": pom("shop", "<groupId>com.acme</groupId><version>2.0</version>", "<groupId>org.springframework.boot"
+                       "</groupId><artifactId>spring-boot-starter-parent</artifactId><version>3.4.0</version>"),
+        "catalog/pom.xml": pom("catalog"),
+        "checkout/pom.xml": pom("checkout", asks("catalog", "${project.version}")),
+        "stock/pom.xml": pom("stock", f"<profiles><profile><id>all</id>{asks('catalog', '${revision}')}</profile></profiles>"),
+        "compat/pom.xml": pom("compat", asks("catalog", "1.4")),
+    }
+    row = {"ecosystem": "maven"}
+    shop = {**row, "name": "com.acme:shop", "version": "2.0", "role": "parent"}
+    catalog = {**row, "name": "com.acme:catalog"}
+    boot = {**row, "name": "org.springframework.boot:spring-boot-starter-parent", "version": "3.4.0", "role": "parent"}
+    said = [{**boot, "declared_in": "pom.xml"}, {**catalog, "version": "2.0", "declared_in": "checkout/pom.xml"},
+            {**catalog, "declared_in": "stock/pom.xml"}, {**catalog, "version": "1.4", "declared_in": "compat/pom.xml"},
+            *({**shop, "declared_in": f"{name}/pom.xml"} for name in ("catalog", "checkout", "stock", "compat"))]
+    manifest = _snapshot(tmp_path, files)
+    with open_snapshot(manifest) as store:
+        for sources in ((jvm_files,), (premap.stack_packages,), (jvm_files, premap.stack_packages)):
+            found = premap.derive(manifest, store, sources=sources, stack={
+                "package_source": stack_analyser.VERSION, "ran": ["stack-analyser"], "packages": said})
+            assert sorted((p["name"], p["version"], p.get("role"), p["declared_in"].split("#")[0])
+                          for p in found["packages"]) == [
+                ("com.acme:catalog", "1.4", None, "compat/pom.xml"),
+                ("org.springframework.boot:spring-boot-starter-parent", "3.4.0", "parent", "pom.xml")]
 
 
 def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):

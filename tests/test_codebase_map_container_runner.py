@@ -955,6 +955,16 @@ def test_a_gradle_build_that_fails_runs_once_and_never_opens_the_repositories_it
     assert (gap["kind"], gap["hosts"]) == ("approval_required", ["maven.example.dev"])
     assert gap["detail"].startswith("the step ran without hosts the user has not approved: maven.example.dev:443")
     assert [row["host"] for row in egress.pending(str(project.resolve()))] == ["maven.example.dev"]
+    for reply, kinds in (("always", []), ("no", ["host_denied"])):  # once answered, it is asked no more and runs once again
+        name = str(project.resolve())
+        monkeypatch.setenv("DAODAN_SHARED_DIR", str(tmp_path / f"shared-{reply}"))
+        monkeypatch.setattr(egress, "project_file_of", lambda project, reply=reply: tmp_path / f"lists-{reply}.daodan")
+        egress.begin(name)
+        egress.respond("maven.example.dev", name, reply)
+        calls.clear()
+        with mock.patch.object(container, "run_commands", run_commands):
+            [answer] = container_runner.runner(manifest)([command("gradle", "prepare")])
+        assert len(calls) == 1 and [gap["kind"] for gap in answer.get("gaps", [])] == kinds and not egress.pending(name)
 
 
 def test_a_project_preset_never_registers_a_host_or_a_command(tmp_path):

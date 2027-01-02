@@ -35,6 +35,9 @@ MAX_HEAP_MIB = 1024  # V8 old space on the host. A killed Node is a failed check
 HEAP_OPTION = f"--max-old-space-size={MAX_HEAP_MIB}"
 MAX_OUTPUT_BYTES = 16 * 1024 * 1024  # bound the JSON before expanding it into Python objects
 MAX_ITEMS = 100_000  # all lists across the whole component tree, before normalization
+LOCKFILES = ("lockfiles", "nodeLocks", "npmLocks")
+# All lists of all lockfiles, and the rules that change them. Mercury stops here too (`LOCK_ROOM`) and names the rest.
+MAX_LOCK_ROWS = 200_000
 UNSET = ("NODE_", "NPM_CONFIG_")  # what Node and npm read as options, module paths or config
 _failed: dict[str, Gap] = {}  # an install that failed, by tool: it is not tried again in this process
 _failed_lock = threading.Lock()
@@ -208,28 +211,25 @@ def _answer(ended: subprocess.CompletedProcess, output: Path):
         raise Gap("Mercury's output is not JSON", remedy) from error
 
 
+def _lists(item: object) -> dict[str, list]:
+    """The lists of a component or of a lockfile. `stack_recognition` reports one that is malformed."""
+    return {key: value for key, value in item.items() if isinstance(value, list)} if isinstance(item, dict) else {}
+
+
 def _check_size(answer: dict) -> None:
-    lockfiles = answer.get("lockfiles")
-    rows = [lock["packages"] for lock in (lockfiles if isinstance(lockfiles, list) else ())
-            if isinstance(lock, dict) and isinstance(lock.get("packages"), list)]
-    if sum(map(len, rows)) > MAX_ITEMS:  # Mercury stops at the same number, and names the files it left out
-        raise Gap(f"stack-analyser's output exceeds {MAX_ITEMS} locked packages", "analyze a smaller project")
-    pending = [answer]
+    fields = _lists(answer)
+    locks = [lock for field in LOCKFILES for lock in fields.get(field, ())]
+    rules = fields.pop("nodeOverrides", [])
+    if len(rules) + sum(len(rows) for lock in locks for rows in _lists(lock).values()) > MAX_LOCK_ROWS:
+        raise Gap(f"Mercury's output exceeds {MAX_LOCK_ROWS} lockfile rows", "analyze a smaller project")
+    pending = [fields]
     count = 1
     while pending:
-        component = pending.pop()
-        if not isinstance(component, dict):
-            continue  # stack_recognition reports malformed evidence
-        for field in ("evidence", "declarations", "mentions", "hostHints", "hostGaps", "lockfiles", "childs",
-                      "managerFiles", "nodeLocks", "toolchains", "readerGaps", "nodes", "edges", "roots", "nonRegistry",
-                      "extraComplete", "conditional", "markers"):
-            items = component.get(field)
-            if isinstance(items, list):
-                count += len(items)
-                if count > MAX_ITEMS:
-                    raise Gap(f"Mercury's output exceeds {MAX_ITEMS} items", "analyze a smaller project")
-                if field in ("childs", "nodeLocks", "lockfiles"):
-                    pending.extend(items)
+        fields = _lists(pending.pop())
+        count += sum(map(len, fields.values()))
+        if count > MAX_ITEMS:
+            raise Gap(f"Mercury's output exceeds {MAX_ITEMS} items", "analyze a smaller project")
+        pending.extend(fields.get("childs", ()))
 
 
 def run(project: Path, *, skip_dirs: tuple[str, ...] = (), ignore: tuple[str, ...] = ()) -> dict:

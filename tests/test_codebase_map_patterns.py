@@ -20,27 +20,33 @@ FORMATS_ALLOWED = {
 }
 ALLOWED = {
     "address_sites.py": 2,  # an address and its port inside the text of a string: no grammar has them
+    "build_units.py": 1,  # Maven's `${...}` inside the text of an element: the XML parser has read the rest
     "change_set.py": 4, "classifier.py": 1, "code_graph.py": 1,
-    "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 12,
+    "comment_rewriter.py": 39, "container.py": 7, "doc_review.py": 18, "docker_build.py": 11,
     "dynamic/__init__.py": 2, "dynamic/callgrind.py": 4, "dynamic/clang.py": 1, "dynamic/dotnet.py": 6,
     "dynamic/callgrind_run.py": 5,  # what libtest and CTest print, and a timeout's words in it
     "dynamic/callgrind_sites.py": 3,  # Callgrind's output format and what elfutils prints: no grammar has them
     "dynamic/go.py": 1, "dynamic/javascript.py": 5, "dynamic/jvm.py": 4, "dynamic/python.py": 7, "dynamic/rust.py": 1,
-    "engine_tools.py": 1, "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 12,
-    "indexers/clang_run.py": 6, "indexers/csharp.py": 8, "indexers/css.py": 58, "indexers/go.py": 7,
-    "indexers/java.py": 6, "indexers/jvm.py": 6, "indexers/kotlin.py": 1, "indexers/python.py": 11,
+    "flows.py": 4, "import_resolution.py": 1, "link_types.py": 3, "indexers/clang.py": 4,
+    "indexers/clang_run.py": 6, "indexers/csharp.py": 7, "indexers/css.py": 54, "indexers/go.py": 5,
+    "indexers/java.py": 6, "indexers/jvm.py": 6, "indexers/kotlin.py": 1, "indexers/python.py": 10,
     "indexers/python_unbound.py": 1, "indexers/rust.py": 8, "indexers/typescript.py": 4,
     "languages/cfamily.py": 14, "languages/plsql.py": 9,
     "languages/sql.py": 19,
     "mark_svg.py": 11, "mcp_service.py": 1,
+    "mercury.py": 6,  # the names, versions and hosts of Mercury's answer: identifiers its parsers have already separated
     "module_inventory.py": 1, "modules.py": 1,
-    "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 2,
-    "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/mercury_manifests.py": 5,
+    "premap/cmake.py": 2, "premap/compose.py": 2, "premap/dockerfile.py": 1,
+    "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2,
+    "premap/mercury_ci.py": 1,  # the line of Node's log that names the error
+    "premap/mercury_ci_files.py": 1,  # the file names each CI manager takes, as the archive's dictionary writes them
+    "premap/mercury_manifests.py": 6,  # a PHP extension, an image's tag and digest, a Dockerfile's name
     "premap/sbt.py": 2, "premap/uv.py": 1,
     "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
+    "premap/module_graph.py": 1,  # the digest of an image, as Docker's own pattern reads it: an identifier
     "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,
-    "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
-    "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
+    "retrieval.py": 4, "review_experience.py": 2, "review_roster.py": 28, "run_store.py": 1, "semantic_map.py": 3,
+    "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2,
     "symbols_at.py": 1, "system_map.py": 2, "tree_scope.py": 2, "usage_finder.py": 1,
 }
 

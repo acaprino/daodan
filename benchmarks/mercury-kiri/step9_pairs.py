@@ -41,7 +41,11 @@ def pairs(folder):
     """The two sides of each case, from the folder where both ran. A case measured again counts once."""
     runs = defaultdict(lambda: defaultdict(dict))
     for path in sorted(Path(folder).rglob("*.step9-[ab].log")):
-        side = json.loads(path.read_bytes())
+        try:
+            side = json.loads(path.read_bytes())
+        except ValueError as error:
+            case, _, arm = path.name.removesuffix(".log").rpartition(".step9-")
+            side = {"case": case, "arm": arm, "state": "unreadable", "cause": f"{path.name}: {error}"}
         runs[side["case"]][path.parent][side["arm"]] = side
     for case, tries in sorted(runs.items()):
         whole = [sides for sides in tries.values() if all(sides.get(arm, {}).get("state") == "ran" for arm in "ab")]
@@ -146,7 +150,8 @@ def outcome(rows):
 
 
 def fill(source, target, digest, found):
-    """The register with its two columns of step 9 filled in for the cases at hand, and every other one as it was."""
+    """The register with its two columns of step 9 filled in for the cases at hand, and every other one as it was. Gives
+    the cases that have no record."""
     with source.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
         fields, rows = reader.fieldnames, list(reader)
@@ -157,6 +162,7 @@ def fill(source, target, digest, found):
         writer = csv.DictWriter(stream, fields)
         writer.writeheader()
         writer.writerows(rows)
+    return [row["caso"] for row in rows if row["caso"] not in found]
 
 
 def _table(path, fields, rows):
@@ -204,13 +210,16 @@ def main(argv=None):
     args.out.mkdir(parents=True, exist_ok=True)
     _table(args.out / "pairs.csv", PAIRS, [row for rows, _ in found for row in rows])
     _table(args.out / "changes.csv", CHANGES, [row for _, rows in found for row in rows])
+    absent = []
     if args.register:
         cases = {rows[0]["case"]: rows for rows, _ in found}
-        fill(args.register, args.out / "register.csv", edition["file_sha256"], cases)
+        absent = fill(args.register, args.out / "register.csv", edition["file_sha256"], cases)
     lost = [rows[0]["case"] for rows, _ in found if rows[0]["state"] != "compared"]
     doubts = sum(rows[-1].get("doubts", 0) for rows, _ in found)
     print(f"{len(found) - len(lost)} pairs compared, {doubts} doubts, {len(lost)} incomplete {' '.join(lost)}".strip())
-    return 0 if found and not lost and not doubts else 1
+    if absent:
+        print(f"{len(absent)} cases of the register have no record: {' '.join(absent)}")
+    return 0 if found and not lost and not doubts and not absent else 1
 
 
 if __name__ == "__main__":

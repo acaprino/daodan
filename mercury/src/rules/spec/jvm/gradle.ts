@@ -1,5 +1,6 @@
 import { parse as parseToml } from 'smol-toml';
 
+import { append } from '../../../common/helpers.js';
 import { isRecord } from '../packageManifest.js';
 
 import type { Dependency } from '../../../types/index.js';
@@ -257,7 +258,7 @@ export function gradleDependencies(source: string, catalog: Catalog): Dependency
       const applyAt = args.findIndex((arg) => arg === 'apply' || arg === '.apply');
       if (applyAt !== -1 && args[applyAt + 1] !== 'true') return;
       if (call === 'alias') {
-        if (args[0]?.startsWith('libs.plugins.')) result.push(...(catalog.get(args[0]) ?? []));
+        if (args[0]?.startsWith('libs.plugins.')) append(result, catalog.get(args[0]) ?? []);
       } else {
         const id = literal(args[0]);
         const versionAt = args.findIndex((arg) => arg === 'version' || arg === '.version');
@@ -277,7 +278,7 @@ export function gradleDependencies(source: string, catalog: Catalog): Dependency
           (blocks.length === 4 && blocks[2] === 'source set' && blocks[3] === 'dependencies'));
       if (!topLevel && !kotlinSet) return;
       if (call === 'add' && (literal(args[0]) === undefined || args[1] !== ',')) return;
-      result.push(...moduleArguments(call === 'add' ? args.slice(2) : args, catalog));
+      append(result, moduleArguments(call === 'add' ? args.slice(2) : args, catalog));
     }
   }
   for (const [token] of source.matchAll(tokens)) {

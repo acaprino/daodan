@@ -387,9 +387,8 @@ complete does not show this.
 The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
 ask for the package, and only they are among its sites. The catalog's own file is one too when its `overrides` take the
 version. A file that pip takes only as constraints asks for nothing either
-([example](../../reference/build-tools/pip.md#in-the-pipeline)). When a folder above has another catalog with the same
-package, Renovate can tie the request to that one as well: its range is then one more uncertain request. A package
-installed under another name comes from where the request with that name takes it.
+([example](../../reference/build-tools/pip.md#in-the-pipeline)). A package installed under another name comes from where
+the request with that name takes it.
 
 **Example.** The project uses pnpm, and its catalog takes `widget` from a fork. The folder `tools/` is a Bun project of
 its own, with a `bun.lock` and a catalog that asks for `widget` 2.1.0. The `widget` of `tools/` is the public one, so it
@@ -415,6 +414,9 @@ The rule prefers a gap to a wrong verdict, so it also withholds these:
   source;
 - the packages of an npm project without a lockfile, or of a pnpm project, below a folder whose `.npmrc` sets a registry:
   nothing says that it is no member of that folder's workspace;
+- the packages of a project on pnpm 10 whose `pnpm-workspace.yaml` sets `registry`, which that pnpm ignores;
+- the packages of a pnpm project whose `pnpm-workspace.yaml` sets a public `registry` and a private `default` under
+  `registries`: pnpm asks the first;
 - a package that a requirements file asks without an index, when the uv or Poetry project of a folder above takes that
   name from another source and uv did not resolve the file.
 
@@ -441,6 +443,18 @@ A source that nothing records leaves its packages public. These are not recorded
 **Example.** The address of the company's index stands only in a developer's own pip configuration, not in the
 project. Daodan takes the company's `widget` 1.2 for the public package of that name. It can then report a flaw that
 the company has already fixed.
+
+**Example.** Only `.npmrc` sends `@shop` to the company's registry, and `pnpm-lock.yaml` pins `@shop/badge` 2.1.0 without
+an address. A [fast scan](../steps/04-find-modules.md#fast-scan) runs no container: it takes the package for a public one
+and can show an alert on it. The full analysis asks npm in the container and says that the package was not checked.
+
+A package of a pnpm registry that has a [`prefix`](https://pnpm.io/registries#prefix), or of the built-in `npmjs:` and
+`gh:`, is compared with nothing. `pnpm-lock.yaml` keys it `badge@work:1.0.4`, and no reader resolves that key. The
+request stays without a release, and no gap names the entry of the lockfile.
+
+**Example.** The shop gives the prefix `work` to the company's registry and asks for `badge` as `work:^1.0.0`. pnpm
+locks 1.0.4. The inventory lists `badge` as a request without a release, and 1.0.4 is nowhere in the report. The same
+happens to a public package asked as `npmjs:^1.0.0`: its advisories are not looked for.
 
 ## How to read an alert
 
@@ -507,6 +521,21 @@ Use `release_key` to group equivalent release identities across sources. Python'
 share one finding. Two SemVer builds can have equal precedence and distinct identities. `in_interval`
 compares precedence, including the upper bound only for an inclusive interval. The security adapter
 translates OSV events into these bounds. `tool_request` classifies mise inputs for Kiri and the indexers.
+
+The events follow [the evaluation of the OSV schema](https://ossf.github.io/osv-schema/#evaluation), with one exception.
+An event said twice counts once, and a range that one release opens and closes is empty. Events that contradict each
+other leave the rest of that range unread, also where the schema still has an answer. A bound that is no version of its
+ecosystem (`13.0` for npm) leaves all of it unread. Unless the rest of the advisory covers the release, that release has
+the state `uncomparable_advisories` and is never called clean.
+
+**Example.** The shop's server uses `rustls` 0.23.14. RUSTSEC-2024-0399 says `introduced 0.23.0`, `fixed 0.23.0`,
+`introduced 0.23.13`, `fixed 0.23.18`. The first range is empty and the second covers 0.23.14, so Daodan shows the alert.
+Release 0.23.34 has none. An advisory that says only `fixed 1.0.0` cannot be compared with any release, and the report
+says so.
+
+**Example.** The shop's reports run on `apache-airflow` 3.1.0. PYSEC-2024-265 opens one range and ends it twice, at
+1.2.0 and at 1.2.1. The schema calls 3.1.0 clean. Daodan says that an advisory on that package could not be compared,
+without its name.
 
 ### Installed versions and moving tags
 

@@ -6,6 +6,10 @@ __pycache__/
 .ruff_cache/
 .claude/*
 !.claude/agents/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/auat/
+!.claude/skills/windows-vm/
 .jcode/
 .marionette/
 .playwright-mcp/

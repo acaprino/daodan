@@ -19,8 +19,9 @@ from daodan.core.paths import is_template_path
 from daodan.core.premap import compose, npm_lock, shell, stack_packages
 from daodan.core.premap.mercury_readers import _tool
 from daodan.core.premap.module_graph import declared_image
+from daodan.formats import detection
 
-NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "mercury-manifests", "daodan/premap/v4", "reader"
 
 # Composer's platform packages (php, hhvm, ext-*, lib-*, composer, composer-plugin-api, composer-runtime-api): what the
 # PHP running the project has, never downloaded, so no package; `php` is a toolchain where the file states it. Composer's
@@ -65,17 +66,48 @@ def _image_version(tag: str, name: str = "") -> str:
     return version if TAG_VERSION.fullmatch(version) else tag
 
 
+def _runtime(reference):
+    """The language or build tool an image is for, whatever its tag says."""
+    key = declared_image(reference)
+    return DOCKER_RUNTIMES.get(key, DEV_CONTAINERS.get(key))
+
+
 def image_toolchain(reference, path):
     """Only literal tags establish a runtime. A digest or registry port does not name one."""
     if not isinstance(reference, str) or "://" in reference:
         return None
-    image = reference.partition("@")[0]
-    key = declared_image(reference)
-    tag = image.rsplit("/", 1)[-1].partition(":")[2]
-    runtime = DOCKER_RUNTIMES.get(key, DEV_CONTAINERS.get(key))
+    tag = reference.partition("@")[0].rsplit("/", 1)[-1].partition(":")[2]
+    runtime = _runtime(reference)
     if runtime and tag and mercury.VERSION.fullmatch(tag):
-        return {"tool": runtime, "declared_in": path, "version": _image_version(tag, key)}
+        return {"tool": runtime, "declared_in": path, "version": _image_version(tag, declared_image(reference))}
     return None
+
+
+# The official Features that install a language, each with the name of its tool. Their `version` option is its release
+# (devcontainers/features, `src/<name>/devcontainer-feature.json`). The options of any other Feature are its author's.
+FEATURES = "ghcr.io/devcontainers/features/"
+FEATURE_RUNTIMES = frozenset({"dotnet", "go", "java", "node", "php", "python", "ruby", "rust"})
+
+
+def feature_toolchain(reference, options, path):
+    """The release an official Feature installs. A string in place of the options is `version` (devcontainers/spec,
+    `devcontainer-features.md`). A word (`lts`, `latest`, `none`, `os-provided`) names no release."""
+    tool = reference.removeprefix(FEATURES).partition("@")[0].partition(":")[0]
+    stated = options.get("version") if isinstance(options, dict) else options
+    if (reference.startswith(FEATURES) and tool in FEATURE_RUNTIMES
+            and isinstance(stated, str) and mercury.VERSION.fullmatch(stated)):
+        version = _image_version(stated)
+        if version[0].isdigit():
+            return {"tool": tool, "declared_in": path, "version": version}
+    return None
+
+
+def image_toolchains(bases, copied, path):
+    """The runtimes the images of a Dockerfile give. Its code runs on the images it starts from: one it only copies from
+    gives a tool that none of them is for, never a second version of one."""
+    based = {_runtime(reference) for reference in bases}
+    used = [*bases, *(reference for reference in copied if _runtime(reference) not in based)]
+    return [tool for reference in used if (tool := image_toolchain(reference, path))]
 
 
 PROJECT_FILES = {
@@ -128,8 +160,7 @@ _table = build_units._table
 
 
 def stack_inputs(stack):
-    facts = stack_packages._facts(stack)
-    return [stack.get("package_source"), facts.get("toolchains", []), _scanned(facts)]
+    return [stack.get("package_source"), stack_packages._facts(stack).get("toolchains", []), _scanned(stack)]
 
 
 def _deno(doc):
@@ -178,42 +209,55 @@ def _conan(name, text):
                         yield call.args[0].value
 
 
-# The names Mercury's own rule takes (mercury/src/rules/spec/docker/dockerfile.ts). `dockerfile-copy.test.js` is a file
-# about one: read as a Dockerfile, it is a manifest nothing can parse.
-DOCKERFILE = re.compile(r"(?!.*\.dockerignore$)(?:(?:docker|container)file(?:[\w-]*|\.[\w.-]+)"
-                        r"|[\w.-]+\.(?:docker|container)file)", re.IGNORECASE | re.ASCII)
+def _names_dockerfile(name):
+    """Whether the name is one of a Dockerfile, which can go on in any way: Mercury's own rule (`dockerfileNames` in
+    mercury/src/managerFiles.ts)."""
+    name = name.lower()
+    return name.endswith((".dockerfile", ".containerfile")) or (
+        name.startswith(("dockerfile", "containerfile")) and not name.endswith(".dockerignore"))
+
+
+def _about_dockerfile(name):
+    """Whether the extension is that of a program, a text or data, as in `Dockerfile.md`: what no parser takes there is a
+    file about a Dockerfile, as for Mercury (`isAboutOne`). What Linguist calls markup can be the template of one."""
+    languages = detection.linguist_name(PurePosixPath(name))
+    return bool(languages) and not any(
+        language == "Dockerfile" or detection.linguist_type(language) == "markup" for language in languages)
 
 
 def _scanned(stack):
-    """The images Mercury's parsers read in each file, as references. None without a scan."""
-    if not stack:
+    """The images Mercury's parsers read in each file, as references: those of its `FROM` and, apart, those it only copies
+    from, whose declaration names the instruction. None for a Dockerfile they refuse, as BuildKit does. None without a
+    scan."""
+    from daodan.core import stack_recognition
+    if not stack_packages.scanned(stack):
         return None
     found = {}
-    for row in stack.get("packages", ()):
+    for row in stack_packages.declarations(stack):
         if row["ecosystem"] == "docker":
             version = row.get("version", "")
             separator = "@" if version.startswith("sha256:") else ":" if version else ""
-            found.setdefault(row["declared_in"], []).append(row["name"] + separator + version)
+            found.setdefault(row["declared_in"], ([], []))["group" in row].append(row["name"] + separator + version)
+    for gap in stack.get("gaps", ()):
+        if (gap["kind"] == "model_partial" and gap.get("source") == stack_recognition.HOST_SOURCE
+                and _names_dockerfile(PurePosixPath(gap["path"]).name)):
+            found[gap["path"]] = None
     return found
 
 
-def _images(path, name, text, scanned=None):
+def _images(path, name, text):
     if compose.is_compose_file(name):
         services, _ = compose.file_services(path, text)
         for service in services:
             yield service.get("image")
-    elif scanned and path in scanned:
-        yield from scanned[path]
     else:
         # BuildKit resolves ARGs and stages in Kiri. Keep only literal external FROMs on a fast scan.
         try:
             root, said, picked = tree("dockerfile", text + "\n")
         except ValueError:
-            # This grammar refuses what BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`). After a scan
-            # the file is read, and names no image.
-            if scanned is None:
-                raise
-            return
+            if _about_dockerfile(name):
+                return
+            raise
         stages = {"scratch"}
         for instruction in picked(root, ("from_instruction",)):
             for child in instruction.named_children:
@@ -303,10 +347,11 @@ def _constraints(context, path, name, text):
 
 
 def run(context: FactContext) -> FactResult | None:
+    from daodan.core import service_registry, stack_recognition
     inventory = context.inventory
-    stack = stack_packages._facts(getattr(context, "stack", {}))
-    known = {item["declared_in"] for item in stack.get("toolchains", ())}
-    scanned = _scanned(stack)
+    stack = getattr(context, "stack", {})
+    known = {item["declared_in"] for item in stack_packages._facts(stack).get("toolchains", ())}
+    scanned, unscanned = _scanned(stack), stack_recognition._left_out(context.store)
     tools, packages, gaps = {}, {}, []
 
     def tool(key, value):
@@ -361,9 +406,17 @@ def run(context: FactContext) -> FactResult | None:
                     if isinstance(ref, str) and "/" in ref:
                         key, _, version = ref.partition("/")
                         package("conan", key, version.partition("@")[0].partition("#")[0])
-            elif not is_template_path(path) and (compose.is_compose_file(name) or DOCKERFILE.fullmatch(name)):
-                for ref in _images(path, name, inventory.text(path), scanned):
-                    if not isinstance(ref, str) or "://" in ref:
+            elif not is_template_path(path) and (compose.is_compose_file(name) or _names_dockerfile(name)):
+                if scanned is None or compose.is_compose_file(name) or service_registry._is_excluded(path, unscanned):
+                    bases, copied = [ref for ref in _images(path, name, inventory.text(path)) if isinstance(ref, str)], []
+                elif images := scanned.get(path, ([], [])):
+                    # The scan has said whether the file is a Dockerfile and what it names. This grammar refuses what
+                    # BuildKit and Mercury's parser take (`ARG CI=`, `COPY --link`).
+                    bases, copied = images
+                else:
+                    raise ValueError("no Dockerfile")
+                for ref in (*bases, *copied):
+                    if "://" in ref:
                         continue
                     image, _, digest = ref.partition("@")
                     key = declared_image(ref)
@@ -374,8 +427,8 @@ def run(context: FactContext) -> FactResult | None:
                         tag = ""
                     fields = {"digest": digest} if re.fullmatch(r"sha256:[0-9a-f]{64}", digest) else {}
                     package("docker", key, tag, **fields)
-                    if runtime := image_toolchain(ref, path):
-                        tool(runtime["tool"], runtime["version"])
+                for runtime in image_toolchains(bases, copied, path):
+                    tool(runtime["tool"], runtime["version"])
             elif name == "go.mod" or name.endswith((".tf", ".tofu", ".sbt")):
                 lang = "gomod" if name == "go.mod" else "scala" if name.endswith(".sbt") else "terraform"
                 for key, value in _syntax_tools(lang, inventory.text(path)):

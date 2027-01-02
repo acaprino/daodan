@@ -528,6 +528,25 @@ def test_a_compose_file_of_the_workspace_is_text_and_never_hides_the_application
     assert [one["argv"][1] for one in commands if one["argv"][0] != "sh"] == ["Dockerfile"]
 
 
+@pytest.mark.parametrize(("feature", "options", "tools"), [
+    ("node:2", {"version": "26.14.0", "pnpmVersion": "12.25.1"}, [("node", "26.14.0")]),
+    ("go", "1.24", [("go", "1.24")]),  # the specification's shorthand for the `version` option
+    ("java:1", {"version": "21-oracle"}, [("java", "21")]),  # a release and its vendor, as SDKMAN writes them
+    ("python@sha256:" + "a" * 64, {"version": "3.13"}, [("python", "3.13")]),
+    ("node:2", {}, []),
+    *((name, {"version": word}, []) for name, word in (
+        ("node:2", "lts"), ("go:1", "none"), ("rust:1", "latest"), ("python:1", "os-provided"),
+        ("node:2", "${localEnv:NODE_VERSION}"), ("node:2", 22), ("docker-in-docker:2", "20.10"))),
+])
+def test_an_official_feature_of_a_language_states_its_release(feature, options, tools):
+    """A word names no release, and the `version` of another Feature is no toolchain."""
+    found = devcontainer._runtimes(CONFIG, {"features": {f"ghcr.io/devcontainers/features/{feature}": options}})
+    assert [(one["tool"], one["version"]) for one in found] == tools
+    assert {one["declared_in"] for one in found} <= {CONFIG}
+    other = {"features": {f"ghcr.io/shop/devcontainers-features/{feature}": options}}  # its options are its author's
+    assert devcontainer._runtimes(CONFIG, other) == []
+
+
 def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):
     """Mercury derives one toolchain from the tag alongside the image and Feature packages."""
     name = "mcr.microsoft.com/devcontainers/python"
@@ -539,7 +558,7 @@ def test_mercury_alone_states_the_toolchain_of_the_image(tmp_path):
         context = premap.Context(manifest, store)
         own = devcontainer.run(context)
         found = own["facts"]
-    assert [(row["tool"], row["version"]) for row in found["toolchains"]] == [("python", "3.13")]
+    assert [(row["tool"], row["version"]) for row in found["toolchains"]] == [("python", "3.13"), ("node", "22")]
     assert set(own["facts"]) == {"packages", "toolchains"} and [
         (row["ecosystem"], row["name"], row.get("version")) for row in own["facts"]["packages"]] == [
         ("docker", name, None), ("devcontainer-feature", "ghcr.io/devcontainers/features/node", "1.6")]

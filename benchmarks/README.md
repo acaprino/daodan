@@ -13,7 +13,7 @@ plays in this module. Count an incorrect change to a correct assignment separate
 
 | Question | Evidence |
 | --- | --- |
-| What does the stack recognizer see? | [Stack coverage](stack-coverage/README.md) measures each technology and its location. [Stack Analyzer](../stack-analyzer/benchmarks/README.md) owns the scanner checks. |
+| What does the stack recognizer see? | [Stack coverage](stack-coverage/README.md) measures each technology and its location. [Mercury](../mercury/benchmarks/README.md) owns the scanner checks. |
 | Which files belong to each module? | [Module discovery](module-discovery/README.md) compares ownership and edges. The [Step 4 baseline](step4-baseline/README.md) separates 252 container captures from two fast scans. |
 | Which evidence should a model receive? | [Task context](box-context/README.md) compares input selection. [Step 4](step4-value/README.md#in-the-container) compares module classification and interface detection with build data. |
 | What role does a package play? | [Indexed references](step4-value/resoconto-stack-2026-12-27.md) link declarations and uses. [B/D results](step4-value/README.md#janura-bd-results) compare two ways to present that evidence. |

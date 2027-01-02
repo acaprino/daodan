@@ -55,9 +55,10 @@ from daodan.core.premap.mercury_ci_files import _inside, _yaml_of, is_sourcehut,
 from daodan.core.premap.mercury_readers import (
     CANON, EACH, ENV, GITLAB, SOURCEHUT, SOURCEHUT_DIR, WORKFLOW_FOLDERS, WORKFLOWS, _safe_include, _tool,
 )
+from daodan.core.premap.module_graph import is_image
 
 NAME, VERSION, RANK = "mercury-ci", stack_analyser.VERSION, "reader"
-CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v2")
+CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v3")
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 # The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
@@ -124,7 +125,7 @@ def _unresolved_job(job: dict) -> str:
     image = job.get("container")
     image = image.get("image") if isinstance(image, dict) else image
     return (f"the job runs in the container `{image}`, which Daodan does not run, so it runs none of the job's steps"
-            if isinstance(image, str) and image else UNRESOLVED_JOB)
+            if isinstance(image, str) and is_image(image) else UNRESOLVED_JOB)
 
 
 def _foreign(item) -> bool:
@@ -154,9 +155,9 @@ def _services(rel: str, doc) -> list[dict]:
         job_env = {**top, **(job["env"] if isinstance(job, dict) and isinstance(job.get("env"), dict) else {})}
         for name, service in declared.items() if isinstance(declared, dict) else ():
             service = {"image": service} if isinstance(service, str) else service
-            if not isinstance(service, dict) or not service.get("image"):
+            if not isinstance(service, dict) or not is_image(image := str(service.get("image") or "")):
                 continue
-            entry = {"name": str(name), "image": str(service["image"]),
+            entry = {"name": str(name), "image": image,
                      "declared_in": f"{rel}#jobs.{job_id}.services.{name}",
                      "host": str(name) if job.get("container") else "localhost",
                      **{key: service[key] for key in SERVICE_KEYS if service.get(key) not in (None, "", [], {})}}
@@ -1345,8 +1346,8 @@ def _hosts(image: str, alias) -> list[str]:
     # from the path.
     ref = urlsplit("//" + image.partition("@")[0])
     path = ref.path.partition(":")[0]
-    if not ref.hostname:
-        raise ValueError("the image name is empty")
+    if not ref.hostname or not is_image(image):
+        raise ValueError("the image is not a valid reference")
     service = (ref.hostname or "") + path
     aliases = str(alias or "").replace(",", " ").split()
     return list(dict.fromkeys([*aliases, service.replace("/", "__"), service.replace("/", "-")]))
@@ -1576,7 +1577,8 @@ def _gitlab(rel: str, doc) -> tuple[list[dict], list[dict]]:
             if not isinstance(service, dict) or not service.get("name"):
                 continue
             image, unknown = _expand(str(service["name"]), given)
-            if unknown:  # a variable the CI gives: the image, and the names the runner derives from it, are unknown
+            # a variable the CI gives: the image, and the names the runner derives from it, are unknown
+            if unknown and is_image(str(service["name"])):
                 gaps.append({"kind": "model_partial", "path": f"{rel}#{job_id}.services.{index}",
                              "detail": f"The GitLab service image {service['name']} uses a variable the CI gives.",
                              "remedy": "Give the service a literal image reference, or check it in the CI."})

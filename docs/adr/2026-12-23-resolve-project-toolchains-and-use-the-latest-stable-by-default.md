@@ -37,8 +37,8 @@ The preparation reports `toolchain_unavailable` for `bun@latest`. The user can r
   differ from the Go compiler that runs project tests. A user-supplied environment, a wrapper distribution and
   a project's dependency lock continue to govern their own contents.
 
-- The pre-map states the toolchains the project declares (the `toolchains` facet, from Daodan's readers and
-  Renovate's version-file managers, `premap/renovate.py`). The preparation in Daodan's container installs them with
+- The pre-map states the toolchains the project declares (the `toolchains` facet, from Mercury's scan and
+  Daodan's readers, `premap/mercury_manifests.py`). The preparation in Daodan's container installs them with
   mise, pinned at `preparation.mise.VERSION` with the binary checked by sha256 (`preparation.toolchains`), and wraps
   each executable in the container's tool folder so every step runs on the declared version.
 - The version installed is always the most specific one the project allows, at every level, major, minor and patch:

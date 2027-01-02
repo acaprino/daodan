@@ -301,8 +301,8 @@ No workflow runs them. The third column is what the failure says, not a diagnosi
 
 | Failing file | Tests | What the failure says |
 | --- | ---: | --- |
-| `test_corpus_backend_rules.py`, `test_corpus_service_rules.py`, `test_corpus_web_rules.py`, `test_corpus_docker_images.py` | 51 | `recognized()` does not take `packages`; Graylog and Azure Application Insights are not found |
-| `test_corpus_system_rules.py`, `test_premap_renovate_constraints.py` | 13 | the stand-in has no `root`, which `premap/renovate.py` reads |
+| `test_corpus_backend_rules.py`, `test_corpus_service_rules.py`, `test_corpus_web_rules.py`, `test_corpus_docker_images.py` | 51 | `recognized()` does not take `packages`; Graylog and Azure Application Insights are not found. Green since `70484295` |
+| `test_corpus_system_rules.py`, `test_premap_renovate_constraints.py` | 13 | the stand-in has no `root`, which `premap/renovate.py` reads. That file and the second test left with `c13de38e`, and the first is green |
 | `test_codebase_map_app.py` | 13 | the stand-ins do not take `task_environment`; the stream reads the run once more than expected |
 | `test_codebase_map_dynamic_clang.py`, `test_codebase_map_dynamic_go.py` | 5 | more containers are created than the tests unpack; `callgrind_sites.py` is not carried. Only the one of Go is left since `fef57eac` |
 | `test_codebase_map_premap_npm.py`, `test_codebase_map_premap_npm_start.py`, `test_codebase_map_premap_sveltekit.py`, `test_codebase_map_local_deps.py` | 4 | no command files; no start with `deno`; rows of `manifesto` beside those of `sveltekit`; no answer for `pnpm` |
@@ -321,6 +321,13 @@ they wait for the [conversion](../../docs/backlog.md#8-prove-che-aspettano-la-co
 `test_preparation_libraries.py` (as root, the script reads the libraries as user 65532, who cannot enter pytest's folder)
 and two of `test_ui_agent.py` (a line of `dbus-daemon` in the driver's output).
 `test_codebase_map_modules_core.py::test_cli_and_service` fails in some runs only.
+
+On **2 January 2027** the whole suite ran on a GitHub Linux runner, on the candidate with Mercury `1.27.6-daodan.44`:
+`@@SUITE@@` tests failed, none because of Mercury's readers. Among them, 11 of `test_planner_context.py`,
+`test_module_commands.py` and `test_module_runtime_report.py` ask for the `modal` package and wait for the same
+conversion, and three of `test_codebase_map_dynamic_app.py` ask for a desktop window. Three more depend on the machine:
+two of `test_codebase_map_indexers_jvm.py` fail where `ANDROID_HOME` is set, and one of `test_npm_installed.py` follows
+the version of npm.
 
 *(All rows in the historical 24 December table below were resolved in PR [#236](https://github.com/acaprino/daodan/pull/236) and PR [#237](https://github.com/acaprino/daodan/pull/237) — `503/503` non-Kiri in [Verify `51753086182`](https://github.com/acaprino/daodan/actions/runs/51753086182), `6/6` `DOTENV`, `46/46` `MODULE_RUNTIME` — and are kept here as baseline history.)*
 

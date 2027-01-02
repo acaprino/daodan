@@ -11,7 +11,7 @@ Family: [Node.js](families/node.md).
 | Support level | [5/5](README.md#support-scale) |
 | Capabilities | `yarn.lock` checked in the container with Yarn's own parser; model through Yarn's workspace commands; command nodes `yarn run <script>`; restore and rebuild for Classic and Berry through Corepack; step 5 index; step 7 recorded tests, builds and starts |
 | Official site | [yarnpkg.com](https://yarnpkg.com/) |
-| Pinned version | the CLI is the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); the lockfile parser is `@yarnpkg/parsers` `3.1.0` (`YARN_PARSERS` in `daodan/core/premap/renovate.py`), the one Daodan's Renovate `44.239.1` ships |
+| Pinned version | the CLI is the project's, through Corepack `corepack@>=0.31.0 <=0.36.0` (`COREPACK_INSTALL` in `daodan/core/preparation/node.py`); the lockfile parser is `@yarnpkg/parsers` `3.1.0` (`YARN_PARSERS` in `daodan/core/premap/mercury_readers.py`), the one in Mercury's archive |
 | Trigger files | `yarn.lock`, `.yarnrc.yml`, a `packageManager` field that names `yarn` |
 | `build-tools.json` gate | `yarn` enables `npm`, `npm-files`, `npm-tests`, `npm-start` |
 
@@ -20,7 +20,7 @@ Family: [Node.js](families/node.md).
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
 | 4 `find_modules` | host | `npm-files` reads `npmRegistryServer` in the YAML root and scopes of `.yarnrc.yml`, and the range or the origin that its catalogs give to a `catalog:` request. `npm-start` names the runner | `registries`, `starts` and `builds` with `runner: "yarn"` |
-| 4 `find_modules` | container | Yarn's parser beside Renovate reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins, `local_dependency_refused` gaps and Renovate's catalog entries |
+| 4 `find_modules` | container | Yarn's parser from Mercury's archive reads `resolved` and `resolution` URLs and folder descriptors (`file:`, `link:`, `portal:`) | registry origins and `local_dependency_refused` gaps |
 | 4 `find_modules` | container | Corepack runs Classic's `workspaces info` or Berry's `workspaces list --verbose --json` | [Package units, membership and local links](families/node.md#model-step-4) |
 | 5 `link_calls` | container | as the family; a Plug'n'Play folder is laid out in `node_modules` | `build_edited` gap per folder |
 | 6 `find_entry_points` | container | as the [family](families/node.md#restore-then-lifecycle-scripts) | |
@@ -41,10 +41,10 @@ Plug'n'Play, and so is one with no `.yarnrc.yml` whose own `packageManager` name
 ## Commands Daodan runs
 
 Step 4, the lockfile check (the script is written to `/tmp/daodan-yarn-locks.cjs` in the container; it stops if
-the parser beside Renovate is not `3.1.0`):
+that parser is not `3.1.0`):
 
 ```sh
-node /tmp/daodan-yarn-locks.cjs "<renovate's node_modules>/@yarnpkg/parsers" <yarn.lock ...>
+node /tmp/daodan-yarn-locks.cjs "$DAODAN_MERCURY/node_modules/@yarnpkg/parsers" <yarn.lock ...>
 ```
 
 Restore and lifecycle scripts (`RESTORES["yarn"]`), after the family's Corepack setup:
@@ -78,7 +78,8 @@ yarn run tauri dev --no-watch
 
 ## Code
 
-- `daodan/core/premap/renovate.py`: `YARN_PARSERS`, `YARN_READ`, `YARN_LOCKS`, `_yarn_locks`, `_yarn_refused`.
+- `daodan/core/premap/mercury_readers.py`: `YARN_PARSERS`, `YARN_READ`, `YARN_LOCKS`.
+- `daodan/core/premap/mercury_yarn.py`: `_yarn_locks`, `_yarn_refused`.
 - `daodan/core/preparation/node.py`: `RESTORES["yarn"]`.
 - `daodan/core/indexers/typescript.py`: `node_modules` (the Plug'n'Play layout).
 - `daodan/core/premap/npm_lock.py`, `npm_start.py`: registries and the runner.

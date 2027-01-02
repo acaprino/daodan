@@ -6,18 +6,19 @@
 // with NODE_PATH empty, `node package/dist/cli.mjs` on `--catalogue <file>`, the host fixtures with and without a grammar, and
 // <repo>/tests/__fixtures__ with `--perimeter <file>` holding `{"skipDirs": [], "ignore": []}`, then the same
 // analysis with `--output out.json`.
-// Exits with 1 when a command fails, when a package travels without the text of its licence, when the catalogue is not a
-// non-empty JSON array of entries that all have `tech`, `name` and `type`, when the perimeter run writes no output, when
+// Exits with 1 when a command fails, when a package travels without the text of its licence or would pass without one of
+// those in `licenses/`, when the catalogue is not a non-empty JSON array of entries that all have `tech`, `name` and `type`, when the perimeter run writes no output, when
 // no component has a technology proved by `terraform` evidence (the WebAssembly file of @cdktf/hcl2json did not load), or
 // when none has `package` evidence.
 // Prints the absolute path of the .tgz, whose name `npm pack` takes from the package name and version, and its
 // sha256. The .tgz stays where it is, so that it can be uploaded; the unpacked folder is removed. A failed run
 // removes the .tgz as well.
+import { rejects } from 'node:assert/strict';
 import { exec, execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { access, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 
@@ -48,8 +49,9 @@ async function readJson(file, what) {
 }
 
 // A package brings its licence under one of the names npm always packs, or `licenses/` has the text and its first words
-// name the package and the version it was taken for. A text taken for another version is refused as well: an upgrade may
-// change the licence, or the code of others compiled into the package, whose texts are in the same file.
+// name the package and the version it was taken for. A package with WebAssembly needs the second even when it has a file
+// of its own: that is the licence of the packaging, or of one of the sources, and the code of others is compiled in. A text
+// taken for another version is refused as well: an upgrade may change the licence, or that code.
 async function assertLicences(root, files) {
   const taken = new Set();
   for (const file of files.filter((file) => dirname(file) === 'licenses')) {
@@ -61,9 +63,12 @@ async function assertLicences(root, files) {
   const without = [];
   for (const file of files.filter((file) => /(?:^|\/)node_modules\/(?:@[^/]+\/)?[^/]+\/package\.json$/.test(file))) {
     const { name, version } = await readJson(join(root, file), file);
-    const own = files.some((other) => dirname(other) === dirname(file) && /^(?:licen[cs]e|copying)/i.test(basename(other)));
+    const folder = `${dirname(file)}/`;
+    const inside = files.filter((other) => other.startsWith(folder)).map((other) => other.slice(folder.length));
+    const own = inside.some((other) => /^(?:licen[cs]e|copying)[^/]*$/i.test(other));
+    const compiled = inside.some((other) => !other.startsWith('node_modules/') && /\.wasm(?:\.gz)?$/.test(other));
     shipped.add(`${name} ${version}`);
-    if (!own && !taken.has(`${name} ${version}`)) without.push(`${name} ${version}`);
+    if ((compiled || !own) && !taken.has(`${name} ${version}`)) without.push(`${name} ${version}`);
   }
 
   const stale = [...taken].filter((id) => !shipped.has(id));
@@ -98,7 +103,12 @@ async function main(workdir) {
 
   // Relative names: a drive letter such as `C:` would be read by GNU tar as a remote host.
   await run('tar', ['-xzf', packed.filename, '-C', 'unpacked'], { cwd: workdir });
-  await assertLicences(join(unpacked, 'package'), packed.files.map((file) => file.path));
+  const files = packed.files.map((file) => file.path);
+  await assertLicences(join(unpacked, 'package'), files);
+  for (const text of files.filter((file) => dirname(file) === 'licenses')) {
+    const others = files.filter((file) => file !== text);
+    await rejects(assertLicences(join(unpacked, 'package'), others), undefined, `the package passes without ${text}`);
+  }
 
   const cli = join('package', 'dist', 'cli.mjs');
   const fixtures = join(repo, 'tests', '__fixtures__');

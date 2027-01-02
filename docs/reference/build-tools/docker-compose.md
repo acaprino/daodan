@@ -102,7 +102,7 @@ Daodan runs only `config`, which prints a model at once.
 ## Code
 
 - [`daodan/core/premap/compose.py`](../../../daodan/core/premap/compose.py): the `compose` source.
-- [`daodan/core/premap/renovate.py`](../../../daodan/core/premap/renovate.py): the `compose` facet, each
+- [`daodan/core/premap/mercury_ci.py`](../../../daodan/core/premap/mercury_ci.py): the `compose` facet, each
   `docker compose up` of a workflow step.
 - [`daodan/core/premap/command_nodes.py`](../../../daodan/core/premap/command_nodes.py),
   [`module_graph.py`](../../../daodan/core/premap/module_graph.py): the static reading and `configured_services`.

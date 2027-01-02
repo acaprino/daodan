@@ -26,8 +26,9 @@ from typing import Any
 from daodan.core import build_units
 from daodan.core.analysis_services import CommandResult, FactContext, FactResult, NativeCommand, quoted
 from daodan.core.paths import inside
+from daodan.core.premap.module_graph import is_image
 
-NAME, VERSION, RANK = "profiles", "daodan/premap/v3", "model"  # v3: the path of each mounted file
+NAME, VERSION, RANK = "profiles", "daodan/premap/v4", "model"  # v4: no image that Docker refuses
 
 # Official static Linux amd64 releases verified in `benchmarks/project-model/profile-tools.md` (`results/profile-tools-probe.json`).
 KUSTOMIZE = (
@@ -264,7 +265,8 @@ def _mounted(mount: dict[str, Any], names: dict[str, bool]) -> dict[str, bool]:
     return paths
 
 
-def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str]) -> list[dict[str, Any]]:
+def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[str, str],
+                gaps: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Each container of the workloads in `held`, `(declared_in, document)` each, with the ports it answers on, its
     variables and the files mounted from a Secret or a ConfigMap (`workload_containers`; `config_files` are those with
     nothing from a Secret), at `where` (`profile`, `tool`). A Service's `targetPort` is the port that counts; `containerPort` is only informative in Kubernetes, and
@@ -299,7 +301,13 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
         # a target no container declares: which one answers there is not said
         lost = any(target not in known and not (alone and _ascii_int(target) is not None) for target in targets)
         for container in containers:
-            if not _text(container.get("image")):
+            if not is_image(image := _text(container.get("image"))):
+                if image:
+                    gaps.append({"kind": "model_partial", "path": declared_in,
+                                 "detail": f"{declared_in} ({where['tool']} profile {where['profile']}): the image of the "
+                                           f"container {_text(container.get('name'))} ({doc['kind']} {workload}) is not "
+                                           "a valid reference.",
+                                 "remedy": "Write a valid image reference, without a user or a password."})
                 continue
             opened = dict(_opened(container))
             declared = {number for _, number in _opened(container)}
@@ -311,7 +319,7 @@ def _containers(held: list[tuple[str, dict[str, Any]]], elsewhere, where: dict[s
                     files[path] = private or files.get(path, False)
             found.append({**where, "declared_in": declared_in, "kind": doc["kind"], "workload": workload,
                           **({"namespace": namespace} if namespace else {}), "container": _text(container.get("name")),
-                          "image": container["image"], "ports": sorted(reached or (() if lost else declared)), "files": sorted(files),
+                          "image": image, "ports": sorted(reached or (() if lost else declared)), "files": sorted(files),
                           "config_files": sorted(path for path, private in files.items() if not private),
                           **_container_env(container, own, elsewhere, keys)})
     return found
@@ -342,7 +350,7 @@ def _parse_k8s_manifests(text: str, docs: list[dict[str, Any]] | None = None) ->
             held = _mapping(_mapping(template.get("metadata")).get("labels"))
             labels[name] = held
             containers = [c for c in (pod_spec.get("containers") or ()) if isinstance(c, dict)]
-            imgs = [c["image"] for c in containers if _text(c.get("image"))]
+            imgs = [c["image"] for c in containers if is_image(_text(c.get("image")))]
             if imgs:
                 images[name] = imgs
             opened = sorted({parsed for c in containers for port in (c.get("ports") or ())
@@ -474,7 +482,7 @@ def _artifacts(text: str) -> list[dict[str, str]]:
     for doc in _yaml_docs(text):
         build = doc.get("build")
         for item in (build.get("artifacts") or ()) if isinstance(build, dict) else ():
-            if not isinstance(item, dict) or not _text(item.get("image")):
+            if not isinstance(item, dict) or not is_image(_text(item.get("image"))):
                 continue
             context = posixpath.normpath(_text(item.get("context")) or WORKDIR)
             if context != WORKDIR and not context.startswith(WORKDIR + "/"):
@@ -683,7 +691,7 @@ def read(context: FactContext, described: list[NativeCommand], results: list[Com
             })
             continue
         parsed = _parse_k8s_manifests(rendered, docs=docs)
-        containers += _containers([(declared_in, doc) for doc in docs], elsewhere, {"profile": prof, "tool": tool})
+        containers += _containers([(declared_in, doc) for doc in docs], elsewhere, {"profile": prof, "tool": tool}, gaps)
         if artifacts:
             parsed["config"]["artifacts"] = [{key: item[key] for key in ("image", "context", "dockerfile") if key in item}
                                              for item in artifacts]
@@ -898,7 +906,8 @@ def read_files(context) -> dict[str, Any] | None:
             })
 
     for folder, held in sorted(dir_docs.items()):  # a folder is what `kubectl apply -f` takes at once
-        containers += _containers(held, elsewhere, {"profile": PurePosixPath(folder).name or "default", "tool": "kubernetes"})
+        containers += _containers(held, elsewhere, {"profile": PurePosixPath(folder).name or "default", "tool": "kubernetes"},
+                                  gaps)
     if not facts and not gaps and not containers:
         return None
     return _result(facts, gaps, containers=containers)

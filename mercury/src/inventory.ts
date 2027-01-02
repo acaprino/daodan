@@ -1,6 +1,8 @@
 import { parse as toml } from 'smol-toml';
 import { parse as yaml } from 'yaml';
 
+import { append } from './common/helpers.js';
+import { knowsFormat } from './lockfileFormats.js';
 import { managersFor } from './managerFiles.js';
 import { OlderFormat, nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { overrides } from './rules/spec/nodejs/overrides.js';
@@ -9,6 +11,14 @@ import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifes
 import type { BaseProvider, ProviderFile } from './provider/base.js';
 import type { Lock } from './rules/spec/nodejs/lockfiles.js';
 import type { Override } from './rules/spec/nodejs/overrides.js';
+import type { Lockfile } from './types/index.js';
+
+/**
+ * What all the lockfiles of an answer and the rules that change them can take together: the elements of their lists, and
+ * half of the bytes that Daodan accepts. It counts the rows again in the same way (`_check_size` of
+ * `daodan/core/stack_analyser.py`), and refuses the whole answer over them.
+ */
+const LOCK_ROOM = { rows: 200_000, bytes: 8 * 1024 * 1024 };
 
 const versions = new Map([
   ['.python-version', 'python'],
@@ -40,6 +50,8 @@ const aliases: Record<string, string> = {
 
 export class Inventory {
   managerFiles: { path: string; managers: string[] }[] = [];
+  /** Those of OSV-SCALIBR, and the ones of any reader that did not fit. */
+  lockfiles: Lockfile[] = [];
   nodeLocks: Lock[] = [];
   npmLocks: ReturnType<typeof npmSelections>[] = [];
   nodeOverrides: Override[] = [];
@@ -51,20 +63,33 @@ export class Inventory {
   #manifests = new Map<string, unknown>();
   #yarn = new Map<string, string>();
   #workspaces = new Map<string, unknown>();
+  #room = { ...LOCK_ROOM };
+
+  /** Add a lockfile that OSV-SCALIBR read. */
+  add(lockfile: Lockfile): void {
+    this.#keep(lockfile, this.lockfiles);
+  }
+
+  /** Whether one of Mercury's own readers has read this lockfile, whether or not it fit. */
+  has(path: string): boolean {
+    return [this.nodeLocks, this.lockfiles].some((list) => list.some((lock) => lock.path === path));
+  }
 
   finish(): void {
     for (const [path, doc] of [...this.#manifests, ...this.#workspaces]) {
       const root = this.#manifests.get(path.replace(/pnpm-workspace\.yaml$/, 'package.json'));
       const { rules, partial } = overrides(path, { doc: table(doc), root: table(root) });
-      this.nodeOverrides.push(...rules);
+      if (rules.length > 0 && !this.#fits({ rules })) {
+        this.readerGaps.push({ path, reason: 'too-large' });
+        continue;
+      }
+      append(this.nodeOverrides, rules);
       if (partial) this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
     }
     this.#workspaces.clear();
     for (const [path, text] of this.#yarn) {
       try {
-        const lock = readLock(path, { text, manifests: this.#manifests });
-        this.nodeLocks.push(lock);
-        if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
+        this.#keepNode(readLock(path, { text, manifests: this.#manifests }));
       } catch {
         this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
       }
@@ -129,7 +154,8 @@ export class Inventory {
         return;
       }
       if (npm) {
-        this.npmLocks.push(npmSelections(path, text));
+        if (this.#keep(npmSelections(path, text), this.npmLocks) && !knowsFormat(name, text))
+          this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
         return;
       }
       if (workspace) {
@@ -150,10 +176,7 @@ export class Inventory {
         return;
       }
       if (nodeLocks.includes(name)) {
-        const lock = readLock(path, text);
-        this.nodeLocks.push(lock);
-        if (lock.skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
-        if (lock.nonRegistry) this.readerGaps.push({ path, reason: 'git-source' });
+        this.#keepNode(readLock(path, text));
         return;
       }
       if (runtime && !text.trimStart().startsWith('[')) {
@@ -247,5 +270,33 @@ export class Inventory {
       if (err instanceof OlderFormat) return;
       this.readerGaps.push({ path, reason: 'invalid-or-unsupported' });
     }
+  }
+
+  /** Whether the lists of a file fit with those before it. If they do, they take their room. */
+  #fits<T extends object>(facts: T): boolean {
+    const lists = Object.values(facts).filter((value) => Array.isArray(value));
+    const rows = lists.reduce((sum, { length }) => sum + length, 0);
+    const bytes = Buffer.byteLength(JSON.stringify(facts));
+    const fits = rows <= this.#room.rows && bytes <= this.#room.bytes;
+    if (fits) {
+      this.#room.rows -= rows;
+      this.#room.bytes -= bytes;
+    }
+    return fits;
+  }
+
+  /** Keep a lockfile in its list. One that does not fit is a gap, and a smaller one after it still can. */
+  #keep<T extends { path: string }>(lock: T, list: T[]): boolean {
+    const fits = this.#fits(lock);
+    if (fits) list.push(lock);
+    else this.lockfiles.push({ path: lock.path, packages: [], reason: 'too-large' });
+    return fits;
+  }
+
+  #keepNode(lock: Lock): void {
+    const { path, skipped, nonRegistry } = lock;
+    if (!this.#keep(lock, this.nodeLocks)) return;
+    if (skipped) this.readerGaps.push({ path, reason: 'partial-lock' });
+    if (nonRegistry) this.readerGaps.push({ path, reason: 'git-source' });
   }
 }

@@ -982,7 +982,9 @@ def test_cargo_desktop_requires_a_runtime_dependency_and_the_binarys_own_event_l
     [window] = [one for one in facts["starts"] if one.get("surface") == "desktop"]
     assert window["declared_in"] == "main.rs" and window["reaches"] == {
         "chain": ["main.rs"], "tech": "winit", "import": "screen::event_loop::EventLoop", "line": 1}
-    assert app.stated(window, {}) is None
+    # An answer of the UI model decides only for the folders it names.
+    assert app.stated(window, {}) == app.stated(window, {"elsewhere": [{"surface": "web"}]}) == "desktop"
+    assert app.stated(window, {".": [{"surface": "web"}]}) is None
     sources["a.service"] = service("/usr/bin/main daemon")  # the window opens without the service's word
     assert launches(dep) == facts
     del sources["a.service"]
@@ -1628,12 +1630,14 @@ def test_the_links_and_url_requirements_of_a_requirements_file_are_registries(tm
 
 def test_a_requirement_path_outside_the_copy_is_refused_and_one_inside_is_unresolved(tmp_path):
     """The preparation's rule (`preparation.refusal`): a path outside the copy or absolute is
-    `local_dependency_refused`; one inside the copy with no build unit there stays `dependency_unresolved`."""
+    `local_dependency_refused`; one inside the copy with no build unit there stays `dependency_unresolved`. Each names
+    its line, never the line's words."""
     extra = {"requirements-local.txt": "../outside/pkg\n/srv/abs/pkg\n./missing\n"}
     _, _, record = build(tmp_path, "req_includes", extra=extra)
     assert {(g["entry"], g["file"], g["path"]) for g in gaps(record, "local_dependency_refused")} == {
-        ("../outside/pkg", "requirements-local.txt", "."), ("/srv/abs/pkg", "requirements-local.txt", ".")}
-    assert [g["detail"] for g in gaps(record, "dependency_unresolved")] == ["./missing: no build unit at missing"]
+        ("line 1", "requirements-local.txt", "."), ("line 2", "requirements-local.txt", ".")}
+    assert [g["detail"] for g in gaps(record, "dependency_unresolved")] == [
+        "Line 3 names a local path with no build unit."]
 
 
 def test_a_pip_compile_output_is_the_lock_of_its_in_file(tmp_path):

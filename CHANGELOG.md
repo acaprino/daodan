@@ -11,15 +11,8 @@ version the files hold is the release's notes on GitHub; the pull request into m
 - When an analyzer fails, is stopped or runs out of time, the map keeps the parts that were finished and says what is missing. Each analyzer has one time limit of four hours.
 - Bundled files written on one very long line no longer hold up the map.
 - Mercury keeps indirect Go requirements, respects which modules a Go workspace includes, and links npm overrides to the locked copies they change.
-- Go workspaces follow Go's own rules for replaced modules. A module whose folder is missing no longer hides the others.
-- Two Go or Cargo workspaces in one repository can hold modules of the same name, and each link goes to the right one.
-- A published Rust crate that shares its name with one of the project's own crates is now checked for known vulnerabilities. A project that has not changed can show a new finding.
-- Maven projects show the BOMs they import, such as the Quarkus platform, also when the POM writes them as properties. The libraries that a BOM only lists do not appear as dependencies. Build extensions are in the list of packages.
-- .NET projects show the MSBuild SDKs that NuGet downloads, with their version and the projects that use them, and the packages that central management adds to every project.
-- Python projects that keep pip's requirements files in a hidden folder that Git tracks, such as `.meta/`, get those packages on the map and in the dependency check. Packages that a requirements file takes from a Git address with `#egg=` are listed too. A package that a constraints file only limits no longer counts as one the project asks for.
-- Where the project and a container image ask for different versions of a tool, the run uses the project's own.
 - With a model configured, Daodan can ask it about addresses it found but could not assign, and checks the lines each answer cites.
-- The desktop app and bundled pages now use Sigrid 0.0.86.
+- The desktop app and bundled pages now use Sigrid 0.0.87.
 
 ## 0.2.0
 

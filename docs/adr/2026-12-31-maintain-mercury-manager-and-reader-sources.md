@@ -32,16 +32,19 @@ analysed project remains outside the static scan.
 
 ## Consequences
 
-The [Kiri helpers](../../daodan/core/premap/mercury_readers.py) take their parsers from the verified Mercury
-archive. The full model still invokes the Renovate extractor. Its retirement requires the remaining declarations,
-CI behavior, origin and preparation decisions to pass the [migration gates](../plans/unificazione-stack-analyzer.md).
-The baseline indexes files under selected upstream directories. Shared helpers and test changes require review too.
+The [Kiri helpers](../../daodan/core/premap/mercury_readers.py) take their parsers from the verified Mercury archive.
+Renovate is a reference for names, categories and manager sources. Daodan does not ship, install or run it. The
+OSV-Scalibr that the review watches is the one that Mercury compiles, and the comparison refuses any other. The
+baseline holds one digest for the sources of each Renovate manager and for each OSV-Scalibr folder that Mercury
+reviews or links, shared packages included. Tests, code that a Renovate manager takes from outside its folder and the
+other linked Go modules still need a review by hand.
 
 ## Evidence
 
 - [Independent lockfile comparison](../../benchmarks/dependency-check/lockfiles/README.md)
 - [Version support](../upstream-gaps.md#mercury)
 - [Inventory and reader regression cases](../../tests/test_mercury.py)
+- [What the comparison reports and leaves out](../../tests/test_mercury_upstream.py)
 
 ## Related
 

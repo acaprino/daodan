@@ -113,11 +113,11 @@ identifies the registry package and the request. Daodan records `name=pretty` fo
 requested package and a compatible release. The [manifest reader](../../../daodan/core/premap/npm_lock.py)
 reuses the scan by file, section and import name. It sends remaining aliases together to the same parser
 with `--npm-aliases`, without scanning the project again. The manifest reader also takes the aliases that
-stand in a pnpm, Yarn or Bun catalog, and Renovate those of pnpm and Yarn. Each use retains the member manifest
-and the catalog that supplied the range. An invalid or unreadable alias, such as Yarn's `npm:^2.1.0`
-without a name, produces a `dependency_unresolved` gap. A lock entry remains independent evidence. The dependency check uses
-the registry name for the existing npm PURL and OSV lookup and keeps `pretty` as the alias in the
-evidence. The shared [version engine](../../../daodan/core/versions.py) compares the range.
+stand in a pnpm, Yarn or Bun catalog. Each use retains the member manifest and the catalog that supplied the range. An
+invalid or unreadable alias, such as Yarn's `npm:^2.1.0` without a name, produces a `dependency_unresolved` gap. A lock
+entry remains independent evidence. The dependency check uses the registry name for the existing npm PURL and OSV lookup
+and keeps `pretty` as the alias in the evidence. The shared [version engine](../../../daodan/core/versions.py) compares the
+range.
 
 #### Lockfiles
 

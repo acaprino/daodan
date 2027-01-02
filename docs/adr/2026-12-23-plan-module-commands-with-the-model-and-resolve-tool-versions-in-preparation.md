@@ -77,15 +77,16 @@ Three invariants hold over every part below (the owner, 13 December 2026):
    - [Preparation](2026-12-23-resolve-project-toolchains-and-use-the-latest-stable-by-default.md) owns resolution.
      Respect the project's declarations and use the newest stable release for an unconstrained runtime.
      A failed read or an unavailable pin is a gap. Only Daodan’s own helpers keep their fixed bootstrap versions.
-   - The CI is a primary source of prerequisites. `premap.renovate` reads GitHub, Forgejo and Gitea
+   - The CI is a primary source of prerequisites. `premap.mercury_ci` reads GitHub, Forgejo and Gitea
      Actions, GitLab CI and SourceHut Builds: the steps a job runs before a suite, with their working
      directory, variables, services and setup, each with its source (`ci_steps`, `services`), and Daodan's verdict on each job (`ci_jobs`): for a workflow, that of GitHub's
      evaluator in Kiri on the job and each step (`daodanUbuntu`); for GitLab, whether no condition or tag keeps the
-     job from Daodan's runner (`renovate._gitlab_runs`). Only a job or step proved to run elsewhere is left out
-     (`renovate._foreign`). One whose condition does not resolve stays with its cause, its literal installations
-     offered and never selected (`renovate._unlinked`). A suite is bound to the first job step that runs it on
-     Daodan's Ubuntu, one that writes the command out before one with a matrix expression (`renovate._ci_steps`,
-     `renovate._literal_suites`). `dynamic.variables_of` offers each slot the CI variables and steps of its
+     job from Daodan's runner (`mercury_ci._gitlab_runs`). Only a job or step proved to run elsewhere is left out
+     (`mercury_ci._foreign`). The version of a tool that it sets up is still the project's own statement: it holds where
+     no job that Daodan can run sets that tool up (`mercury_ci._workflows`). A job whose condition does not resolve stays
+     with its cause, its literal installations offered and never selected (`mercury_ci._unlinked`). A suite is bound to
+     the first job step that runs it on Daodan's Ubuntu, one that writes the command out before one with a matrix
+     expression (`mercury_ci._ci_steps`, `mercury_ci._literal_suites`). `dynamic.variables_of` offers each slot the CI variables and steps of its
      folder, never preselecting another folder's. A start is built only where it needs a build (`needs_build`,
      `built_by`), and the technology specialist prepares what the restore made
      ([Restore dependencies in the preparation](2026-11-28-restore-dependencies-in-the-preparation-and-run-from-what-it-restored.md)).

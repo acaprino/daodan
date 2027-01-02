@@ -75,6 +75,18 @@ opaque, walk both paths and report the unsupported Git identity separately.
   **Example.** The same commit is packed twice. Right after `npm ci` the archive has 22 source maps more than
   after the tests, which write in `node_modules` and make npm read each `package.json`. The CI comparison names
   the 22 files and the release waits for the archive of the job.
+- Review the OSV-Scalibr that Mercury compiles. The pin once watched another revision, and the comparison answered that
+  nothing had changed while two linked packages differed. [`refresh.py`](../../mercury/upstream/README.md#review-an-update)
+  now refuses that, and a copy that a `replace` puts in its place. It asks `go list -deps` which packages are linked.
+- Compare two readers by what each name stands for, never by how many there are. Of the 970 Docker names that Renovate
+  alone gave, 927 were Debian and Alpine packages of a `RUN`. Of its 838 GitHub Actions names, 286 were labels of
+  `runs-on` and 379 tools of a `with` input. Seventeen images were really lost: fifteen are read again, two stand in an
+  `Earthfile`. Follow a name from the line of its file to the code that uses it before you call it a loss, and look for
+  it in the map before you call it kept: 122 of those 379 tools are not there
+  ([counts by rule](../../benchmarks/mercury-kiri/README.md#names-and-toolchains-by-rule)).
+
+  **Example.** The old reader listed `curl` among the shop's images, because the Dockerfile runs `apt-get install curl`. The
+  new one does not. Nothing is lost: `curl` was never an image.
 
 ## How a tool is composed in Daodan
 
@@ -172,7 +184,7 @@ Every project toolchain follows the [23 December 2026 decision](../adr/2026-12-2
 1. **Nearest declaration wins (`nearest_toolchains`):** per folder, the closest declaration at or above it applies; at the same depth, a native file (`.nvmrc`, `.python-version`, `rust-toolchain.toml`, `global.json`, `go.mod`) beats a `Dockerfile`.
 2. **Specificity order (`pin > name > range > minimum > default`):**
    - **Exact or partial pin (`24.3.1`, `24`, `24.3`):** wins over names and ranges. Two compatible pins (`24` and `24.21.0`) merge to the narrower one (`_fuzzy`). Of two incompatible pins or names in one run, the first is installed and the other fails with `toolchain_unavailable` (*one version per tool per run*). A container image's version comes after every version the project states itself, whichever reader found it first: with Node 18 in `.devcontainer/devcontainer.json` and Node 20 in a workflow, the run gets Node 20.
-   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too.
+   - **Channel name (`lts`, `lts/iron`, `latest`, `stable`, `nightly`):** passed to `mise` (`2026.11.8`, SHA-256 verified), translating the aliases of nvm and of GitHub's setup actions that `mise` does not accept on the CLI (`preparation.CHANNELS`): `node`/`stable`/`current` -> `latest` and `lts/*` -> `lts` for Node, `stable` -> `latest` for Go. The same word is not the same alias for each tool: `rust@stable` goes as it is. On 27 December 2026 the word `stable` in a CI left Fyne and Supersonic without a Go, and so without a build and a window, and Fyne without a model too. A long-term support line keeps its slash from the file to mise. Mercury first refused a version with a slash, so until 2 January 2027 the `.nvmrc` of `caprine` (`lts/hydrogen`) and of `elk` (`lts/*`) said nothing. Beside a number the name loses, yet [the check before a restore](build-tools/families/node.md#node-choice-and-pin) still asks for it (open). **Example.** The shop's `.nvmrc` says `lts/jod`. Kiri installs the newest Node 22, also when a newer Node exists.
    - **Docker image variant tag (`alpine`, `lts-alpine`, `bullseye`):** names a variant, not a release -> `toolchain_unavailable`, never silently rewritten to `latest`.
    - **Range (`>=20`, `^1.1`, `20.x`, `1.24.x`, `11.0.x`, `>=3.10,<3.13`):** resolved inside Kiri by the ecosystem's own resolver (`preparation.RESOLVERS`): npm's `semver` over `mise ls-remote <tool>` for `node`, `npm`, `bun`, `deno`, `go` and `dotnet` (`SEMVER_TOOLS`, `601849ce`), and pinned `uv python list --only-downloads --offline` for `python`. A pin alongside a range must satisfy it (`versions.constrain_tool`).
    - **Minimum (`MINIMUMS`):** `go.mod` / `go.work` specify a minimum Go release; Daodan's bundled Go (`1.27.3`) satisfies it if already `>=`, or it composes with a CI range (e.g. `1.24.x`) as `>=<min>` (`601849ce`).
@@ -209,6 +221,7 @@ Each rule cost at least one wrong run or broken release. They hold for every too
 | 14 | Start a [real proof](../development.md#real-proofs) only when the owner asks, one case before many, and repeat only the lost case | `modal.yml` paid GitHub runners to idle-wait for Modal (#102). Modal is no longer used (26 December 2026): the proofs run on GitHub's own runners, started by hand |
 | 15 | Keep PRs small and scoped per wave; never combine unrelated waves | Mega-commit `e7bbd476e` (169 files across W2–W4) introduced circular imports, exceeded TS regex cap and added 4 untested failing tests |
 | 16 | The files a reader needs are declared beside its code (`PROJECT_FILES`, or `files`, `extensions` and `reads` in the scanner), never in a second list, and a test compares the two | The inventory chose its files from Daodan's format register alone, so 99 of the 321 file names and extensions the rules of Stack Analyzer `1.27.6-daodan.32` give never reached the scanner (`nginx.conf`, `Rakefile`, `.hs`): the technology was missing and no gap said why. The same defect was inside Daodan: the CI reader looked for `gradlew`, which no list collected, so `./gradlew test` was dropped without a gap. Since 30 December 2026 `daodan formats criteria` writes one register from both sources, the scanner's suite records every file a reader opens, and the manual inventory test names what a scan of the copy loses ([ADR](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md)) |
+| 17 | Read the position of a syntax node by index (`node.start_point[0]`), never with `.row` or `.column` | In tree-sitter 0.26.0 the two attributes lend the number without a reference. Python shares one copy of the numbers up to 256, so a short file is safe, and a command past line 257 frees memory still in use. The process ends later, at an unrelated line, with a segmentation fault and no Python error: 3 runs out of 8 on one workflow of `primer-react`. Repeat with `PYTHONMALLOC=debug`, which makes it certain (`tests/test_findings_ci.py -k leaves_the_memory_whole`). [Corrected upstream in 0.26.1](../upstream-gaps.md#register-of-forks-and-gaps) |
 
 **Example.** The shop stores an HTTPS URL with a password in JSON. The secret check can hide the
 entire URL. The settings reader removes credentials and paths, then checks the origin again before
@@ -476,6 +489,10 @@ Cards: [Node family](build-tools/families/node.md) · [npm](build-tools/npm.md) 
   that key: never match a rule by itself, and check a slot against npm's own choice. After a new npm run
   [npm's comparison](../../benchmarks/mercury-kiri/README.md#node-overrides) with its Arborist, and
   `tests/test_mercury.py -k override`.
+- **A private folder in the restored home stops the next container (2 January 2027, open).** The restore leaves folders
+  that only its user opens: `.config` in `navidrome`, `.cache/swc-native-65532` in `bootzooka` and `plausible`, `.nx` in
+  `nx-examples`. `clone-node` copies them as they are. `own` then runs `chown -R` as root with `CHOWN` alone, which
+  cannot read them, and the run ends (`own.log`). The four projects get neither `tsc` nor the installed packages of npm.
 - **Turborepo `< 2.1.0`** ignores `TURBO_ENV_MODE=loose` (`nothing_recorded`). **Lerna `< 7`** previously overwrote `owners[root]` (fixed W3 C6; legacy bootstrap can still bypass `MAL` refusal, #132).
 - **Electron as `root` (`601849ce`).** `npm exec electron .` / `pnpm exec electron .` crashed with `SIGTRAP`
   (`Running as root without --no-sandbox is not supported`) on `caprine` and `beekeeper-studio` when started without
@@ -496,11 +513,12 @@ Its legacy `ui/` folder has a Yarn 1 lockfile without `.yarnrc.yml`, so Yarn 1 r
 an isolated `COREPACK_HOME` and the lockfile stays untouched.
 
 **When it changes.** For npm, check the oldest Node it supports (`test_toolchain_defaults.py`). For pnpm, check
-`verifyDepsBeforeRun`, process-group handling and the lockfile formats its changelog drops (`PNPM_LINES`). For Yarn, check `@yarnpkg/parsers` (`3.1.0` in Mercury
-`1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`, re-record `tests/fixtures/premap/outputs/tsc_alias.json`
-in a container. For Bun, check lockfile format and JSC inspector. For Vitest, Jest and Playwright, run
-`tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder where the new version is installed. For Node's
-test runner, run it with the new Node first on the `PATH`.
+`verifyDepsBeforeRun`, process-group handling, the lockfile formats its changelog drops (`PNPM_LINES`) and the forms of
+`registries` in `pnpm-workspace.yaml` (`registrySettings.js` of `@pnpm/config.reader`). For Yarn, check
+`@yarnpkg/parsers` (`3.1.0` in Mercury `1.27.6-daodan.36`), Classic v1 detection and Corepack strict mode. For `tsc`,
+re-record `tests/fixtures/premap/outputs/tsc_alias.json` in a container. For Bun, check lockfile format and JSC
+inspector. For Vitest, Jest and Playwright, run `tests/test_tool_progress.py -k node` with `DAODAN_TRY_NODE` on a folder
+where the new version is installed. For Node's test runner, run it with the new Node first on the `PATH`.
 
 **Reference tests.** `tests/test_toolchain_defaults.py`, `tests/test_codebase_map_preparation.py`,
 `tests/test_codebase_map_shared_node.py`, `tests/test_security_sources.py`,
@@ -709,9 +727,11 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
 - **Maven's effective POM never shows an import (2 January 2027).** `DefaultModelBuilder` interpolates the POM, takes each
   entry of type `pom` and scope `import` out of `dependencyManagement` and puts the BOM's entries in. The `verbose`
   comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
-  leaves no mark of its own. The site comes from the POM, its values from the effective `<properties>`, and the marks
-  only refuse a release they contradict. The eight POMs of `quarkus-super-heroes` had lost their platform because the
-  static reader dropped every coordinate written as a property.
+  leaves no mark of its own. A plugin loaded as an extension takes the marks away too: Maven resolves its POM first,
+  without tracking the lines, and then reads the BOM from its cache of models. The eight POMs of
+  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the
+  effective `<properties>`, and the marks only refuse a release they contradict. Those POMs had lost their platform
+  because the static reader dropped every coordinate written as a property.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -792,7 +812,7 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   `alpine`/`bookworm` in `beszel`), Renovate's `github-actions` `uses-with` emitted unexpanded `${{ ... }}` expressions
   (poisoning Python `3.12` in `healthchecks` and appearing in 6 other repos), and `_requests` flagged pins already
   satisfied after a `go.mod` minimum (`go 1.27.4` vs `1.27.4` in `pocket-id`, `1.25` vs `1.25.0` in `apache-answer`,
-  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `renovate.py` skips `${{ ... }}`
+  `1.23` vs `1.23.6` in `lazydocker`, `java 8` vs `1.8` in `robot-shop`). Now `mercury_ci.py` skips `${{ ... }}`
   expressions (already recorded as `model_partial` by `_setup_tools`), `preparation._requests` rejects any cached
   `${{ ... }}` expression cleanly without poisoning sibling pins, `base.imaged` covers `Dockerfile*`/`Containerfile*`,
   `nearest_toolchains` scopes Go/.NET/Node per folder honoring `root` and the workflow folders, and `_compatible_pin`
@@ -882,7 +902,7 @@ only in the environment.
 | [CMake](build-tools/cmake.md#commands-daodan-runs) (5/5) | `CMakeLists.txt`, `CMakePresets.json` | CMake's configure presets; its File API (`codemodel-v2`, `cache-v2` and `configureLog-v1`); CTest's test list as JSON | Conan/vcpkg pass `-C init.cmake` (vcpkg wins with `choice` gap if both exist). Step 5 disconnects `FetchContent` with `provider.cmake` (fallback Dockerfile replay). `WORKERS=("CMAKE_BUILD_PARALLEL_LEVEL",)`. Multi-executable targets fixed (W2 C4). Only `arm-none-eabi-*` cross-compiler supported (Arm GitLab SHA-256). Note: step 4 and step 5 can use different CMake releases — check both |
 | [Meson](build-tools/meson.md#commands-daodan-runs) (5/5) | `meson.build`, cross files (`[host_machine]`) | `meson setup` with wrap downloads off; `meson introspect` of targets, project info, tests, build files and installed files | **Never downloads wraps** ([ADR 11/12](../adr/2026-12-11-configure-meson-without-downloading-wraps.md)). Uses Ninja (`1.13.2`). Failed setup falls back to plain introspection (`model_partial`). Multi-executable targets fixed (W2 C4) |
 | [Autotools](build-tools/autotools.md#commands-daodan-runs) (5/5) | `configure.ac`/`configure.in`, `Makefile.am` | `autoconf` traces; `autoreconf`; an out-of-tree `configure` (exit status preserved, W2); Make's printed database | Uses Bear `3.1.3` (SHA-256 `.deb`) in step 5. Symlinked/unreadable `configure.ac` emits per-file gap (#111). System-interpreter tests under `/usr/*` are skipped by Callgrind |
-| [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Renovate reads the manifest; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
+| [Conan](build-tools/conan.md#commands-daodan-runs) (5/5) | `conanfile.{txt,py}`, `conan.lock`, `profiles/*` | Mercury's manifest reader reads it; the CMake preparation detects a profile, runs `conan install` without user presets and reads `conan graph info` as JSON | Restores **only beside `CMakeLists.txt`** ([ADR 11/12](../adr/2026-12-11-restore-conan-and-vcpkg-dependencies-only-for-cmake-consumers.md)). Registry `center2.conan.io`. Step 7 passes `-s "&:build_type=Debug"` so the app builds Debug against Release deps |
 | [vcpkg](build-tools/vcpkg.md#commands-daodan-runs) (5/5) | `vcpkg.json` | a host JSON reader (`premap/vcpkg.py`); the CMake preparation runs `vcpkg install` for the `x64-linux` triplet, `vcpkg list` and `x-package-info` | Restores **only beside `CMakeLists.txt`** (`VCPKG_MANIFEST_INSTALL=OFF`). `vcpkg-glibc` SHA-256 verified from GitHub release (`native_tools.py`); registry baseline is not the program version. Needs GitHub host approval |
 | [Bazel](build-tools/bazel.md#commands-daodan-runs) (5/5 C/C++) | top `MODULE.bazel`, `WORKSPACE(.bazel)` | `bazel query` of the library, binary and test rules as streamed JSON, going on past errors; `bazel mod graph` as JSON (min 3 GB, `USER=daodan`, one output root for preparation and execution) | `package_graphs` schema & `@@//` confinement fixed (W2 C3). Step 5 uses `aquery` for C/C++ compdb; non-C/C++ targets stop at step 4. BCR/GitHub hosts require approval |
 
@@ -995,18 +1015,36 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on one
   line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial tree is
   not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
-  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name, is
-  a `model_failed` gap of the full analysis, which asks BuildKit.
+  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name,
+  gives no image and no tool. A `manifest_unreadable` gap names it, and the full analysis, which asks BuildKit, adds a
+  `model_failed`.
+- **An image that a build only copies from or mounts (2 January 2027).** `COPY --from` and `RUN --mount=from=` name a
+  stage, also one further down the file, and otherwise an image that BuildKit downloads. Reading the images of `FROM`
+  alone had lost twelve of them in ten projects. `dockerfile.external_images` and Mercury's `dockerfile.ts` follow
+  BuildKit's own rule (`toCommand` and `detectRunMount` in `dockerfile2llb`). A number is the position of a stage and a
+  variable there stops the build, so neither is an image.
+
+  **Example.** The shop's Dockerfile ends with `COPY --from=caddy:2.8 /usr/bin/caddy /usr/bin/` and names Caddy nowhere
+  else. Daodan lists `caddy` 2.8 among the images of that file. `COPY --from=build` and `COPY --from=0` take files from
+  a stage and add nothing.
+- **The default of an argument is part of the image (2 January 2027).** A plain build fills `${NAME}` with the default of
+  the `ARG` above the first `FROM`, and the scan does the same.
+
+  **Example.** The shop writes `ARG NODE_VERSION=22.14.0`, then `FROM node:${NODE_VERSION}-slim`. The scan alone says Node
+  22.14.0.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
-  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
+  [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs), and a tracked `.env`
+  with a secret, which takes [every Dockerfile](build-tools/buildkit.md#limits-and-known-gaps) away. A helper that says
+  `setup failed: no answer` beside an `output_withheld` gap is that case, not a broken helper.
 
 **Example.** The shop has `deploy/Dockerfile` copying `package.json` from the root, with no Compose or CI build naming
 its context: Daodan skips the build with `image_build_unstated`. Separately, its Skaffold-linked frontend mounts
 `/keys/public.pem` from a Secret: the App marks it `to_verify`, stores the user's file in the vault, mounts it only into
 that container, and the frontend answers HTTP 200 on port 8080.
 
-**Reference tests.** `tests/test_codebase_map_premap_dockerfile.py` (gate `PREMAP`),
+**Reference tests.** `mercury/src/rules/spec/docker/dockerfile.test.ts`, `tests/test_codebase_map_premap_dockerfile.py`
+(gate `PREMAP`), `benchmarks/mercury-kiri/native/test_06_copertura.py` (gate `COVERAGE`),
 `tests/test_codebase_map_docker_build.py` (gate `MODULE_RUNTIME`), `tests/test_codebase_map_dynamic_services.py` (gate
 `COMPOSE`), `tests/test_premap_compose_syntax.py`, `tests/test_kubernetes_start.py`, `tests/test_real_native_task_tools.py`,
 `tests/test_real_k8s_profiles.py` (gate `BUILD_TOOLS`), [`kubernetes-starts`](../../benchmarks/kubernetes-starts/README.md)
@@ -1049,6 +1087,22 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   images) are excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`,
   `alpine/*`) and matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so
   Daodan maps leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **A version that only an excluded job sets up is kept (2 January 2027).** A runner's system does not change the version a
+  project builds with. The jobs that Daodan can run come first: one of them that sets the same tool up, also at a version
+  the CI computes, is enough to leave the others out. A job that its own condition turns off counts as excluded.
+  **Open:** that version has the rank of the project's own files, and the one of a job that never runs has it too.
+
+  **Example.** The shop builds its Windows app on `windows-latest` with `actions/setup-dotnet` at 10.0.x, and no other file
+  names a .NET version. Daodan takes 10.0.x. When a job on Ubuntu sets up 9.0.x, that one alone counts.
+
+  **Example.** The shop's `.nvmrc` says 22, its Ubuntu job reads that file and its Windows job sets up Node 16. Daodan
+  sees two versions of Node for one folder, and `npm ci` does not start.
+- **Only the setup actions of a runtime give a version (open).** `_setup_tools` reads `actions/setup-*`,
+  `oven-sh/setup-bun`, `pnpm/action-setup` and `ruby/setup-ruby` (`SETUP_INPUTS`), in workflows only. The version of any
+  other tool in a `with` input is read by nothing, and no gap says so.
+
+  **Example.** The shop's workflow runs `golangci/golangci-lint-action` with `version: v2.11`. The map lists the action
+  and not the tool.
 - **Forgejo Actions and Gitea Actions (27 December 2026):** the same reader as GitHub's, on `.forgejo/workflows/*.{yml,yaml}`
   and `.gitea/workflows/*.{yml,yaml}`. Read in the sources of Forgejo 17.0.5, Forgejo Runner 13.3.0, Gitea 28.5.0 and
   Gitea Runner 6.2.1:
@@ -1110,7 +1164,8 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
   `"postStartCommand": "symfony server:start"` and `"initializeCommand": "make certs"`. The map shows the three commands
-  with their lines and one start, the server's, with no port because none is written.
+  with their lines and one start, the server's, with no port because none is written. Among its `features` it has
+  `"ghcr.io/devcontainers/features/node:2": {"version": "22"}`, so Node 22 is a tool of that file.
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
@@ -1132,7 +1187,11 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not
     run on it, because it is often a layer that is invalid without the application's file.
-  - Renovate alone reads the toolchain in an official image's tag.
+  - The toolchain in an official image's tag comes from `image_toolchain` in `mercury_manifests.py` alone. Beside it,
+    `feature_toolchain` reads the `version` of the eight official Features that install a language, also when a plain
+    string stands in place of the options. A word such as `lts` gives no release, and the options of another author's
+    Feature mean what that author says. Both versions come
+    [after every one that the project states itself](#how-versions-and-toolchains-are-resolved).
 - **APT installs (#39, #166):** literal Ubuntu `apt-get` installs (`sudo -E`, `DEBIAN_FRONTEND=...`, `-qqy`, `g++`,
   recommended packages, plus top-level SourceHut `packages:` on `ubuntu/24.04`, `ubuntu/noble` and `ubuntu/lts`) are
   verified on the image and attached to the suite they precede, one step at a time. A refused package fails only
@@ -1299,7 +1358,7 @@ provenance, without a container CLI or preparation specialist:
 | Bundler / RubyGems | `Gemfile`, `*.gemspec` | `.rb` included in stack inventory; `.gemspec` deps attributed to own file |
 | Pub / Melos (Dart/Flutter) | `pubspec.yaml`, `melos.yaml` | `flutter: {sdk: flutter}` treated as toolchain; Dart root preserved |
 | SwiftPM | `Package.swift` | `// swift-tools-version:` and imports read (Stack Analyzer `.23`) |
-| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. Renovate gives a task that names no package as a dependency, with the whole command and its passwords as the name: `renovate.py` drops it (28 December 2026). A task that runs `npm:vite@5.4.0` still gives Vite |
+| Deno | `deno.json`, `deno.jsonc` | `npm:`, `jsr:` and URL specifiers emit `deno_specifier_unread`. A task gives only the package that its `deno run`, `install` or `add` names: `deno run npm:vite@5.4.0` gives Vite. The command and its other words, which can hold a password, are never stored |
 | Cabal & Stack (Haskell) | `*.cabal`, `stack.yaml` | `manifest_partial` (no Cabal grammar in pinned pack; no GHC model) |
 | Dune (OCaml) | `dune-project` | `manifest_partial` (no Dune grammar; no `dune describe` model) |
 | MSBuild C++ | `*.vcxproj`, `*.vcproj` | Recognized (Stack Analyzer `.23`), no `compile_commands.json` -> no step 5 |

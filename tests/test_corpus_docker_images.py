@@ -44,7 +44,8 @@ def test_dockerfile_and_compose_keep_the_original_registry_and_owning_publisher(
     dockerfile = [p for p in images if premap._file(p["declared_in"]) == "Dockerfile"]
     assert {p["name"] for p in dockerfile} == {
         "redis", "mirror.example/redis", "localhost:5000/playwright", "mcr.microsoft.com/playwright"}
-    assert len(images) == 7 and all(p["sources"][0].startswith("stack-analyser@") for p in dockerfile)
+    assert len(images) == 7 and {s.partition("@")[0] for p in dockerfile for s in p["sources"]} <= {
+        "mercury-manifests", "stack-analyser"}
     assert any(g["kind"] == "model_not_run" and g["source"].startswith("buildkit@") for g in facts["gaps"])
     stages = [{"line": n, "base": base} for n, base in enumerate((
         "registry-1.docker.io/library/redis:7", "mirror.example/redis", "localhost:5000/playwright",
@@ -73,33 +74,52 @@ def test_dockerfile_and_compose_keep_the_original_registry_and_owning_publisher(
 
 
 def test_saved_packages_ci_service_images_and_docker_builds_share_exact_match_semantics(real_stack, tmp_path):
-    """The catalogue's rule for an image name, whatever file names it: each image is given to the release as a
-    declaration (`recognized`), as `step1_packages` keeps it."""
+    """The catalogue's rule for an image name, whatever file names it: Compose, the services of a CI job or a Dockerfile."""
     leaf = "gcr.io/distroless/nodejs24-debian13"  # otel-demo, src/frontend/Dockerfile
+    job = ".github/workflows/job.yaml"
+    matches = package_signs(recognized(tmp_path, {
+        "compose.yaml": "services:\n"
+                        "  db:\n"
+                        "    image: index.docker.io/library/postgres:16\n"
+                        "  fake:\n"
+                        "    image: redis.unrelated.com/redis:7\n",
+        job: "on: push\n"
+             "jobs:\n"
+             "  test:\n"
+             "    runs-on: ubuntu-latest\n"
+             "    services:\n"
+             "      db:\n"
+             "        image: registry-1.docker.io/bitnami/postgresql:16\n"
+             "      fake:\n"
+             "        image: private.test/bitnami/postgresql:16\n"
+             "    steps:\n"
+             "      - run: 'true'\n",
+        "Dockerfile": f"FROM {leaf}@sha256:{'a' * 64} AS app\nFROM registry:5000/{leaf}\n",
+    }))
+    assert {s[:3] for s in matches if s[0] in {"postgresql", "redis", "nodejs"}} == {
+        ("postgresql", "index.docker.io/library/postgres", "compose.yaml"),
+        ("postgresql", "registry-1.docker.io/bitnami/postgresql", job),
+        ("nodejs", leaf, "Dockerfile"),
+    }
+
+
+def test_an_image_a_file_gives_as_a_package_and_as_a_service_is_one_package():
+    leaf = "gcr.io/distroless/nodejs24-debian13"
     facts = {
         "packages": [{"ecosystem": "docker", "name": "index.docker.io/library/postgres", "declared_in": "compose.yaml#L8",
-                      "sources": ["mercury-manifests@1"]},
-                     {"ecosystem": "docker", "name": "registry-1.docker.io/bitnami/postgresql", "declared_in": "job.yaml",
                       "sources": ["mercury-manifests@1"]}],
         "services": [{"name": "db", "declared_in": "compose.yaml.services.db", "image": "postgres:16", "sources": ["compose@1"]},
                      {"name": "fake", "declared_in": "job.yaml.services.fake", "image": "private.test/bitnami/postgresql:16",
-                      "sources": ["compose@1"]},
-                     {"name": "fake", "declared_in": "other.yml.services.fake", "image": "redis.unrelated.com/redis:7",
                       "sources": ["compose@1"]}],
         "docker_builds": [{"dockerfile": "Dockerfile", "sources": ["buildkit@1"], "stages": [
             {"line": 1, "base": leaf + "@sha256:" + "a"*64}, {"line": 2, "base": "registry:5000/" + leaf}]}],
     }
-    packages = service_registry.step1_packages(Path("unused"), facts)
-    assert sum(path == "compose.yaml" for _, _, path, *_ in packages) == 1
-    matches = package_signs(recognized(tmp_path, packages=[
-        {"ecosystem": "docker", "name": name, "declared_in": f"{path}#L{line}" if line else path, "sources": ["test@1"]}
-        for _, name, path, line, _ in packages]))
-
-    assert {s for s in matches if s[0] in {"postgresql", "redis", "nodejs"}} == {
-        ("postgresql", "index.docker.io/library/postgres", "compose.yaml", 8),
-        ("postgresql", "registry-1.docker.io/bitnami/postgresql", "job.yaml", None),
-        ("nodejs", leaf, "Dockerfile", 1),
-    }
+    assert service_registry.step1_packages(Path("unused"), facts) == [
+        ("docker", "index.docker.io/library/postgres", "compose.yaml", 8, None),
+        ("docker", "private.test/bitnami/postgresql", "job.yaml", None, None),
+        ("docker", leaf, "Dockerfile", 1, None),
+        ("docker", "registry:5000/" + leaf, "Dockerfile", 2, None),
+    ]
 
 
 def test_stage_zero_alias_and_scratch_are_not_registry_packages():

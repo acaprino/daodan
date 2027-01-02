@@ -136,6 +136,7 @@ To check the shop example, compare the [relation's status](specs/visual-envelope
 Start with a [decision record](adr/README.md), read the [research notes](research/README.md) for the
 alternatives, and check the [benchmarks](../benchmarks/README.md) for measured results.
 [Development](development.md) explains how changes are tested and released.
+[Windows acceptance tests](guides/AUAT.md) explains how to try the desktop App by hand (in Italian).
 
 For the shop, see [why two ends need a shared key](adr/2026-11-27-join-flow-links-only-on-a-shared-literal-key.md)
 and [which other connection points were studied](research/flow-connection-points.md).

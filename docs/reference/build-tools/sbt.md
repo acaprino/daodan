@@ -65,7 +65,7 @@ server. Tests on the JUnit Platform have the total of
 
 ## Code
 
-- `daodan/core/premap/sbt.py`, `daodan/core/premap/renovate.py` (the Scala
+- `daodan/core/premap/sbt.py`, `daodan/core/premap/mercury_manifests.py` (the Scala
   and sbt versions as toolchains)
 - `daodan/core/preparation/sbt.py`, `daodan/core/container_runner.py` (`TOOLS["sbt"]`)
 - `daodan/core/indexers/jvm.py` (`OTHER_BUILDS`)

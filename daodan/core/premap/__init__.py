@@ -45,7 +45,7 @@ from daodan.core import preparation  # noqa: E402
 from daodan.core.paths import holders, inside, outermost  # noqa: E402
 from daodan.core import python_manifests  # noqa: E402
 from daodan.core.router import CatalogRouter  # noqa: E402
-from daodan.core import test_runners  # noqa: E402
+from daodan.core import test_runners, versions  # noqa: E402
 from daodan.core.snapshot_store import inventory_digest, open_snapshot  # noqa: E402
 
 from daodan.core.premap import (angular_workspace, ant, autotools, bazel, cargo, clojure, cmake, compose,
@@ -170,6 +170,8 @@ def _key(facet: str, field: str, value, ecosystem=None) -> tuple[str, str]:
         return "file", str(value).split("#", 1)[0]
     if value and (facet, field) == ("packages", "name"):
         return "name", str(value).casefold()
+    if value and (facet, field) == ("packages", "version"):  # PEP 440's clauses have no order
+        return "version", versions.library_request(ecosystem, value)
     return "value", _canonical(value)
 
 
@@ -221,7 +223,7 @@ def _places(places: list[str]) -> list[str]:
 def _used(packages: list[dict]) -> list[dict]:
     """Group central declarations by catalog, then fold unambiguous uses with their original scopes."""
     def key(entry, place):
-        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _sdk(entry)
+        return entry["ecosystem"], str(entry["name"]).casefold(), _file(place), _request(entry)
 
     def fold(target, entry, places):
         target["used_in"] = _places([*target["used_in"], *places])
@@ -273,9 +275,18 @@ def _used(packages: list[dict]) -> list[dict]:
     return out
 
 
-def _sdk(item: dict) -> str | None:
-    """An MSBuild project can name an SDK as it names a package: two requests, with a version each."""
-    return item.get("group") if item["ecosystem"] == "nuget" else None
+def _request(item: dict) -> str | None:
+    """What tells apart two requests of one name in one file, with a version each: an MSBuild project can name an SDK as it
+    names a package, and a pom depend on the artifact that is its parent or a BOM it imports. Of a Gradle script only the
+    build's model knows the role, which the same request in the file does not have."""
+    if item["ecosystem"] == "nuget":
+        return item.get("group")
+    return item.get("role") if PurePosixPath(_file(item.get("declared_in"))).name == jvm_files.POM else None
+
+
+def _import_line(item: dict) -> str:
+    """The line of a BOM that a pom imports, where a source gives it: a profile can import another release of the same one."""
+    return str(item["declared_in"]).partition("#")[2] if _request(item) == "bom" else ""
 
 
 def package_variant(item: dict):
@@ -292,12 +303,16 @@ def _package_matcher(entries: list[dict], source: str):
     def site(item):
         ecosystem, name = item["ecosystem"], item["name"]
         return (ecosystem, normalize_pypi_name(name) if ecosystem == "pypi" else str(name).casefold(),
-                _file(item.get("declared_in")), _sdk(item))
+                _file(item.get("declared_in")), _request(item))
+
+    def request(item):
+        version = item.get("version")
+        return versions.library_request(item["ecosystem"], version) if version else None
 
     def keys(item):
         base = site(item)
         for variant in (package_variant(item) or None, ...):
-            for version in (item.get("version") or None, ...):
+            for version in (request(item), ...):
                 yield base, variant, version
 
     index: dict[tuple, set[int]] = {}
@@ -309,9 +324,11 @@ def _package_matcher(entries: list[dict], source: str):
     def match(item):
         if not index or item.get("declared_in") is None:
             return None
-        base, variant, version = site(item), package_variant(item) or None, item.get("version") or None
+        base, variant, version = site(item), package_variant(item) or None, request(item)
         found = index.get((base, variant, ...))
-        if found:
+        if line := _import_line(item):  # two sources that give one line read one import, whatever release each gives it
+            found = {i for i in found or () if _import_line(entries[i]) == line}
+        elif found:
             if len(found) > 1:  # an unrestricted request can coexist with a pin in a different group
                 # Two groups can take the package from a catalog, whose version only one of the two sources reads.
                 found = index.get((base, variant, version)) or {
@@ -637,7 +654,7 @@ def binding_matches(manifest: Path, binding: dict) -> bool:
 def _inputs(digest, root, sources, stack=None, decisions=None) -> str:
     value = [digest, root, source_inputs(sources, stack), decisions, SCHEMA, "package-used-in-v3", "model-gaps-v8",
              "compose-dotenv-v3", "checked-rows-v1", "package-origins-v2", "unbound-job-env-v1", "checked-gap-words-v2",
-             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1"]
+             "desktop-entries-v1", "procfile-v3", "nextest-suites-v1", "devcontainer-v1", "package-constraints-v1"]
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode("utf-8")).hexdigest()
 
 
@@ -944,10 +961,11 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     npm_lock.attach(record)
     desktop_entries.attach(record, context.inventory)
     gaps.extend({**gap, "source": label(nextest)} for gap in nextest.bind(record, context))
-    if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
-        python = any(p["ecosystem"] == "pypi" for p in record["packages"])
-        record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
-                                                            record["packages"], record.get("units", ()))
+    if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph, Maven's by the poms
+        held = {p["ecosystem"] for p in record["packages"]}
+        record["packages"] = module_graph.external_packages(
+            context.graph if "pypi" in held else {"modules": [], "edges": []}, record["packages"],
+            record.get("units", ()), jvm_files.projects(context.inventory) if "maven" in held else None)
 
     gaps.extend(record.pop("superseded", []))
     record.setdefault("units", [])

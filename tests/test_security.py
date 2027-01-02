@@ -350,7 +350,8 @@ def test_osv_adjacent_ranges_stay_joined_in_any_order():
     [{"fixed": "1.0.0"}],
     [{"fixed": "1.0.0"}, {"introduced": "1.0.0"}],  # its order says affected from 1.0.0, and never fixed
     [{"introduced": "2.0.0"}, {"fixed": "1.0.0"}],  # GHSA-4627-w373-375v
-    [{"introduced": "0"}, {"last_affected": "1.0.0"}, {"last_affected": "1.1.0"}]])
+    [{"introduced": "0"}, {"last_affected": "1.0.0"}, {"last_affected": "1.1.0"}],
+    [{"last_affected": "1.0.0"}, {"fixed": "1.0.0"}]])
 def test_osv_events_that_contradict_each_other_stay_uncomparable(events):
     item = _record("npm", "GHSA-odd", "a", events=events)["affected"][0]
     with pytest.raises(ValueError, match="uncomparable"):

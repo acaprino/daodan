@@ -75,6 +75,15 @@ def test_a_test_folder_outside_every_python_project_uses_the_only_environment_th
                               "manager": "pip", "install": False}]
 
 
+def test_a_list_of_a_dot_folder_that_no_criterion_names_serves_the_suite_that_declares_it_and_no_environment():
+    """The shop has one environment, its app's. What the pipeline keeps in `.ci/` is not a second one, which would leave
+    the tests of the root with none: a suite that declares it has it installed beside the app."""
+    deps = {"declared_in": ".ci/requirements.txt", "requirements": ["-r requirements.txt"]}
+    tests = [{"root": ".", "runner": "pytest", "declared_in": "tests/conftest.py", "args": ["tests"], "deps": deps}]
+    found = plan(tests, ["app/requirements.txt", "app/main.py", ".ci/requirements.txt", "tests/conftest.py"])
+    assert [(run["env"], run["manager"], run["deps"]) for run in found["runs"]] == [("app", "pip", deps)]
+
+
 def test_manifests_inside_the_test_folders_are_fixtures_not_the_environment_nor_tests_of_their_own():
     """A test tree holds fixture projects: their manifests are not where the tests' dependencies are declared, and
     the parent may collect the inner tests. Its actual collection stays unverified until the run."""

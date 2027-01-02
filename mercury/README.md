@@ -108,9 +108,10 @@ declared version constraint and Python environment marker. Cargo declarations al
 own declaration and its line from the TOML grammar. An inherited package is named from the workspace root's shared
 table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
-`composer-*-api`) are not declared, as Composer installs none of them. A Maven POM also declares the BOMs it
-imports, each with `role` `bom`: a list of versions, with no technology and no entry in `dependencies`. What a BOM
-manages is not declared. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK
+`composer-*-api`) are not declared, as Composer installs none of them. A Dockerfile declares the images it starts from,
+copies from (`COPY --from`) and mounts (`RUN --mount=from=`), with the defaults of its arguments. Its own stages are not
+declared. A Maven POM also declares the BOMs it imports, each with `role` `bom`: a list of versions, with no technology
+and no entry in `dependencies`. What a BOM manages is not declared. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK
 has the group `msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. Flattening keeps the original manifest paths.
 The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
@@ -122,7 +123,7 @@ a JSON array of them, and they are recognised with the same rules as the manifes
 ```json
 [
   { "type": "python", "name": "requests", "version": ">=2", "path": "setup.cfg", "line": 4, "source": "python-build" },
-  { "type": "npm", "name": "react", "path": "package.json", "source": "renovate" }
+  { "type": "npm", "name": "react", "path": "package.json", "source": "npm-files" }
 ]
 ```
 
@@ -160,8 +161,8 @@ completion only. It never enters `mentions`, technologies or evidence.
 ### Lockfiles
 
 Mercury's own readers give the releases of npm 7 and later (`npmLocks`), `pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`
-(`nodeLocks`). `--evidence-only` also writes `lockfiles` on the root, one row for each other lockfile the scan meets and
-for each one that those readers refuse:
+(`nodeLocks`). `--evidence-only` also writes `lockfiles` on the root, one row for each other lockfile the scan meets, for
+each one that those readers refuse and for each one that does not fit:
 
 ```json
 {
@@ -183,9 +184,25 @@ for each one that those readers refuse:
   The project's own packages are neither listed nor counted, and nothing counts what the reader passes over.
 - `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
   merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
-  for `Pipfile.lock`), or one that would bring the scan over 100,000 packages or 8 MiB of output. It is left out whole,
-  and the next ones are read. `unreadable` is one that cannot be opened. A file that no reader can read and that
-  Mercury's own refused has no row: its gap is in `readerGaps`.
+  for `Pipfile.lock`), or one that does not fit. `unreadable` is one that cannot be opened. A file that no reader can
+  read and that Mercury's own refused has no row: its gap is in `readerGaps`.
+
+A lockfile is read at the versions of its format that its own tool reads. They are in one table,
+[`src/lockfileFormats.ts`](./src/lockfileFormats.ts), each with its source, less the three that no reader here knows:
+`Package.resolved` 1, `packages.lock.json` 3 and `Manifest.toml` 1. A file of any other version, or without one where its
+tool asks for it, is in `readerGaps` as `invalid-or-unsupported`. Its releases stay, without their groups and the links
+between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn 2 and later and Pipenv refuse no version.
+
+**Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Its releases are in `lockfiles`, without what
+tells those of development, and `readerGaps` names the file. At `version = 1` nothing is missing, and there is no gap.
+
+All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
+element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
+and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a manifest whose
+rules do not fit gives none, and is in `readerGaps` as `too-large`. Daodan counts the rows again in the same way.
+
+**Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The first 41 are in the
+answer, and the other 19 are `too-large`. Without the limit, Daodan would refuse the whole answer.
 
 The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0), compiled to WebAssembly from
 [`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
@@ -286,7 +303,7 @@ import './autoload.js';
 import { analyser, FSProvider, type Declaration } from './index.js';
 
 const declarations: Declaration[] = [
-  { type: 'npm', name: 'react', path: 'package.json', line: 12, source: 'renovate' },
+  { type: 'npm', name: 'react', path: 'package.json', line: 12, source: 'npm-files' },
 ];
 
 const result = await analyser({
