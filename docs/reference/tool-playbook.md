@@ -1137,10 +1137,10 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   `COPY --from=redis:7 /usr/local/bin/redis-cli /usr/local/bin/`. Daodan lists the three images. The project uses Node
   22.1.0, and Redis is not among its services.
 - **The arguments of a base image have the values of a plain build (2 January 2027).** An argument above the first `FROM`
-  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word. Four cases
-  keep the image without its version on a fast scan: a form that takes a shell to read (`${GO%.*}`, `${GO#go}`,
-  `${PY/_/.}`, a default inside a default), a form without the colon (`${NAME-word}`), an argument without a value, and a
-  platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
+  has its default, which can name the ones above it, and `${NAME:-word}` and `${NAME:+word}` give their word, which can
+  hold another argument (`${IMAGE:-${BASE}}`). Four cases keep the image without its version on a fast scan: a form that
+  takes a shell to read (`${GO%.*}`, `${GO#go}`, `${PY/_/.}`), a form without the colon (`${NAME-word}`), an argument
+  without a value, and a platform argument such as `TARGETARCH`. BuildKit reads the first two in the container.
 
   **Example.** The shop writes `ARG PYTHON=3.13`, `ARG BASE=python:${PYTHON}-slim`, then `FROM ${BASE}`. The scan alone
   says Python 3.13. With `FROM golang:${GO%.*}` it lists `golang` without a version, and the full analysis has the version.
