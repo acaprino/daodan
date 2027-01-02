@@ -68,6 +68,9 @@ only case that lost any there: [run again](https://github.com/acaprino/daodan/ac
 Of the 191, `.hygen` holds 50 in one project (code templates). `.docker-compose` holds one, in `gin-vue-admin`, and is the
 one that says how a project runs.
 
+Since 2 January 2027 the walk also reads pip's requirements files that Git tracks in a dot folder. Two files of `tqdm`, in
+`.meta/`, come back. The 191 was not counted again.
+
 ## Releases of the lockfiles
 
 **Example.** The shop's `web/yarn.lock` holds `vue` `3.5.22`. Here it counts as one file of `yarn.lock` with one release
