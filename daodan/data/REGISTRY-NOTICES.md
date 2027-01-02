@@ -2,14 +2,19 @@
 
 `service-registry.json` is built by `daodan/core/registry_build.py` from the sources below, at the versions recorded in the file's `versions` field.
 
-## Mercury manager metadata and reader references
+## Mercury manager metadata and lockfile readers
 
 The [manager metadata](../../mercury/src/managers.json) records identifiers, categories and the presence
 of default file criteria from [Renovate](https://github.com/renovatebot/renovate) 44.239.1, AGPL-3.0-only.
-Mercury maintains its own selectors. [OSV-Scalibr](https://github.com/google/osv-scalibr), Apache-2.0,
-informs the lockfile cases and reachability semantics. The [pins](../../mercury/upstream/sources.json)
-identify the reviewed archives. Maintenance hashes stay outside the runtime package. Neither upstream program
-is bundled in Mercury. The full Daodan model still installs Renovate separately during migration.
+Mercury maintains its own selectors. Daodan does not ship, install or run Renovate.
+
+[OSV-Scalibr](https://github.com/google/osv-scalibr), Apache-2.0, supplies the lockfile readers that Mercury
+ships as WebAssembly, at the revision of [its Go module](../../mercury/scalibr/go.mod). Its license and those of
+the Go modules compiled with it are in `scalibr/LICENSES.txt` of `mercury.tgz`. Each npm package of that archive
+has its license in its own folder or, when the published package carries none, in [`licenses/`](../../mercury/licenses).
+
+The [pins](../../mercury/upstream/sources.json) identify the archives of the two projects that maintenance
+compares. Their hashes stay outside the runtime package.
 
 ## Mercury (serialized as stack-analyser)
 
