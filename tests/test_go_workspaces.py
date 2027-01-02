@@ -261,6 +261,19 @@ def test_a_fork_keeps_the_technology_of_the_module_whose_place_it_takes(real_sta
     assert {" ".join((lib["name"], lib["version"])): lib.get("id") for lib in module["libraries"]} == {fork: "openai", f"{WIRE} v1.1.0": None}
 
 
+def test_what_a_module_asks_for_comes_before_what_its_dependencies_need(tmp_path):
+    """The models read the first libraries alone, twenty here."""
+    from daodan.core.delegated_tasks import module_commands
+
+    files = {"app/go.mod": mod("example.org/app", *(f"example.org/a{n:02} v1.0.0 indirect" for n in range(30)), f"{WIRE} v1.1.0",
+                               f"{CODEC} v1.0.0")}
+    manifest = project(tmp_path, files)
+    record = premap.write(manifest, sources=(go,), runner=lambda commands, **_: answers(files, commands))
+    [module] = technologies.ensure(manifest, facts=record)["modules"]
+    shown = json.loads(module_commands._meta({}, [], module))["libraries"]
+    assert shown == [f"{CODEC} v1.0.0", f"{WIRE} v1.1.0", *(f"example.org/a{n:02} v1.0.0" for n in range(18)), "+12"]
+
+
 @pytest.mark.parametrize("files", [files for files, _, _ in CASES.values() if refused(files)],
                          ids=[name for name, (files, _, _) in CASES.items() if refused(files)])
 def test_a_workspace_the_go_command_refuses_keeps_its_cause_beside_the_modules_it_describes_alone(files):
