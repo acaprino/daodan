@@ -217,7 +217,7 @@ export function gradleDependencies(source: string, catalog: Catalog): Dependency
 /**
  * The plugins of a build script that state their version, by their marker artifacts. One with `apply false` is there for
  * the version alone, which this build and those below it then take from it
- * (https://docs.gradle.org/current/userguide/plugins.html#sec:subprojects_plugins_dsl).
+ * (https://docs.gradle.org/current/userguide/plugins_intermediate.html#sec:subprojects_plugins_dsl).
  */
 export function gradlePluginVersions(source: string, catalog: Catalog): Dependency[] {
   return declarations(source, { catalog, unapplied: true }).filter(
