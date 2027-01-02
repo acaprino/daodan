@@ -29,7 +29,7 @@ sys.path[:0] = [str(REPO), str(REPO / "tests"), str(BENCHMARK), str(REPO / "benc
 import baseline  # noqa: E402
 import discovery  # noqa: E402
 import kiri_evidence  # noqa: E402
-from node_overrides import answer, chain  # noqa: E402
+from node_overrides import chain  # noqa: E402
 from real_build_tools import checkout_source  # noqa: E402
 
 from daodan.core import container_runner, egress, stack_analyser  # noqa: E402
@@ -51,6 +51,16 @@ INSTALLED = ('const { readFileSync } = require("node:fs"); const found = {};'
              ' console.log(JSON.stringify(found));')
 
 
+def answer(row: dict, pins: list[dict], lock: str) -> tuple[str, list[str]]:
+    """What the rules give a unit under the name of one row, in the words of the table."""
+    name = row["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
+    versions = sorted({pin["version"] for pin in pins
+                       if (pin["name"], pin["path"], pin.get("role")) == (name, lock, "override")})
+    if not versions:
+        return "not-governed", versions
+    return "recovered" if row["previous_version"] in versions else "wrong-version", versions
+
+
 def reduced(rows: list[dict], technologies: dict, facts: dict, graph: dict) -> dict:
     """The units in the folder of the lock with their override pins, the rules, and each historical row against them."""
     [lock] = {row["lockfile"] for row in rows}
@@ -63,9 +73,11 @@ def reduced(rows: list[dict], technologies: dict, facts: dict, graph: dict) -> d
     for row in rows:
         owners = [unit for unit in here if unit["kind"] == row["unit_kind"]]
         outcome, releases = answer(row, owners[0].get("resolved_libraries", []), lock) if len(owners) == 1 else ("no-unit", [])
+        # The table also says why a unit is under no rule, which its packages alone do not.
+        known = row["classification"] if row["classification"] in ("recovered", "wrong-version") else "not-governed"
+        expected = [known, row["governed_versions"]]
         found.append({"name": row["name"], "unit_kind": row["unit_kind"], "outcome": outcome, "versions": releases,
-                      "expected": [row["outcome"], row["versions_in_unit"]],
-                      "agrees": [outcome, "|".join(releases)] == [row["outcome"], row["versions_in_unit"]]})
+                      "expected": expected, "agrees": [outcome, "|".join(releases)] == expected})
     return {
         "lock": lock,
         "units": [{"kind": unit["kind"], "name": unit["name"], "paths": unit["paths"], "manifests": manifests[unit["id"]],
@@ -154,14 +166,14 @@ def test_the_rows_read_the_units_that_share_a_folder(monkeypatch, tmp_path):
 
     def row(kind, name, outcome, found, previous="2.1.0"):
         return {"lockfile": "shop/package-lock.json", "unit_kind": kind, "name": name, "previous_version": previous,
-                "outcome": outcome, "versions_in_unit": found}
+                "classification": outcome, "governed_versions": found}
 
-    rows = [row("npm-package", "'@shop/leaf", "matched", "2.1.0"), row("npm-package", "leaf", "different-version", "3.0.0", "1.0.0"),
-            row("python-project", "'@shop/leaf", "other-unit", ""), row("maven-module", "leaf", "other-unit", ""),
-            row("npm-package", "parent", "matched", "1.0.0", "1.0.0")]
+    rows = [row("npm-package", "'@shop/leaf", "recovered", "2.1.0"), row("npm-package", "leaf", "wrong-version", "3.0.0", "1.0.0"),
+            row("python-project", "'@shop/leaf", "wrong-attribution", ""), row("maven-module", "leaf", "missing", ""),
+            row("npm-package", "parent", "recovered", "1.0.0", "1.0.0")]
     shop = reduced(rows, {"units": units}, facts, graph)
     # No Maven module has that folder, and a library that package.json asks for is no answer of a rule.
-    assert [one["outcome"] for one in shop["rows"]] == ["matched", "different-version", "other-unit", "no-unit", "direct"]
+    assert [one["outcome"] for one in shop["rows"]] == ["recovered", "wrong-version", "not-governed", "no-unit", "not-governed"]
     assert [one["agrees"] for one in shop["rows"]] == [True, True, True, False, False]
     assert [(unit["kind"], unit["direct_npm"], len(unit["overrides"])) for unit in shop["units"]] == [
         ("npm-package", 1, 2), ("python-project", 1, 0)]

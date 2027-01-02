@@ -1,7 +1,7 @@
 # Unificare in Mercury la lettura delle dipendenze
 
 **Stato al 2 gennaio 2027.** Il pacchetto interno si chiama **Mercury**. La migrazione ha usato
-`1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è `1.27.6-daodan.44`.
+`1.27.6-daodan.37`. La [versione inclusa in Daodan](../../daodan/core/stack_analyser.py) è `1.27.6-daodan.45`.
 L'identificatore storico `stack-analyser` resta nelle mappe e nelle chiavi dei servizi.
 La [revisione di partenza](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb) usava `.35`.
 
@@ -43,21 +43,27 @@ Il dato riguarda i file salvati e lascia invariati i totali della prova in Kiri.
 `../lib`, i due lettori considerano quel modulo locale. Su `.43` le 2.814 richieste indirette
 dei 79 manifesti restano invariate.
 
-**Go e Cargo, prova in Kiri su `.44`.** Il comando `go` conferma le regole dei workspace su otto casi costruiti e dà le
-stesse richieste indirette di Mercury in dodici progetti pubblici. Cargo risponde per 20 dei 22 lock di dieci progetti e
-non seleziona nulla che manchi al lock. Gli altri due li rifiuta per regole sue
+**Go e Cargo, prova in Kiri su una `.44` provvisoria mai pubblicata.** Il comando `go` conferma le regole dei workspace su
+otto casi costruiti e dà le stesse richieste indirette di Mercury in dodici progetti pubblici. Cargo risponde per 20 dei 22
+lock di dieci progetti e non seleziona nulla che manchi al lock. Gli altri due li rifiuta per regole sue
 ([prova](../../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery)).
 
 **Esempio.** Il negozio impone una versione di una libreria usata da un pacchetto npm.
 Nella stessa cartella c’è anche un progetto Python. Solo l’unità npm riceve il collegamento
 alla copia che il pacchetto può usare secondo il lockfile.
 
-**Node, verifica statica.** Sui 14 progetti della [prova sugli override](../../benchmarks/mercury-kiri/README.md#node-overrides)
-restano identiche le 22.062 selezioni npm. Delle 82 associazioni storiche 62 sono confermate con npm 11 e npm 12 (61
-con npm 10), 18 erano assegnate all’unità o alla regola sbagliata e 2 avevano una versione che nessuna regola governa.
-Nessuna associazione giusta è andata persa. Il confronto con npm ha tolto 11 collegamenti in più fra regola e copia
-in `bruno` e `tududi`. Su altri due progetti Mercury conserva tutti i 39 selettori pnpm e le loro destinazioni.
-La prova usa le identità storiche delle unità e un grafo ridotto.
+**Node, verifica statica su `.44`.** Mercury collega le regole alle copie del lockfile con le classi di npm
+([decisione](../adr/2027-01-02-relate-overrides-with-the-package-managers-own-readers.md)). La
+[prova sugli override](../../benchmarks/mercury-kiri/README.md#node-overrides) usa le unità registrate nella corsa in Kiri
+e confronta ogni copia con la risposta di npm. Restano identiche le 50.831 selezioni npm del corpus, di cui 22.062 nei 14
+progetti interessati. Delle 82 associazioni storiche 62 sono recuperate. Altre 19 erano sbagliate: 17 attribuivano a
+un'unità Python, Ruby o Rust, o a una regola che npm non legge, una copia che non la riguarda, e 2 indicavano una copia
+che nessuna regola governa. Resta una riga, di un'unità Maven che lancia npm nella sua cartella con un plugin. La prova la
+segna come mancante. Un'altra lettura dello stesso giorno la contava fra le sbagliate, perché il pacchetto resta all'unità npm:
+62 e 20. Quale dei due conti vale è da decidere.
+
+**Da decidere.** Gli altri pacchetti di un lockfile npm arrivano ancora a ogni unità che ne divide la cartella: 3.041 righe
+in 29 progetti, prima e dopo la migrazione. La regola scelta per gli override varrebbe anche per loro.
 
 **Review dell’architettura, 2 gennaio 2027, `.43`.** L’analisi rapida e quella completa usano lo stesso risultato di
 Mercury. Renovate non è incluso, installato né eseguito. I 122 gestori restano un dizionario: 109 hanno criteri
@@ -86,7 +92,9 @@ per voce ([`native/`](../../benchmarks/mercury-kiri/native/)). Gli esiti sono ne
 Maven importa in otto POM, le versioni dei pacchetti NuGet e tre casi della copertura (`nowinandroid`, `polar`,
 `anything-llm`). Gli avvisi del passo 9 si confrontano con
 [un’unica edizione del catalogo](../../benchmarks/mercury-kiri/README.md#step-9-on-the-same-pairs): fatto su tre
-coppie di `.43`, da rifare sulla candidata. Restano da verificare le varianti non coperte dai campioni.
+coppie di `.43`, da rifare sulla candidata. Per gli override di Node il confronto copre anche i 254 progetti, sui soli file
+([risultati](../../benchmarks/mercury-kiri/README.md#dependency-check)), e resta da fare sulle installazioni. Restano da
+verificare le varianti non coperte dai campioni.
 
 **Prova sul pacchetto.** In Cloud la wheel è stata estratta in una cartella vuota con Node già disponibile.
 Il primo avvio ha verificato l’archivio incluso e letto una versione npm e un vincolo Node senza caricare
@@ -265,7 +273,7 @@ una release pubblica già classificata come malware, Daodan salta il ripristino 
 Con un lock illeggibile mostra invece che il controllo preventivo è indisponibile.
 
 Conservare il [controllo preventivo](../adr/2026-12-19-refuse-known-malicious-releases-through-the-producer-before-dependency-code-runs.md)
-in `preparation/node.py::npm_refusal` prima di `npm ci` e del rebuild. Mantenere precedenza di shrinkwrap,
+in `preparation/node.py::npm_refusal` prima di `npm ci` e del rebuild. Mantenere precedenza di shrinkwrap fino a npm 11,
 selezione pubblica esatta, esclusione dei link e causa del formato v1. Verificare che lock e impronta siano
 quelli del ripristino. Se la scansione manca o è obsoleta, il produttore preventivo deve ancora funzionare
 sul lock effettivo. Mantenere questa lettura di sicurezza indipendente senza produrre un secondo inventario.

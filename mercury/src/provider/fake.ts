@@ -48,8 +48,8 @@ export class FakeProvider implements BaseProvider {
     );
   }
 
-  stat(): Promise<{ size: number }> {
-    return Promise.resolve({ size: 1000 });
+  stat(pathRelative: string): Promise<{ size: number } | null> {
+    return Promise.resolve(fixturePath(pathRelative) in this.files ? { size: 1000 } : null);
   }
 
   open(pathRelative: string, maxBytes = Infinity): Promise<null | string> {

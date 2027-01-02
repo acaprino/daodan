@@ -33,6 +33,62 @@ node benchmarks/replay-declarations.mjs ../stack-analyser-upstream . ../daodan/b
 
 The report counts each expected product name once per project and facet. It compares both IDs and display names, with the same explicit spelling equivalences on both sides. It also lists every emitted ID, gained and lost names, and outstanding labels per project. This measurement isolates package rules. Whole-project traversal, manifest extraction, files, source references, URLs and module ownership require a separate analyser run.
 
+## npm's overrides
+
+**Example.** A project overrides `color` under `paint` with 2. npm 12.2.3 wrote its lockfile. `npm-overrides.json` holds the
+manifest, that lockfile and the one place where npm puts a `color` the rule asked for.
+
+`npm-pairs.mjs` gives npm's own answer for the lockfiles of a folder: it loads each one with the public class of
+`@npmcli/arborist` and prints, for each rule, the places of the releases it asked for. It installs nothing and opens no
+connection.
+
+```sh
+node benchmarks/npm-pairs.mjs FOLDER [FOLDER ...]
+node benchmarks/npm-pairs.mjs benchmarks/npm-overrides.json
+```
+
+It takes `legacy-peer-deps` from the `.npmrc` of the folder.
+
+`npm-overrides.json` has 41 synthetic projects, one for each way in which npm reads a rule. Most locks are in format 3. One is
+in format 1, one in format 2 and one in format 4, which npm 12 writes for a patched package or for `packageExtensions`.
+`src/rules/spec/nodejs/npmPairs.test.ts` keeps npm's answers in a snapshot, and compares Mercury with them and with npm's
+answers on random projects.
+
+Another release of npm answers with its own Arborist. Unpack it and run a copy of the script inside it:
+
+```sh
+npm pack npm@11.2.0 && tar -xzf npm-11.2.0.tgz && cp benchmarks/npm-pairs.mjs package/
+node package/npm-pairs.mjs benchmarks/npm-overrides.json
+```
+
+On 2 January 2027 the answer was the one of 12.2.3 on all 41 projects with npm 12.0.0, on 39 with 11.21.3, on 34 with
+11.2.0, on 30 with 11.1.0, 10.9.11 and 9.9.4, and on 20 with 8.19.4. A project counts when npm refuses it in both or gives
+the same places, without the rows marked `elsewhere` or `kept`. The two that differ with 11.21.3 hold an
+`npm-shrinkwrap.json`, which npm 12 does not read.
+
+## The answers of pnpm and Yarn
+
+**Example.** A project overrides `b` under `a` with 2. Yarn 4.19.0 wrote its `yarn.lock`, and `yarn info` says that `a`
+gets `b` 2.0.0 and `c` keeps 1.5.0. `lock-answers.json` holds the manifest, the lockfile and that answer.
+
+| Projects | Answer |
+|---|---|
+| `pnpm`, 74 written by pnpm 12.31.0 | The releases that answer a request moved by each rule, from pnpm's own overrider (`@pnpm/config.parse-overrides` 1100.1.9, `@pnpm/hooks.read-package-hook` 1100.3.15) |
+| `yarn`, 63 written by Yarn 4.19.0 | The release that answers each request, from `yarn info` |
+| `yarn1`, 44 written by Yarn 1.22.22 | The releases that Yarn put in `node_modules` |
+
+`src/rules/spec/nodejs/lockAnswers.test.ts` compares Mercury with them. It never gives a wrong place, and lists what Mercury
+leaves out: folders, files, addresses, and the requests that `packageExtensions` adds.
+
+```sh
+node benchmarks/lock-answers.mjs yarn PATH_OF_YARN_JS
+node benchmarks/lock-answers.mjs pnpm FOLDER
+```
+
+The script asks a release again about the same lockfiles and writes the new answers in the file. It installs nothing and
+opens no connection. The ones of Yarn 1 come from an installation on 2 January 2027, with scripts off and a local registry
+of invented packages that is not kept: they cannot be asked again from here.
+
 ## Node's WASI functions
 
 `src/lockfiles.ts` gives its WebAssembly module functions of its own, which call the ones of `node:wasi`. This script shows

@@ -455,8 +455,8 @@ def _workspaces(manifest: dict, yaml_text: str, manager: str) -> list[str]:
 def _json_object(text: str) -> dict | None:
     """The npm reader records unreadable sites. Preparation can still plan other roots."""
     try:
-        data = json.loads(text)
-    except (ValueError, RecursionError, TypeError):
+        data = json.loads(text.removeprefix("\ufeff"))
+    except (ValueError, RecursionError, TypeError, AttributeError):
         return None
     return data if isinstance(data, dict) else None
 
@@ -769,6 +769,27 @@ def npm_request(root: str, manifests: dict) -> dict | None:
     return None
 
 
+# The same for npm: «As of npm v12, `npm-shrinkwrap.json` is no longer read or written by npm» (package-lock-json.md of 12.2.3), and
+# its `npm ci` stops where no package-lock.json stands beside the file. 11.21.3 installs what the file holds.
+NPM_LINES = {"npm-shrinkwrap.json": "<12"}
+
+
+def npm(root: str, restored: str, manifests: dict, files, *, bundled: bool) -> list[dict]:
+    """The npm of a folder: what its manifest asks for, and the line that reads the lockfile of the folder it is `restored` from,
+    when that leaves the choice open. `bundled`: a declared Node brings its own npm, older than 12 in every release up to Node 26."""
+    from daodan.core.premap import npm_lock
+
+    request = npm_request(root, manifests)
+    asked = [request] if request else []
+    open_choice = (versioning.tool_request(request["version"]) == "range"
+                   and not npm_lock.excludes(request, upper=npm_lock.NO_SHRINKWRAP_FROM)) if request else not bundled
+    if open_choice:
+        locks = [posixpath.normpath(f"{restored}/{name}") for name in NPM_LINES]
+        asked += [{"tool": "npm", "version": NPM_LINES[posixpath.basename(lock)], "declared_in": lock}
+                  for lock in npm_lock.effective_locks([lock for lock in locks if lock in files], manifests).values()]
+    return asked
+
+
 def plan_runtime(roots, restores: dict, manifests: dict, read, stated, *, files=()) -> dict:
     """Resolve per-directory Node/Bun/pnpm/Yarn scopes for dependency restores, lifecycle scripts, and app commands."""
     from daodan.core import preparation as _prep
@@ -791,8 +812,9 @@ def plan_runtime(roots, restores: dict, manifests: dict, read, stated, *, files=
         required = {"node", *runners.get(root, ())}
         if owners.get(owner) in {"bun", "npm"}:
             required.add(owners[owner])
-        if "npm" in required and (request := npm_request(root, manifests)):
-            declarations.append(request)
+        if "npm" in required:
+            bundled = any(item["tool"] == "node" and str(item.get("version") or "").strip() for item in declarations)
+            declarations += npm(root, owner if owners.get(owner) == "npm" else root, manifests, files, bundled=bundled)
         valid = [item for item in declarations if item["tool"] in _prep.mised_tools([item])]
         # Never turn a rejected declaration into permission to select another version.
         defaults = required.difference(item["tool"] for item in declarations)
@@ -956,10 +978,10 @@ def npm_refusal(rel: str, read) -> dict | None:
     from daodan.core.premap import npm_lock
     from daodan.security import preflight
     try:
-        lock = json.loads(read(rel))
+        lock = json.loads(read(rel).removeprefix("\ufeff"))
         if not isinstance(lock, dict):
             raise ValueError("the npm lock is not an object")
-    except (OSError, ValueError, TypeError, RecursionError) as error:
+    except (OSError, ValueError, TypeError, AttributeError, RecursionError) as error:
         return {"kind": "dependency_check_unavailable", "reason_code": "lock_unreadable",
                 "detail": f"Could not read the releases of {rel} before the npm restore ({type(error).__name__}).",
                 "remedy": "Check the npm lockfile and refresh the snapshot."}
@@ -1073,7 +1095,7 @@ def node_prepare(files, read, stated=(), *, runtime_roots=None, toolchains=()) -
     blocked = refused({f for _manager, folders, _unlocked in found for f in folders}, [*local, *stated])
     # Apply before both the install and the later lifecycle commands, including scoped restores.
     from daodan.core.premap import npm_lock
-    for root, rel in sorted(npm_lock.effective_locks(files).items()):
+    for root, rel in sorted(npm_lock.effective_locks(files, manifests).items()):
         if roots.get(root) != "npm" or root in blocked:
             continue
         if gap := npm_refusal(rel, read):

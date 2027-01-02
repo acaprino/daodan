@@ -65,7 +65,7 @@ See [Daodan command discovery](../daodan/core/delegated_tasks/README.md#il-compi
 
 ## CLI
 
-The CLI and library require Node.js 20 or later. These are the two forms of the packaged CLI.
+The CLI and library require Node.js `^22.22.2 || ^24.15.0 || >=26.0.0`, as the packages of npm that they use. These are the two forms of the packaged CLI.
 
 ```text
 cli.mjs <path> [--output <file>] [--flat] [--evidence-only] [--declarations <file>] [--skip-dirs <names>] [--ignore <paths>] [--perimeter <file>]
@@ -189,31 +189,25 @@ each one that those readers refuse and for each one that does not fit:
 - `ignored` counts the entries that the reader gives and that are not in `packages`, such as one without an exact version.
   The project's own packages are neither listed nor counted, and nothing counts what the reader passes over.
 - `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
-  merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
-  for `Pipfile.lock`), or one that does not fit. `unreadable` is one that cannot be opened. A file that no reader can
-  read and that Mercury's own refused has no row: its gap is in `readerGaps`.
+  merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one that does not fit,
+  or one over 4 MiB (1 MiB for `Pipfile.lock`) that is not for Mercury's own readers. `unreadable` is one that cannot be
+  opened. A file that no reader can read and that Mercury's own refused has no row: its gap is in `readerGaps`.
 
 A lockfile is read at the versions of its format that its own tool reads. They are in one table,
 [`src/lockfileFormats.ts`](./src/lockfileFormats.ts), each with its source, less the three that no reader here knows:
 `Package.resolved` 1, `packages.lock.json` 3 and `Manifest.toml` 1. A file of any other version, or without one where its
-tool asks for it, is in `readerGaps` as `invalid-or-unsupported`. Its releases stay, without their groups and the links
-between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn 2 and later and Pipenv refuse no version.
+tool asks for it, is in `readerGaps` as `invalid-or-unsupported`, and a newer one of pnpm or Bun as `newer-format`. Its
+releases stay, without their groups and the links between them. `yarn.lock` and `Pipfile.lock` are not in the table: Yarn
+2 and later and Pipenv refuse no version.
 
 **Example.** The shop's `uv.lock` says `version = 2`, which uv 0.14 refuses. Its releases are in `lockfiles`, without what
 tells those of development, and `readerGaps` names the file. At `version = 1` nothing is missing, and there is no gap.
 
-An npm lock also has `requests`, for the override rules alone. It lists each request whose text is not what npm compares with
-the range of an override key: its folder, its section, its name and the `range` that npm compares. A repository without
-`#semver:` has no `range`. The text of the request never leaves the file. In `nodeOverrides` an npm key that gives no release
-of the registry has only its `selector`, and its file is in `readerGaps`.
-
-**Example.** `kit` asks for `"leaf": "npm:shop-leaf@^2"`. The row has `leaf` and `^2`. For `"paint": "github:shop/paint"`
-it has `paint` alone.
-
 All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 12 MiB of the output. Every
 element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
-and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a manifest whose
-rules do not fit gives none, and is in `readerGaps` as `too-large`. Daodan counts the rows again in the same way.
+and a smaller one after it still can. The rules of `nodeOverrides` share the same room, each as a row: a folder whose
+rules do not fit gives none, and its file is in `readerGaps` as `override-too-large`. Daodan counts the rows again in the
+same way.
 
 **Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The first 41 are in the
 answer, and the other 19 are `too-large`. Without the limit, Daodan would refuse the whole answer.
@@ -222,6 +216,39 @@ The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (A
 [`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go
 modules in them are in `scalibr/LICENSES.txt` of the package. See the
 [formats and limits](../docs/upstream-gaps.md#lockfile-readers).
+
+### Overrides of npm, pnpm, Yarn and Bun
+
+`nodeOverrides` has one row for each rule of `overrides`, `pnpm.overrides`, `resolutions` and `pnpm-workspace.yaml`. A rule is
+no dependency: it says nothing of what is installed.
+
+```json
+{
+  "path": "package.json",
+  "group": "overrides",
+  "selector": [{ "name": "paint", "range": "^1" }, { "name": "color" }],
+  "name": "color",
+  "version": "2",
+  "lock": "package-lock.json",
+  "locations": ["node_modules/paint/node_modules/color"]
+}
+```
+
+- `path` is the lockfile for a rule that pnpm or Bun lists there and no manifest declares. pnpm's `-`, which removes a
+  dependency, has no row.
+- `selector` has the parents first and the package last. `name` and `version` are what the rule asks for instead: an alias has
+  the name of the other package. `reference` keeps the `$name` that the manifest wrote.
+- `locations` are the places of `lock` that answer a request the rule moved, as the package manager reads it. npm's come from
+  [its own tree](src/rules/spec/nodejs/npmTree.ts). An empty list means that no request of the lockfile meets the rule. A row without `lock`
+  was compared with none.
+- `requests`, where there are some, are the ones of `locations` that a manifest of the project makes: `from` is its folder,
+  relative to the one of `lock` (`.` for that folder), and `to` the place that answers. A request that the rule did not change is not among them.
+- A rule without a place, and a file that no reader takes, is in `readerGaps` with `path` and `reason`: `override-alone`
+  (no lockfile of the manager in use), `-lock` (its lockfile cannot be read), `-refused` (the package manager refuses the field), `-stale` (a lockfile older than the
+  rule), `-too-large` (too much text, or over 60 seconds of npm's code in a scan), `-unlisted` (the lockfile does not list it),
+  `-unproven` (what is read of the lockfile does not prove the request), `-unread` (the manager does not read the field) and `-unresolved` (the target is no release of a registry, or nobody declares its `$name`).
+
+[What each manager does](../docs/upstream-gaps.md#node-override-selectors) has the limits and the evidence.
 
 ### Choosing which folders are skipped
 

@@ -336,21 +336,6 @@ def pnpm_release(reference: str) -> str:
     return reference.partition("(")[0].partition("_")[0]
 
 
-@lru_cache(maxsize=1024)
-def npm_ranges_overlap(selector: str, request: str) -> bool:
-    """An npm override selector applies to the original edge range, before its version is replaced."""
-    from nodesemver import ANY
-    try:
-        a, b = requirement("npm", selector), requirement("npm", request)
-        # npm's `intersects` also gives `*` to a selector of prereleases, which `*` does not admit.
-        # A common release can start at a boundary of either range.
-        return (any(all(c.semver is ANY for c in arm) for arm in b.npm.set)
-                or any(b._allows(v) for v in a._witnesses())
-                or any(a._allows(v) for v in b._witnesses()))
-    except (ValueError, TypeError, OverflowError):
-        return False
-
-
 def npm_lock_slot(row: dict) -> tuple[str, str] | None:
     """The exact consumer and local import name recorded by the producer. Keep transitive slots separate."""
     location = row["location"]

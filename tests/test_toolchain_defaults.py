@@ -170,6 +170,35 @@ def test_npm_is_resolved_separately_from_node_and_respects_the_nearest_manifest(
     assert plan["scopes"]["q"]["declared"] == [] and plan["scopes"]["q"]["required"] == ["node", "npm"]
 
 
+@pytest.mark.parametrize("manifest, stated, asked", [
+    ({}, [], ["<12"]),
+    ({"engines": {"npm": ">=9"}}, [], [">=9", "<12"]),
+    ({"engines": {"npm": "10.8.2"}}, [], ["10.8.2"]),
+    ({"engines": {"npm": ">=12"}}, [], [">=12"]),
+    ({"packageManager": "npm@12.2.3"}, [], ["12.2.3"]),
+    ({"engines": {"npm": "latest"}}, [], ["latest"]),
+    ({}, [{"tool": "node", "version": "22"}], []),  # its own npm is 10
+    ({"engines": {"npm": ">=9"}}, [{"tool": "node", "version": "22"}], [">=9", "<12"]),
+])
+def test_a_shrinkwrap_holds_an_open_npm_to_the_lines_that_read_it(manifest, stated, asked):
+    """npm 12 installs nothing from npm-shrinkwrap.json: its `npm ci` stops when the file stands alone."""
+    member = {"packages/ui": {"name": "ui"}, ".": manifest}
+    plan = node.plan_runtime([".", "packages/ui"], {"npm": ["."]}, member, None, stated, files={"npm-shrinkwrap.json"})
+    for scope in plan["scopes"].values():
+        assert [item["version"] for item in scope["declared"] if item["tool"] == "npm"] == asked
+    assert plan["gaps"] == []
+    plain = node.plan_runtime(["."], {"npm": ["."]}, {".": manifest}, None, stated, files={"package-lock.json"})
+    assert "<12" not in [item["version"] for item in plain["scopes"]["."]["declared"]]
+
+
+def test_a_member_that_asks_for_npm_12_alone_gets_it_beside_a_shrinkwrap():
+    manifests = {".": {}, "packages/new": {"engines": {"npm": "^12"}}, "packages/open": {"engines": {"npm": ">=11"}}}
+    plan = node.plan_runtime(list(manifests), {"npm": ["."]}, manifests, None, [], files={"npm-shrinkwrap.json"})
+    asked = {folder: [item["version"] for item in scope["declared"] if item["tool"] == "npm"]
+             for folder, scope in plan["scopes"].items()}
+    assert asked == {".": ["<12"], "packages/new": ["^12"], "packages/open": [">=11", "<12"]}
+
+
 def test_native_tools_and_apps_agree_and_an_internal_helper_keeps_its_pin():
     for tool, family in [("go", "go"), ("cargo", "rust"), ("dotnet", "dotnet"), ("zig", "zig")]:
         setup, *_ = container_runner.plan(tool, [{"tool": tool}])

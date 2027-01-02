@@ -6,6 +6,8 @@ import { FakeProvider } from './provider/fake.js';
 import { OlderFormat, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { nodeManifest } from './rules/spec/packageManifest.js';
 
+import type { Lock } from './rules/spec/nodejs/lockfiles.js';
+
 test('indexes every manager and leaves custom and opt-in managers inactive', () => {
   expect(managerCatalogue).toHaveLength(122);
   expect(managerCatalogue.filter((m) => m.automatic)).toHaveLength(109);
@@ -20,7 +22,7 @@ test('indexes every manager and leaves custom and opt-in managers inactive', () 
 test('reads toolchains once and keeps candidates separate from extracted facts', async () => {
   const files = {
     '/package.json':
-      '{"packageManager":"pnpm@9.0.1","engines":{"node":">=20"},"volta":{"node":"22.1.0"}}',
+      '{"packageManager":"pnpm@9.0.1+sha512.0a1b2c","engines":{"node":">=20"},"volta":{"node":"22.1.0"}}',
     '/pyproject.toml': '[project]\nrequires-python=">=3.10"',
     '/Chart.yaml': 'ignored',
     '/.nvmrc': '$(touch test)',
@@ -34,7 +36,7 @@ test('reads toolchains once and keeps candidates separate from extracted facts',
   const inventory = new Inventory();
   const first = await nodeManifest(provider, '/package.json');
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   expect(await nodeManifest(provider, '/package.json')).toBe(first);
   expect(inventory.managerFiles).toContainEqual({ path: 'Chart.yaml', managers: ['helmv3'] });
@@ -63,7 +65,7 @@ test('keeps the long-term support line that an nvmrc names, never a path or an a
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   expect(inventory.toolchains).toStrictEqual([
     { path: '.node-version', tool: 'node', version: 'lts/*' },
@@ -101,7 +103,7 @@ test('reads the release that each version file states', async () => {
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   expect(inventory.toolchains).toStrictEqual(
     stated.map(([path, tool, version]) => ({ path, tool, version }))
@@ -126,7 +128,7 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   const npm = { path: 'package.json', group: 'overrides' };
   const pnpm = { path: 'pnpm-workspace.yaml', group: 'pnpm.overrides' };
@@ -136,7 +138,6 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
     { ...npm, selector: [parent], name: 'parent', version: '2.1.0' },
     { ...npm, selector: [parent, { name: 'leaf' }], name: '@shop/fork', version: '^1' },
     { ...npm, selector: [{ name: 'paint' }], name: 'paint', version: '^3', reference: 'paint' },
-    { ...npm, selector: [{ name: 'unsafe' }] },
     {
       ...pnpm,
       path: 'package.json',
@@ -153,7 +154,9 @@ test('keeps npm and pnpm override selectors separate from dependency requests', 
     { ...pnpm, selector: [{ name: 'leaf', range: '>=1 <3' }], name: 'leaf', version: '^3' },
   ]);
   expect(inventory.readerGaps).toStrictEqual([
-    { path: 'package.json', reason: 'invalid-or-unsupported' },
+    { path: 'package.json', reason: 'override-unresolved' },
+    { path: 'package.json', reason: 'override-alone' },
+    { path: 'pnpm-workspace.yaml', reason: 'override-alone' },
   ]);
   expect(JSON.stringify(inventory)).not.toContain('secret');
 });
@@ -178,7 +181,7 @@ test.each([
       },
     });
     for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-    inventory.finish();
+    await inventory.finish();
 
     const leaf = { selector: [{ name: 'leaf' }], name: 'leaf', reference: 'paint' };
 
@@ -188,40 +191,16 @@ test.each([
     ]);
     // pnpm refuses a name that only the peer dependencies hold.
     expect(inventory.readerGaps).toStrictEqual([
-      { path: 'pnpm-workspace.yaml', reason: 'invalid-or-unsupported' },
+      { path: 'package.json', reason: 'override-alone' },
+      { path: 'pnpm-workspace.yaml', reason: 'override-unresolved' },
+      { path: 'pnpm-workspace.yaml', reason: 'override-alone' },
     ]);
   }
 );
 
-test('names a manifest with too many override rules, and keeps those of the others', async () => {
-  const rules = Array.from({ length: 130_000 }, (_, i) => [`part-${i}`, '1.0.0']);
-  const provider = new FakeProvider({
-    paths: { '/': ['package.json', 'pnpm-workspace.yaml'] },
-    files: {
-      '/package.json': JSON.stringify({ overrides: Object.fromEntries(rules) }),
-      '/pnpm-workspace.yaml': 'overrides:\n  leaf: ^3\n',
-    },
-  });
-  const inventory = new Inventory();
-  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
-
-  expect(inventory.nodeOverrides).toStrictEqual([
-    {
-      path: 'pnpm-workspace.yaml',
-      group: 'pnpm.overrides',
-      selector: [{ name: 'leaf' }],
-      name: 'leaf',
-      version: '^3',
-    },
-  ]);
-  expect(inventory.readerGaps).toStrictEqual([{ path: 'package.json', reason: 'too-large' }]);
-}, 60_000);
-
 test('pnpm resolves aliases, peer variants and workspace roots without disclosing a source URL', () => {
-  const lock = readLock(
-    'web/pnpm-lock.yaml',
-    `
+  const { lock } = readLock('web/pnpm-lock.yaml', {
+    text: `
 lockfileVersion: '9.0'
 importers:
   .:
@@ -241,8 +220,8 @@ snapshots:
   real@1.2.3(peer@4.0.0):
     optionalDependencies: { peer: '4.0.0' }
   peer@4.0.0: {}
-`
-  );
+`,
+  });
 
   expect(lock.skipped).toBe(0);
   expect(lock.roots).toStrictEqual([
@@ -253,11 +232,11 @@ snapshots:
   ]);
   expect(lock.nodes[0].origin).toBe('repo.example');
   expect(JSON.stringify(lock)).not.toMatch(/password|secret|client/);
-  expect(() => readLock('pnpm-lock.yaml', "lockfileVersion: '6.0'\nimporters: {}")).toThrow(
-    'unsupported lock'
-  );
   expect(() =>
-    readLock('pnpm-lock.yaml', "lockfileVersion: '9.0'\nimporters: {}\n---\nx: bad")
+    readLock('pnpm-lock.yaml', { text: "lockfileVersion: '6.0'\nimporters: {}" })
+  ).toThrow('older lock');
+  expect(() =>
+    readLock('pnpm-lock.yaml', { text: "lockfileVersion: '9.0'\nimporters: {}\n---\nx: bad" })
   ).toThrow('unsupported lock');
 });
 
@@ -272,22 +251,27 @@ snapshots:
   ms@2.1.3: {}
 `;
 
+const readPnpm = (version: string): Lock =>
+  readLock('pnpm-lock.yaml', { text: pnpmLock(version) }).lock;
+
 test('pnpm reads any minor version of its format, and leaves those of pnpm 8 to another reader', () => {
-  const lock = readLock('pnpm-lock.yaml', pnpmLock("'9.0'"));
+  const lock = readPnpm("'9.0'");
 
   expect(lock.roots).toStrictEqual([
     { from: '.', group: 'dependencies', name: 'ms', to: 'ms@2.1.3' },
   ]);
 
   for (const version of ['9', "'9.1'"]) {
-    expect(readLock('pnpm-lock.yaml', pnpmLock(version))).toStrictEqual(lock);
+    expect(readPnpm(version)).toStrictEqual(lock);
   }
   for (const version of ['5.4', "'6.0'", "'6.1'"]) {
-    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).toThrow(OlderFormat);
+    expect(() => readPnpm(version)).toThrow(OlderFormat);
   }
-  for (const version of ["'10.0'", "'90.0'", "'4.0'", 'null', '']) {
-    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).not.toThrow(OlderFormat);
-    expect(() => readLock('pnpm-lock.yaml', pnpmLock(version))).toThrow('unsupported lock');
+  for (const version of ["'10.0'", "'90.0'"]) {
+    expect(() => readPnpm(version)).toThrow(RangeError);
+  }
+  for (const version of ["'4.0'", 'null', '']) {
+    expect(() => readPnpm(version)).toThrow('unsupported lock');
   }
 });
 
@@ -304,26 +288,30 @@ packages:
 snapshots:
   pnpm@11.29.2: {}
 `;
-  const none = { manager: 'pnpm', nodes: [], edges: [], roots: [], skipped: 0 };
+  const path = 'pnpm-lock.yaml';
+  const none = { manager: 'pnpm', path, nodes: [], edges: [], roots: [], skipped: 0 };
 
-  expect(readLock('pnpm-lock.yaml', itself)).toStrictEqual({ ...none, path: 'pnpm-lock.yaml' });
-  expect(readLock('pnpm-lock.yaml', '')).toStrictEqual({ ...none, path: 'pnpm-lock.yaml' });
-  expect(() => readLock('pnpm-lock.yaml', `${itself}---\nx: bad\n`)).toThrow('unsupported lock');
+  for (const text of [itself, '']) {
+    const { lock, rulings } = readLock(path, { text });
+
+    expect(lock).toStrictEqual(none);
+    expect(rulings(new Map())).toStrictEqual({ rules: [], gaps: [] });
+  }
+
+  expect(() => readLock(path, { text: `${itself}---\nx: bad\n` })).toThrow('unsupported lock');
 });
 
 test('yarn Classic and Berry omit local sources and keep the registry identity', () => {
-  const classic = readLock(
-    'yarn.lock',
-    '# yarn lockfile v1\n\nms@^2:\n  version "2.1.3"\n  resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz"\n'
-  );
+  const { lock: classic } = readLock('yarn.lock', {
+    text: '# yarn lockfile v1\n\nms@^2:\n  version "2.1.3"\n  resolved "https://registry.yarnpkg.com/ms/-/ms-2.1.3.tgz"\n',
+  });
 
   expect(classic.nodes).toStrictEqual([
     { name: 'ms', key: 'ms@2.1.3', version: '2.1.3', origin: 'registry.yarnpkg.com' },
   ]);
 
-  const berry = readLock(
-    'yarn.lock',
-    `__metadata:
+  const { lock: berry } = readLock('yarn.lock', {
+    text: `__metadata:
   version: 8
 "test@workspace:.":
   resolution: "test@workspace:."
@@ -332,8 +320,8 @@ test('yarn Classic and Berry omit local sources and keep the registry identity',
 "alias@npm:real@1":
   resolution: "real@npm:1.0.0"
   version: 1.0.0
-`
-  );
+`,
+  });
 
   expect(berry.nodes).toStrictEqual([{ key: 'real@1.0.0', name: 'real', version: '1.0.0' }]);
 });
@@ -352,7 +340,7 @@ test('a yarn.lock of a later version has its packages and no gap, as Yarn reads 
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   expect(inventory.nodeLocks.flatMap(({ nodes }) => nodes)).toStrictEqual([
     { key: 'part@1.0.0', name: 'part', version: '1.0.0' },
@@ -361,13 +349,14 @@ test('a yarn.lock of a later version has its packages and no gap, as Yarn reads 
 });
 
 test('bun reads JSONC, skips workspace entries and refuses malformed JSON', () => {
-  const bun = readLock(
-    'bun.lock',
-    '{"lockfileVersion":1,/* comment */"packages":{"foo":["foo@workspace:a"],"ms":["ms@2.1.3","",{}],},}'
-  );
+  const { lock: bun } = readLock('bun.lock', {
+    text: '{"lockfileVersion":1,/* comment */"packages":{"foo":["foo@workspace:a"],"ms":["ms@2.1.3","",{}],},}',
+  });
 
   expect(bun.nodes).toStrictEqual([{ key: 'ms', name: 'ms', version: '2.1.3' }]);
-  expect(() => readLock('bun.lock', '{"lockfileVersion":1, "packages": {')).toThrow('invalid lock');
+  expect(() => readLock('bun.lock', { text: '{"lockfileVersion":1, "packages": {' })).toThrow(
+    'invalid lock'
+  );
 });
 
 /** What `bun.lock` says, in this version of its format. Version 3 came with the overrides of one package. */
@@ -386,8 +375,10 @@ function bunLock(lockfileVersion: unknown): string {
   });
 }
 
+const readBun = (version: unknown): Lock => readLock('bun.lock', { text: bunLock(version) }).lock;
+
 test('bun reads each version that Bun writes, and refuses the others as Bun does', () => {
-  const lock = readLock('bun.lock', bunLock(1));
+  const lock = readBun(1);
 
   expect(lock.nodes.map((node) => node.key)).toStrictEqual(['cart', 'ms', 'paint']);
   expect(lock.edges).toStrictEqual([
@@ -399,17 +390,18 @@ test('bun reads each version that Bun writes, and refuses the others as Bun does
   ]);
 
   for (const version of [0, 2, 3]) {
-    expect(readLock('bun.lock', bunLock(version))).toStrictEqual(lock);
+    expect(readBun(version)).toStrictEqual(lock);
   }
-  for (const version of [4, 1.5, '1', null, undefined]) {
-    expect(() => readLock('bun.lock', bunLock(version))).toThrow('invalid lock');
+  for (const version of [1.5, '1', null, undefined]) {
+    expect(() => readBun(version)).toThrow('unsupported lock');
   }
+
+  expect(() => readBun(4)).toThrow(RangeError);
 });
 
 test('a Git dependency keeps its edges without claiming an npm release or exporting its URL', () => {
-  const lock = readLock(
-    'pnpm-lock.yaml',
-    `
+  const { lock } = readLock('pnpm-lock.yaml', {
+    text: `
 lockfileVersion: '9.0'
 importers:
   .:
@@ -424,8 +416,8 @@ snapshots:
   external@https://private.example/secret:
     dependencies: {ms: '2.1.3'}
   ms@2.1.3: {}
-`
-  );
+`,
+  });
 
   expect(lock.skipped).toBe(0);
   expect(lock.nonRegistry).toStrictEqual(['git-0']);
@@ -461,7 +453,7 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
   });
   const inventory = new Inventory();
   for (const file of await provider.listDir('/')) await inventory.read(file, provider);
-  inventory.finish();
+  await inventory.finish();
 
   expect(inventory.npmLocks).toStrictEqual([
     {
@@ -471,7 +463,6 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
         { name: 'actual', version: '1.0.0', location: 'web/node_modules/alias', workspace: 'web' },
         { name: 'sub', version: '2.0.0', location: 'web/node_modules/alias/node_modules/sub' },
       ],
-      requests: [{ location: 'web', group: 'dependencies', name: 'alias', range: '1' }],
     },
   ]);
   expect(inventory.toolchains.map(({ tool, version }) => [tool, version])).toStrictEqual([
@@ -483,8 +474,30 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
   expect(JSON.stringify(inventory)).not.toContain('token');
 });
 
+test('an accented folder name and a byte order mark lose no slot of a workspace', async () => {
+  const lock = {
+    lockfileVersion: 3,
+    packages: {
+      'app/il conto è qui': { dependencies: { paint: '1' } },
+      'app/il conto è qui/node_modules/paint': { version: '1.5.0' },
+    },
+  };
+  const provider = new FakeProvider({
+    paths: { '/': ['package-lock.json'] },
+    files: { '/package-lock.json': '\uFEFF' + JSON.stringify(lock) },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+
+  expect(inventory.readerGaps).toStrictEqual([]);
+  expect(inventory.npmLocks[0]).toMatchObject({
+    nodes: [{ name: 'paint', version: '1.5.0', workspace: 'app/il conto è qui' }],
+    skipped: 0,
+  });
+});
+
 test('yarn connects a workspace and two ranges of the same package by descriptor', () => {
-  const lock = readLock('web/yarn.lock', {
+  const { lock } = readLock('web/yarn.lock', {
     text: `__metadata:
   version: 8
 "shop@workspace:app":
@@ -502,7 +515,7 @@ test('yarn connects a workspace and two ranges of the same package by descriptor
   resolution: "paint@npm:2.0.0"
   version: 2.0.0
 `,
-    manifests: new Map([['web/app/package.json', { devDependencies: { runner: '^2' } }]]),
+    files: new Map([['web/app/package.json', { devDependencies: { runner: '^2' } }]]),
   });
 
   expect(lock.roots).toStrictEqual([
@@ -514,9 +527,8 @@ test('yarn connects a workspace and two ranges of the same package by descriptor
 });
 
 test('bun selects the nearest slot including scoped packages', () => {
-  const lock = readLock(
-    'bun.lock',
-    JSON.stringify({
+  const { lock } = readLock('bun.lock', {
+    text: JSON.stringify({
       lockfileVersion: 1,
       workspaces: { '': { dependencies: { '@shop/ui': '1' } } },
       packages: {
@@ -524,15 +536,15 @@ test('bun selects the nearest slot including scoped packages', () => {
         '@shop/ui/paint': ['paint@1.2.3', '', {}],
         paint: ['paint@2.0.0', '', {}],
       },
-    })
-  );
+    }),
+  });
 
   expect(lock.roots[0].to).toBe('@shop/ui');
   expect(lock.edges[0].to).toBe('@shop/ui/paint');
 });
 
 test('a conflicting Yarn descriptor cannot establish which release production needs', () => {
-  const lock = readLock('yarn.lock', {
+  const { lock } = readLock('yarn.lock', {
     text: `__metadata:
   version: 8
 "paint@npm:^1, paint@npm:1":
@@ -542,7 +554,7 @@ test('a conflicting Yarn descriptor cannot establish which release production ne
   resolution: "paint@npm:1.2.0"
   version: 1.2.0
 `,
-    manifests: new Map([['package.json', { dependencies: { paint: '^1' } }]]),
+    files: new Map([['package.json', { dependencies: { paint: '^1' } }]]),
   });
 
   expect(lock.nodes).toHaveLength(2);

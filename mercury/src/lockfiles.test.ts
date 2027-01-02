@@ -805,15 +805,22 @@ test('has a sample for each file it selects', () => {
   expect(unread).toStrictEqual([]);
 });
 
-test('leaves the lockfiles of npm 7 and later to Daodan, and the one that npm ignores', async () => {
+test('leaves the lockfiles of npm 7 and later to Daodan, and the choice between two files of npm', async () => {
   const [{ text }] = samples;
   const later = '{"lockfileVersion":2,"packages":{},"dependencies":{"a":{"version":"1.0.0"}}}';
 
   expect(await read(fixture({ 'package-lock.json': later }))).toStrictEqual([]);
   expect(await read(fixture({ 'package-lock.json': '{' }))).toStrictEqual([]);
-  expect(
-    await read(fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': later }))
-  ).toStrictEqual([]);
+
+  const both = async (shrinkwrap: string): Promise<string[]> => {
+    const found = await read(
+      fixture({ 'package-lock.json': text, 'npm-shrinkwrap.json': shrinkwrap })
+    );
+    return found.map((lockfile) => lockfile.path).sort();
+  };
+
+  expect(await both(later)).toStrictEqual(['package-lock.json']);
+  expect(await both(text)).toStrictEqual(['npm-shrinkwrap.json', 'package-lock.json']);
 });
 
 test("takes what Mercury's own readers refuse, and nothing that they read", async () => {
@@ -936,7 +943,7 @@ test.each([
 ])('gives the releases of an unknown format ($about) beside its gap', async ({ name, text }) => {
   expect(await analysed(name, text)).toStrictEqual([
     [{ type: 'npm', packages: [['ms', '2.1.3']] }],
-    ['invalid-or-unsupported'],
+    ['newer-format'],
   ]);
 });
 
@@ -1230,7 +1237,10 @@ ${listed((name) => `  ${name}@1.0.0: {}\n`)}`,
         names.map((name) => [name, [`${name}@1.0.0`, '', {}, 'sha512-AAAA']])
       ),
     }),
-    'd/yarn.lock': yarnClassic(names),
+    // npm has no name of more than 214 characters, and Yarn's reader asks it.
+    'd/yarn.lock': yarnClassic(
+      Array.from({ length: 8000 }, (_, i) => String(i).padStart(200, 'n'))
+    ),
     'e/cabal.project.freeze': 'constraints: any.aeson ==2.2.3.0\n',
     'f/yarn.lock': yarnClassic(['ms']),
   });

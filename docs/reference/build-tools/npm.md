@@ -27,8 +27,12 @@ Family: [Node.js](families/node.md).
 | 9 `check_dependencies` | host | checks lock selections, observed installations and tag targets separately | [Dependency report](../../architecture/steps/09-check-dependencies.md) |
 
 During [npm preparation](../../architecture/services/security.md#before-an-npm-restore), a public lock selection
-matching a malware advisory can prevent an install and rebuild. When both locks exist, npm gives
-`npm-shrinkwrap.json` precedence over `package-lock.json`.
+matching a malware advisory can prevent an install and rebuild. When both locks exist, npm 5 to 11 gives
+`npm-shrinkwrap.json` precedence over `package-lock.json`. npm 12 reads only the second.
+
+**Example.** The shop holds an `npm-shrinkwrap.json` and says nothing about npm. Daodan installs it with npm 11, which
+reads that file. If the shop asks for npm 12, the file is not read and the gap `lock_format_unsupported` proposes to
+rename it.
 
 What the model states:
 
@@ -100,11 +104,13 @@ its users, and their total is 100 more than the packages. What `npm ci` prints i
 - `daodan/core/premap/npm.py`: the `npm query` model and its script nodes.
 - `daodan/core/premap/npm_lock.py`, `npm_start.py`, `npm_tests.py`: the readers.
 - `daodan/core/premap/command_nodes.py`: the lines of the scripts in `package.json`.
-- `daodan/core/preparation/node.py`: `RESTORES["npm"]`, `NPM_LOCKS`.
+- `daodan/core/preparation/node.py`: `RESTORES["npm"]`, `NPM_LOCKS`, `NPM_LINES`.
 - `daodan/core/container_runner.py`: `TOOLS["npm"]` and `_npm`.
 
 ## Limits and known gaps
 
+- `override_unresolved` and `override_inactive`: a rule of `overrides` with no release linked to it, and one that npm does
+  not apply ([rules and limits](../../upstream-gaps.md#node-override-selectors)).
 - `model_failed`: neither query answered in a folder, or the `node -e` process that runs them did not answer.
 - `model_partial` covers missing lockfile information for a workspace or local link, an unavailable
   `npm query :link` result or a failed Git host query.

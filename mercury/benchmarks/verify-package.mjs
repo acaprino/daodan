@@ -177,6 +177,25 @@ async function main(workdir) {
   if (JSON.stringify(partial.lockfiles) !== JSON.stringify([{ path: 'mix.lock', packages: [], reason: 'parser' }]))
     throw new Error('Expected the lockfile as a gap without its readers');
 
+  // npm's loader, without the installer that the package leaves out, follows a rule through a workspace.
+  const shop = join(unpacked, 'shop');
+  const web = { name: 'web', version: '1.0.0', dependencies: { cart: '1' }, devDependencies: { cart: '1' } };
+  const packages = {
+    '': { name: 'shop', workspaces: ['web'] },
+    web,
+    'node_modules/web': { resolved: 'web', link: true },
+    'node_modules/cart': { version: '1.0.0', dependencies: { paint: '1' } },
+    'node_modules/paint': { version: '2.0.0' },
+  };
+  await mkdir(join(shop, 'web'), { recursive: true });
+  await writeFile(join(shop, 'package.json'), JSON.stringify({ ...packages[''], overrides: { cart: { paint: '2' } } }));
+  await writeFile(join(shop, 'web', 'package.json'), JSON.stringify(web));
+  await writeFile(join(shop, 'package-lock.json'), JSON.stringify({ lockfileVersion: 3, packages }));
+  await runCli([shop, '--evidence-only', '--output', 'shop.json']);
+  const { nodeOverrides: rules, readerGaps } = await readJson(join(unpacked, 'shop.json'), 'The overrides');
+  if (rules.length !== 1 || String(rules[0].locations) !== 'node_modules/paint' || readerGaps.length)
+    throw new Error(`Expected the slot of an npm override: ${JSON.stringify({ rules, readerGaps })}`);
+
   // A perimeter that skips nothing and ignores nothing: the file is read and accepted, and the analysis still ends.
   await writeFile(join(unpacked, 'perimeter.json'), JSON.stringify({ skipDirs: [], ignore: [] }));
   await runCli([fixtures, '--perimeter', 'perimeter.json', '--output', 'perimeter-out.json']);

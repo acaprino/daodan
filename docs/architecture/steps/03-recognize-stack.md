@@ -122,9 +122,9 @@ range.
 #### Lockfiles
 
 Mercury's own readers give `npm_selections`, from the lockfiles of npm 7 and later, and `node_lockfiles`, from
-`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`. A row of `npm_selections` can also have `requests`, the ranges that npm
-compares with an override key where the lock does not write them
-([rules](../../upstream-gaps.md#node-override-selectors)). Only the override rules of step 4 read them.
+`pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`. `node_overrides` holds the rules of `overrides` and `resolutions`, each
+with the file that declares it and, where the lockfile proves them, the `locations` of the releases it asked for
+([how each package manager is read](../../upstream-gaps.md#node-override-selectors)).
 [OSV-SCALIBR's readers](../../adr/2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md), compiled to WebAssembly, read
 24 other lockfile names, `pylock.*.toml` and what those refuse, such as a `pnpm-lock.yaml` of pnpm 8. For each file they
 read, `lockfiles` holds the `path`, the `ecosystem` and the `packages`, each `[name, version, group, …]`. `origins` says
@@ -205,12 +205,15 @@ package of the same name on npm.
    The reply is bounded at 16 MiB, 100,000 items and 200,000 rows of lockfiles. Each normalized record is bounded at 64 MiB.
 
    The readers of the lockfiles run in the same process. Their module gets the name and the text of one file, and no
-   argument, variable, folder or connection. It stops when it takes more than 512 MiB. A lockfile over 4 MiB (1 MiB for
-   `Pipfile.lock`) is not read. All of them together have 200,000 rows and 12 MiB, those that Mercury reads by itself
-   included. A row is a package, a link between two packages, a root or another element of their lists. One that does not
-   fit is left out whole. The reason of both is `too-large`, and the next lockfiles are read. The rules of `overrides`,
-   `pnpm.overrides` and `resolutions` are rows too. A manifest whose rules do not fit gives none of them, and
-   `model_partial` names it.
+   argument, variable, folder or connection. It stops when it takes more than 512 MiB. They do not read a file over 4 MiB
+   (1 MiB for `Pipfile.lock`). Mercury reads by itself npm from format 2, pnpm 9, Yarn and Bun, up to the
+   [20 MB of any file](01-list-files.md). All the lockfiles together have 200,000 rows and 12 MiB, whoever reads them. A row
+   is a package, a link between two packages, a root or another element of their lists. One that does not fit is left out
+   whole. The reason of both is `too-large`, and the next lockfiles are read.
+
+   The rules of `overrides`, `pnpm.overrides` and `resolutions` are rows too. A manifest whose rules do not fit gives none
+   of them, and `override_unresolved` names it. The same gap names a `package.json` with `overrides` whose npm lockfile was
+   left out for its size.
 
    **Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The map has the
    packages of the first 41, and `lockfile_unreadable` names the other 19. The technologies and the rest of the

@@ -54,8 +54,8 @@ const formats: Record<string, Format | undefined> = {
     known: [2, 3],
   },
   'bun.lock': {
-    // `Version` of src/install/lockfile/bun.lock.rs, Bun 1.5.0. They differ in what is not read here: a workspace's
-    // requests written twice (0), the hashes that Bun accepts (2), the overrides of one package (3).
+    // `Version` of src/install/lockfile/bun.lock.rs, Bun 1.5.0. They differ in a workspace's requests written twice (0)
+    // and the hashes that Bun accepts (2), which are not read here, and in the overrides of one package (3).
     known: [0, 1, 2, 3],
   },
   'conan.lock': {
@@ -123,7 +123,14 @@ export function knowsVersion(name: string, version: unknown): boolean {
   );
 }
 
-/** The same of a whole text. One of pnpm or Bun passes: its reader has asked already. */
+/** Throws for a version that is not read: a `RangeError` for one newer than all those that are. */
+export function checkVersion(name: string, version: unknown): void {
+  if (knowsVersion(name, version)) return;
+  const newest = Math.max(...(formatOf(name)?.known ?? []).map(Number));
+  throw Number(version) > newest ? new RangeError('newer lock') : new Error('unsupported lock');
+}
+
+/** `knowsVersion` of a whole text. One of pnpm or Bun passes: its reader has asked already. */
 export function knowsFormat(name: string, text: string): boolean {
   const version = formatOf(name)?.version;
   if (!version) return true;

@@ -110,7 +110,7 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   with [k9s](https://github.com/derailed/k9s/blob/a54dd89573168e82e0746048ffbce06221941f49/go.mod).
 - **Node.** Across 14 projects, the remaining 82 missing associations are npm
   packages. All 65 distinct project, name, version and lockfile combinations
-  remain in the corresponding locks. Two overrides illustrate the problem.
+  remain in the corresponding locks ([each one explained](#node-overrides)). Two overrides illustrate the problem.
   [postcss 8.5.23](https://github.com/open-telemetry/opentelemetry-demo/blob/b825c7c257268081dcfeff52d0f053fce1ef2561/src/react-native-app/package.json#L55-L56)
   disappears from two units in `otel-demo`. The [rollup alias](https://github.com/navidrome/navidrome/blob/498fb5e14acff9122c723e3791c24ff2784e704a/ui/package.json#L84-L87)
   loses `@rollup/wasm-node 4.60.1` in one unit. Both selections survive in their locks.
@@ -221,74 +221,116 @@ in the root of `elk` and 1,280 in its `docs` folder.
 copy at 2.1 and another at 1.5 in the root. Only the copy reached from `paint` qualifies.
 A Python project in the same folder gains no npm dependency from this rule.
 
-On 2 January 2027, Mercury `1.27.6-daodan.43` on Daodan base `38fd3703c` and Node 22.23.4
-read 109 rules from 14 pairs of manifests and npm v3 lockfiles. All 22,062 lock selections
-matched `.42` by location, name and version. The [82 historical associations](npm-overrides.csv)
-use the original unit identifiers with a reduced graph built from the file pairs.
+On 2 January 2027 Mercury `1.27.6-daodan.44` on Daodan base `10cd33a70` and Node 22.23.4 read the manifests and
+the lockfiles of the 254 projects at their recorded commits. The [replay](node_overrides.py) takes the
+units of every kind from the recorded Kiri analysis and the expected places from
+[npm's published class](../../mercury/benchmarks/npm-pairs.mjs), which also takes `legacy-peer-deps` from `.npmrc`. No
+project ran.
+
+| Measure | Result |
+| --- | ---: |
+| npm lock selections in the corpus | 50,831, as in the original comparison |
+| npm lock selections in the 14 projects below | 22,062, the same location, name and version as in `.42` |
+| Projects where npm is the package manager in use | 47 |
+| Pairs of a rule and a place, as npm gives them | 117 |
+| Pairs or unit links that differ from npm | 0 |
+| Gaps | 27 `override_unresolved`, 3 `override_inactive` |
+
+The [82 associations](npm-overrides.csv) that the migration had lost, each with the unit, the rule and the release that
+npm puts there:
 
 | Result | Rows | Evidence |
 | --- | ---: | --- |
-| Matched | 62 | Same unit, lockfile, package and version |
-| Other unit | 17 | The rule belongs to the npm unit of the same folder, not to Python (13), Ruby (2), Maven (1) or Cargo (1). In `spring-boot-admin` the Maven module builds that npm unit through frontend-maven-plugin, an edge that Daodan does not record |
-| Different version | 2 | In `bruno`, the qualifying copies were `brace-expansion` 5.0.12 and `minimatch` 3.1.5. The old rows used 2.1.7 and 5.1.9 respectively |
-| Unconfirmed | 1 | In `owncast`, `resolutions` asks for `babel-preset-current-node-syntax` 1.1.1. The project installs with npm, which ignores `resolutions`. Its lock holds 1.2.0 |
+| `recovered` | 62 | Same unit, lockfile, package and version |
+| `wrong-attribution` | 17 | The old row gave an npm package to a Python (13), Ruby (2) or Cargo (1) unit for sharing the folder, with no recorded relation between the two. In `owncast` npm governs the project and does not read `resolutions`: its `babel-preset-current-node-syntax` 1.2.0 is an ordinary transitive package |
+| `wrong-version` | 2 | In `bruno` the old rows name the copies at the top of `node_modules`, `brace-expansion` 2.1.7 and `minimatch` 5.1.9. No rule governs them. Those of the rules are `brace-expansion` 5.0.12, and `minimatch` 3.1.5 under `jshint` and 10.2.6 for the requests of 10 |
+| `missing` | 1 | The Maven unit of `spring-boot-admin` runs npm in its folder through `frontend-maven-plugin`, and uses `esbuild` 0.28.2. No step records that relation |
 
-Two separate pnpm checks preserved all selectors and targets in the workspace files of
-`react-email` (8) and `umami` (31). These checks establish neither actual installation nor
-the graph Kiri would build. No project ran and no timing was repeated.
+A row is `missing` when the build of the unit itself runs npm in that folder. In `yaak` the relation goes the other way:
+npm starts the Tauri command, which builds the Cargo workspace, and `cargo build` runs no npm. Its `@vitest/mocker` serves
+the tests of the JavaScript code.
 
-**Example.** The shop asks for `color` 2 everywhere and for `color` 1.5 under `paint`. The copy
-under `paint` follows only the second rule: npm takes the first key that matches, from the
-innermost object outwards.
+**Two counts of these 82 rows.** An earlier reading confirms 62 and calls the other 20 wrong. This table says 62, 19 wrong
+and one missing. They differ on one row alone, `esbuild` 0.28.2 under the Maven unit of `spring-boot-admin`. npm's rule
+belongs to the npm unit of the same folder, and the `pom.xml` of the Maven unit runs npm there. Whether that makes the
+package one of the Maven unit's own is still to be decided, so the two counts stand side by side.
 
-**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) loads each lock with npm's own library and reads
-which rule npm gave to every request. npm 11.21.3 and 12.2.3 (Arborist 9.9.4 and 10.0.5) give the same 106 pairs of
-rule and slot as Daodan `e964129dc` in the 14 projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general
-rule also took copies that a more specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through
-`minimatch@10`, a key that holds only other keys. Daodan writes no rule for them.
+The pnpm rules were compared with the files that declare them. All 8 of `react-email` and 31 of `umami` keep their
+selector and target, and so do those of 9 other projects. In `beekeeper-studio` and `heroui` one rule each has no row: its
+value is `-`, which removes the dependency. In `koel` the two `catalog:` values come out as releases, and their keys
+without the `@*` that changes nothing.
 
-npm 10.9.9 (Arborist 8.0.5) leaves six of the pairs out: four in `tududi`, one in `bruno` and one in `geolibre`, so it does
-not confirm the row on `undici`. It gives a request its rule only while it reads the lock. A package that the lock lists
-before its parent, and what a workspace asks for, miss the rules inside that parent.
+**Limits.** The facts of the containers are missing, such as the models of npm and the installed packages. A new run in
+Kiri is unverified.
 
-**Example.** The shop has a rule for `leaf` inside `paint`. `paint` asks for `kit`, `kit` asks for `leaf`, and the lock lists
-`kit` first. npm 10 leaves that request without a rule. npm 11, npm 12 and Daodan apply it.
-
-**Time.** On an invented lock of 5,000 packages that ask for five others each, 200 plain rules took 0.4 seconds
-of processor time at `37b49904c`, 22.8 at `68c3809c3`, which opened a scope for each rule, and 0.4 at `ca5fc4267`. In the 14
-projects the rules take less than half a second.
-
-To repeat both checks, take the revisions in [timing.csv](timing.csv). For every distinct case and lock path in
-[npm-overrides.csv](npm-overrides.csv), copy the lock to `INPUTS/npm/<case>/<lockfile>`, with its sibling
-`package.json` and that of every workspace at their own paths. For each pnpm case put `package.json`,
-`pnpm-workspace.yaml` and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
-an npm release, 11 or later for the second command. Run from the repository root with the packaged reader available.
-Nothing is installed.
+To repeat, check out each project at the `meta.commit` of its [case](../step4-baseline/cases/) in `CHECKOUTS/<case>`, run
+`npm ci --ignore-scripts` in `mercury/`, and then from the repository root:
 
 ```sh
-node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST INPUTS/npm > oracle.jsonl
-PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py INPUTS oracle.jsonl
-node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST tests/fixtures/npm-overrides.json
+PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py CHECKOUTS
 ```
 
-The [replay](node_overrides.py) checks the table without `oracle.jsonl` too. The last command asks npm
-about the [invented cases](../../tests/fixtures/npm-overrides.json) of the tests.
-
-The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, collect
-`[path, location, name, version]` for every node of `npmLocks` in the 14 pairs, with
-paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
-of Python's `json.dumps(rows, separators=(",", ":"))`.
+The script reads only the files named above, writes the table again and ends with 1 when a pair or a link differs from
+npm's. It needs the 14 projects of the table and takes as many more as the folder holds. A SHA-256 digest from `.42` checks
+the selections of the 14.
 
 [native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in Kiri, then runs
 `npm ci --ignore-scripts` and compares the name and version of every governed slot. On 2 January 2027 the 82 rows
-agreed, and 13 projects installed what their lock says in all 99 slots. npm refuses the lock of `owncast` beside its
-own `package.json` (`EUSAGE`), so no install speaks of its one row. Each log lists the answers that the hosts of the
-scan got, each host as a digest. Since `cb3b0cc74` it also lists those of `npm ci`, and no run has used that yet. Runs
+agreed with the earlier reading, and 13 projects installed what their lock says in all 99 slots. npm refuses the lock of
+`owncast` beside its own `package.json` (`EUSAGE`), so no install speaks of its one row. At that time Daodan read the
+rules by itself: with npm's classes the check is **unverified** in Kiri. Each log lists the answers that the hosts of
+the scan got, each host as a digest. Since `cb3b0cc74` it also lists those of `npm ci`, and no run has used that yet. Runs
 [53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
 [53307957340](https://github.com/acaprino/daodan/actions/runs/53307957340) and
 [53307976254](https://github.com/acaprino/daodan/actions/runs/53307976254) on the trial build `d7495be0`, and
 [53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for `primer-react`: its first
 run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
+
+### Dependency check
+
+**Example.** The shop has the rule `**/old/color: 1.0` in its `resolutions`, and nothing in `old` asks for `color`. Yarn 1
+writes `color` 1.0 in the lockfile all the same and never installs it. An alert on that release would be false.
+
+Step 9 read the same 254 projects with `.43` at `10cd33a70` and with `.44`, on one edition of the advisories built on
+2 January 2027.
+
+| Measure | `.43` | `.44` |
+| --- | ---: | ---: |
+| Findings | 16,085 | 16,084 |
+| Components | 146,171 | 146,095 |
+| Requests without a release | 4,119 | 4,039 |
+
+- The finding that is gone is `form-data` 3.0.4 in `anything-llm`, the case of the example.
+- The other 75 components are requests without a release. 80 of these, 49 of them in `full-stack-fastapi` and the others in
+  nine projects, now have the release that stands at their place.
+- 7,190 components say who needs them where they said nothing or less. 6,059 of them were without a group and are
+  needed for development alone. An independent reading of five Yarn lockfiles gives the same 5,472 development releases.
+- No finding was added or lost apart from that one.
+
+```sh
+PYTHONPATH=<daodan> python -B benchmarks/mercury-kiri/dependency_check.py run CHECKOUTS ADVISORIES BEFORE
+PYTHONPATH=. python -B benchmarks/mercury-kiri/dependency_check.py run CHECKOUTS ADVISORIES AFTER
+PYTHONPATH=. python -B benchmarks/mercury-kiri/dependency_check.py compare BEFORE AFTER
+```
+
+`ADVISORIES` is the `security/advisories.sqlite3` that `daodan security update` writes in the shared folder. A later
+edition changes the totals, not the differences.
+
+### Time and memory of the reading
+
+The best of two runs of the packaged command on each of the 254 projects, with two projects at a time on 4 CPUs of a cloud
+session, in alternate order:
+
+| Measure | `.43` | `.44` |
+| --- | ---: | ---: |
+| Elapsed, total | 107.2 s | 117.7 s |
+| Elapsed, median and p95 | 0.364 and 0.896 s | 0.392 and 1.014 s |
+| CPU, total | 152.6 s | 166.2 s |
+| Peak memory, median and highest | 140 and 266 MiB | 155 and 273 MiB |
+
+npm's tree adds from 0.05 to 0.45 s for a lockfile with overrides, and nothing for the others. A lockfile without a `peer`
+mark takes two trees, to tell whether npm ran with `--legacy-peer-deps`. The largest growth of a project is 1.00 s and
+65 MiB. Of the 151,345 releases of the lockfiles one is no longer listed, the `form-data` above.
 
 ## Go indirect requirements
 
@@ -322,7 +364,7 @@ The `.43` reader and simulated Go model cover this sibling case separately. Repe
 79-file check on `.43` preserved all 3,882 requirements, including the 2,814 indirect ones.
 
 **With the real `go`, 2 January 2027.** [native/test_go_cargo.py](native/test_go_cargo.py) ran in Kiri on the trial build
-`61c6e5a4` with Mercury `1.27.6-daodan.44`: [eight invented workspaces and five public
+`61c6e5a4` with a provisional Mercury `.44` that was never published: [eight invented workspaces and five public
 ones](https://github.com/acaprino/daodan/actions/runs/53305798865), then [seven projects of this
 comparison](https://github.com/acaprino/daodan/actions/runs/53305808670). All 20 cases passed.
 
@@ -378,7 +420,7 @@ tenth is a `GlobalPackageReference`.
 | `devtoys` | MSBuild.Sdk.Extras | 3.0.44 | `global.json`, no project |
 | `ilspy` | TomsToolbox.Composition.Analyzer | `$(TomsToolboxVersion)` | `GlobalPackageReference` |
 
-`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Since `a82a61949` it also lists two
+`1.27.6-daodan.45` declares all ten again, with no other name removed or changed. Since `a82a61949` it also lists two
 versions of `winui-gallery` that were missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
 `Microsoft.Windows.SDK.BuildTools.MSIX`. The project gives them with `PackageReference Update`, in a group whose
 condition is now with them: `'$(IsInWinUIRepo)' != 'true'`.

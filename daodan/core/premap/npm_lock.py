@@ -18,8 +18,10 @@ from daodan.core.module_inventory import _is_address, _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v24", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v25", "reader"
 
+OVERRIDES_FROM = "8.3.0"  # the first npm that reads `overrides`
+NO_SHRINKWRAP_FROM = "12.0.0"  # the first npm that does not read npm-shrinkwrap.json
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
 LOCAL = (".", "/", "~", "file:", "link:", "workspace:", "portal:")
@@ -73,7 +75,7 @@ def _document(inventory, path: str, gaps: list[dict], parse=json.loads) -> dict:
             return inventory._node_settings[path]
     text = inventory.text(path)
     try:
-        data = parse(text)
+        data = parse(text.removeprefix("\ufeff"))  # some editors put a byte order mark first, and npm skips it
         if not isinstance(data, dict):
             raise ValueError("not an object")
         if parse is _yaml:
@@ -310,14 +312,31 @@ def _origins(inventory, root: str, lock: dict, gaps: list[dict], beside, pnpm: d
               for name, url in settings if isinstance(url, str))]
 
 
-def effective_locks(files):
-    """npm gives shrinkwrap precedence. Preserve the caller's spelling for its file reader."""
+def excludes(request: dict | None, lower: str | None = None, upper: str | None = None) -> bool:
+    """Whether no npm in [lower, upper) fits what a project asks for. A tag, or words for people, exclude nothing."""
+    from daodan.core import versions
+
+    try:
+        return request is not None and not versions.requirement("npm", request["version"]).intersects(
+            *(bound and versions.parse_version("npm", bound) for bound in (lower, upper)))
+    except ValueError:
+        return False
+
+
+def effective_locks(files, manifests={}):
+    """The lockfile that npm reads in each folder, in the caller's spelling for its file reader. npm-shrinkwrap.json comes
+    first until npm 12, which reads only package-lock.json. Daodan runs an older npm for a project that has one
+    (`preparation.node.NPM_LINES`), unless its manifest asks for npm 12 or later."""
+    from daodan.core.preparation import node
+
     locks = {}
     for rel in files:
         if not rel.endswith(("package-lock.json", "npm-shrinkwrap.json")):
             continue
         path = PurePosixPath(rel)
         root = str(path.parent)
+        if path.name == "npm-shrinkwrap.json" and excludes(node.npm_request(root, manifests), upper=NO_SHRINKWRAP_FROM):
+            continue
         if path.name == "npm-shrinkwrap.json" or (path.name == "package-lock.json" and root not in locks):
             locks[root] = rel
     return locks
@@ -397,125 +416,21 @@ def read_aliases(pending: dict[tuple[str, str], list[dict]], signs: list[dict], 
                              "detail": "Invalid npm alias. Use a named registry package as the target."})
 
 
-def _npm_requests(packages: dict, slots: dict, compared: dict) -> dict[str, list[tuple[str, str | None, str]]]:
-    """What each package of an npm lock asks for: the local name, the range that npm compares and the place that answers.
-    `compared` has that range where it is not the request as it is written, and None where there is none to compare.
-    Follow Node's NODE_MODULES_PATHS lookup in the packages table, including shadowing. Never open a path from the lock."""
+def _in_use(rules: list[dict], lock: str | None) -> tuple[list[dict], list[dict]]:
+    """The overrides of a project, and a gap for the files whose rules its own lockfile does not answer. Mercury relates a
+    rule to each lockfile of the folder whose manager reads it. Only `lock`, the one in use, says where it applies. Without
+    it nothing says whether the manager in use reads them."""
     from daodan.core import mercury
-    from daodan.core.preparation import node
 
-    # The root asks for the folders of its workspaces without writing it, and any range takes a folder. Another link is
-    # there for a package that asks for the folder by its path.
-    links = {location.removeprefix("node_modules/"): str(entry.get("resolved")) for location, entry in packages.items()
-             if _table(entry).get("link") and location.rfind("node_modules/") == 0}
-    by_path = {name for entry in packages.values() for field in DECLARED
-               for name, request in _table(_table(entry).get(field)).items() if str(request).startswith(PATHS)}
-    members = node._workspaces(_table(packages.get("")), "", "npm")
-    workspaces = {name: "*" for name, folder in links.items() if name not in by_path or node._names(members, folder)}
-    found = {}
-    for location, entry in {"": {}, **packages}.items():
-        folder = PurePosixPath(location)
-        if not isinstance(entry, dict) or entry.get("link") or folder.is_absolute() or ".." in folder.parts:
-            continue
-        # npm keeps one request for a name. Each table replaces the one before, as in Arborist's Node._loadDeps.
-        asked = {}
-        for field in ("peerDependencies", "dependencies", "optionalDependencies",
-                      *(("devDependencies",) if location not in slots else ())):
-            asked.update({name: compared.get((location, field, name), request)
-                          for name, request in _table(entry.get(field)).items()
-                          if isinstance(request, str) and mercury.NAME.fullmatch(name)})
-        if not location:
-            asked.update(workspaces)
-        found[location] = []
-        for name, request in asked.items():
-            places = ((base / "node_modules" / name).as_posix() for base in (folder, *folder.parents)
-                      if base.name != "node_modules")
-            if (place := next((place for place in places if place in packages), None)) is None:
-                continue
-            if _table(packages[place]).get("link"):
-                place = str(packages[place].get("resolved"))
-            found[location].append((name, request, place))
-    return found
-
-
-def _override_sites(rules: list[dict], packages: dict, locked: list[dict], compared: dict) -> None:
-    """Relate npm overrides to observed lock slots. Never promote a rule to a direct dependency.
-
-    For each request npm takes the first key that covers it, from the innermost object outwards, and the package it
-    leads to continues from that key, whatever release it has (OverrideSet.getEdgeRule and Node.addEdgeIn,
-    @npmcli/arborist 9.9.4 and 10.0.5). That library is npm's installer: loadVirtual reads the project on disk, while
-    here only the packages table of the chosen lock is available.
-    """
-    from daodan.core import graph_algorithms, versions
-
-    rules = [rule for rule in rules if rule["group"] == "overrides"]
-    if not rules or not locked:
-        return
-    slots = {row["location"]: row for row in locked}
-    requests = _npm_requests(packages, slots, compared)
-    asked = defaultdict(set)
-    for rows in requests.values():
-        for name, request, _ in rows:
-            asked[name].add(request)
-    # A key is the chain of its selectors. An object tries its inner keys in the order of the file, then its own. A key
-    # that gives no release answers its requests too.
-    by_key, tried = {}, defaultdict(dict)
+    kept = [rule for rule in rules if rule.get("lock") in (None, lock)]
+    answered = {rule["group"] for rule in kept}
+    idle = {}
     for rule in rules:
-        key = tuple((step["name"], step.get("range")) for step in rule["selector"])
-        by_key.setdefault(key, rule)
-        for depth, (name, _) in enumerate(key):
-            tried[key[:depth], name].setdefault(key[:depth + 1])
-    objects = {scope for scope, _ in tried}
-    for key in {key[:depth] for key in by_key for depth in range(1, len(key) + 1)}:
-        tried[key, key[-1][0]].setdefault(key)
-
-    @cache
-    def chosen(scope, name, request):
-        for depth in range(len(scope), -1, -1):
-            for key in tried.get((scope[:depth], name), ()):
-                if key[-1][1] is None or (request is not None and versions.npm_ranges_overlap(key[-1][1], request)):
-                    return key
-        # Where no key covers the request, the value of the object still answers for its own name (Edge.spec).
-        return scope if scope and scope[-1][0] == name else None
-
-    @cache
-    def continues(key):
-        """The object that the requests below a key start from. A key without inner keys differs from the object
-        around it only for these two names. Where this lock shows no difference, one walk does for both."""
-        outer = key[:-1]
-        alike = key not in objects and all(chosen(key, name, request) == chosen(outer, name, request)
-                                           for name in {step[0] for step in key[-2:]} for request in asked[name])
-        return outer if alike else key
-
-    def answers(state):
-        place, scope = state
-        return [(answer, chosen(scope, name, request)) for name, request, answer in requests.get(place, ())]
-
-    def onward(state):
-        return [(answer, continues(key) if key else state[1]) for answer, key in answers(state)]
-
-    def governed(place, rule):
-        """Whether the slot has the release of the rule. `"paint": "*"` keeps each request as its package wrote it. A tag
-        has no range to compare: npm takes whatever release the lock holds from an address, and no copy from Git or from a
-        path (lib/dep-valid.js)."""
-        row = slots[place]
-        unchanged = rule["version"] == "*" and rule["name"] == rule["selector"][-1]["name"] and "reference" not in rule
-        admitted = versions.admits("npm", rule["version"], row["version"])
-        if admitted is None:
-            admitted = str(packages[place].get("resolved")).startswith(("https:", "http:"))
-        return not unchanged and row["name"] == rule["name"] and admitted
-
-    def published_as_is(place):
-        """npm overrides neither a bundled package nor one that a published shrinkwrap pins."""
-        folder = PurePosixPath(place)
-        return packages[place].get("inBundle") or any(
-            _table(packages.get(above.as_posix())).get("hasShrinkwrap") for above in (folder, *folder.parents))
-
-    found = {pair for state in graph_algorithms.reachable([("", ())], onward) for pair in answers(state)}
-    for place, key in sorted(found, key=lambda pair: pair[0]):
-        rule = by_key.get(key, {})
-        if "version" in rule and place in slots and governed(place, rule) and not published_as_is(place):
-            rule.setdefault("locations", []).append(place)
+        if rule["group"] not in answered and rule["path"] != rule["lock"]:
+            plain = {key: value for key, value in rule.items() if key not in mercury.RELATED}
+            idle[json.dumps(plain)] = plain  # two lockfiles can hold the same one
+    return [*kept, *idle.values()], [mercury.override_gap("unread" if lock else "alone", path)
+                                     for path in sorted({rule["path"] for rule in idle.values()})]
 
 
 def run(context: FactContext) -> FactResult | None:
@@ -527,17 +442,12 @@ def run(context: FactContext) -> FactResult | None:
     alone = {str(path.parent) for path in map(PurePosixPath, inventory.headers) if path.name in SOURCES}
     if not documents and not alone:
         return None
-    locks = effective_locks(inventory.files)
+    locks = effective_locks(inventory.files, documents)
     stack = getattr(context, "stack", {})
     selections = _selections(stack)
-    compared = {path: {(row["location"], row["group"], row["name"]): row.get("range") for row in found.pop("requests", ())}
-                for path, found in selections.items()}
-    keys_by_root, rules_by_root = defaultdict(list), defaultdict(list)
-    for rule in map(dict, _overrides(stack)):
-        root = str(PurePosixPath(rule["path"]).parent)
-        keys_by_root[root].append(rule)
-        if "version" in rule:
-            rules_by_root[root].append(rule)
+    rules_by_root = defaultdict(list)
+    for rule in _overrides(stack):
+        rules_by_root[str(PurePosixPath(rule["path"]).parent)].append(rule)
     aliases = {(row["declared_in"].partition("#")[0], row.get("group"), row["name"]): row
                for row in stack_packages.declarations(stack) if row["ecosystem"] == "npm" and row.get("package_name")}
     read = {row["path"]: row.get("packages") for row in stack_packages.lockfiles(stack)}
@@ -556,8 +466,9 @@ def run(context: FactContext) -> FactResult | None:
                 inventory._pnpm_importers = {}
             inventory._pnpm_importers[root] = _table(pnpm.get("importers"))
             separator = PNPM_KEY_SEPARATOR.get(str(pnpm.get("lockfileVersion")))
-            if separator and path in scanned:
-                sites = _pnpm_requests(pnpm, separator, root, documents, scanned[path])
+            if path in scanned:
+                # A format that no reader knows keeps its releases, and no request can be tied to one.
+                sites = _pnpm_requests(pnpm, separator, root, documents, scanned[path]) if separator else ()
                 # The pre-map joins by lock path. An empty list rules out a transitive fallback.
                 requests.append({"path": path, "requests": list(sites)})
         return _origins(inventory, root, lock, gaps, beside, pnpm)
@@ -570,6 +481,19 @@ def run(context: FactContext) -> FactResult | None:
         found = selections[path] if path in selections else locked(packages, path)
         rows = [{**row, "groups": _groups(_table(packages.get(row["location"])))} for row in found.get("locked", ())]
         return {**found, "locked": rows} if rows else found
+
+    def overrides(root: str, manager: str | None) -> list[dict]:
+        from daodan.core import mercury
+        from daodan.core.preparation import node
+
+        lock = locks.get(root) if manager == "npm" else _join(root, mercury.LOCK_OF.get(manager, ""))
+        rules, idle = _in_use(rules_by_root[root], lock if lock in inventory.headers else None)
+        gaps.extend(idle)
+        if (manager == "npm" and any("lock" in rule for rule in rules)
+                and excludes(node.npm_request(root, documents), lower=OVERRIDES_FROM)):
+            gaps.append(mercury.override_gap("old-npm", _join(root, "package.json")))
+            rules = [{key: value for key, value in rule.items() if key not in mercury.RELATED} for rule in rules]
+        return rules
 
     @cache
     def held(folder: str, manager: str) -> list[tuple[str, str, dict]]:
@@ -597,6 +521,10 @@ def run(context: FactContext) -> FactResult | None:
         scripts = _table(manifest.get("scripts"))
         own = [f"scripts.{k}" for k in INSTALL_SCRIPTS if k in scripts]
         lock_path = locks.get(root)
+        if not lock_path and (unread_lock := _join(root, "npm-shrinkwrap.json")) in inventory.headers:
+            gaps.append({"kind": "lock_format_unsupported", "path": unread_lock,
+                         "detail": "This project asks for npm 12 or later, which does not read npm-shrinkwrap.json.",
+                         "remedy": "Rename it to package-lock.json, or ask for npm 11."})
         lock = _document(inventory, lock_path, gaps) if lock_path else {}
         if (lock and lock.get("lockfileVersion") == 1 and not isinstance(lock.get("packages"), dict)
                 and lock.get("dependencies") and lock_path not in read):
@@ -619,11 +547,8 @@ def run(context: FactContext) -> FactResult | None:
             declaration.update(pins(lock_path, packages))
         if manager := npm_start.locked_manager(root, inventory):  # the folder with a lockfile is a project of its own
             declaration["manager"] = manager
-        if rules := rules_by_root.get(root):
-            declaration["overrides"] = rules
-            # Without Mercury's reading of the lock, nothing says which requests have no range to compare.
-            if manager == "npm" and managers.get(root, "npm") == "npm" and lock_path in compared:
-                _override_sites(keys_by_root[root], packages, declaration.get("locked", []), compared[lock_path])
+        if root in rules_by_root:
+            declaration["overrides"] = overrides(root, managers.get(root, manager))
         try:
             lines = command_nodes.json_lines(inventory.text(rel)) if manifest else {}
         except (ValueError, LookupError):
@@ -663,7 +588,7 @@ def run(context: FactContext) -> FactResult | None:
         statements += stated("npm", root, sources(root, lock))
         found = pins(locks[root], _table(lock.get("packages"))) if root in locks else {}
         if root in rules_by_root:
-            found = {**found, "overrides": rules_by_root[root]}
+            found = {**found, "overrides": overrides(root, npm_start.locked_manager(root, inventory))}
         if found:
             declarations.append({"root": root, **found})
     # Include unused entries for the inventory. Only explicit consumers count as requests.

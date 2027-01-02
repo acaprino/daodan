@@ -15,8 +15,74 @@ nearby chart without one before the review credits that feature.
 | OSV-Scalibr | [sources.json](sources.json), GitHub source archive of the revision in [go.mod](../scalibr/go.mod), Apache-2.0 | Filesystem extractors and their tests, the other packages that the WebAssembly links, lock formats, sources, peer groups, optional and development edges |
 | Go module parser | [go.mod](../scalibr/go.mod) and [go.sum](../scalibr/go.sum), `golang.org/x/mod`, BSD-3-Clause | Compare `modfile` with the Go command for `require`, indirect comments, workspace membership and replacements. Check the WebAssembly build and bundled licenses |
 | OSV-Scanner | [Offline comparison](../../benchmarks/dependency-check/lockfiles/README.md) | Release digest and the Scalibr revision selected by that release's go.mod. Record any intentional difference from the pin |
-| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. The text that a package does not carry is in [licenses](../licenses), taken at the shipped version. A package with WebAssembly needs one there even when it has a license file of its own. Include pnpm dependency-path, `@pnpm/parse-overrides`, `npm-package-arg`, Yarn parsers, jsonc-parser, YAML and Actions expressions. Compare selector and `$` reference handling with npm Arborist's `OverrideSet` and `Edge` |
+| Parser publishers | [package.json](../package.json) and [lock](../package-lock.json) | All direct dependencies, resolved transitive changes, licenses, Node requirements and grammar versions. The text that a package does not carry is in [licenses](../licenses), taken at the shipped version. A package with WebAssembly needs one there even when it has a license file of its own. The ones of npm, pnpm, Yarn and Bun have [their own steps](#the-parsers-of-the-package-managers) |
 | Simple Icons, CNCF Landscape, Rune Brands and additions | [Service registry](../../docs/reference/service-registry.md#refreshing-the-registry) | Names, marks, terms, links, collisions and associations with existing IDs |
+
+## The parsers of the package managers
+
+**Example.** npm 12 stopped reading `npm-shrinkwrap.json`. Nothing in Mercury failed: the file was still valid, and no
+project of the tests used the new npm. The review of a release starts from what the manager reads, and then looks at the
+package that Mercury takes.
+
+| Manager | Package, license | What Mercury takes | What a release can change |
+|---|---|---|---|
+| npm | `@npmcli/arborist`, ISC | The [virtual tree](../src/rules/spec/nodejs/npmTree.ts) of a lockfile and the class of the rules. Its internal files are imported by path, and [`arborist.d.ts`](../src/types/arborist.d.ts) describes them | Lock formats, which rule reaches a request, which release a rule accepts, the `peer` mark that tells a lockfile [written without peers](../src/rules/spec/nodejs/npmTree.ts), the names of those files |
+| npm | `npm-package-arg`, `@npmcli/map-workspaces`, ISC | A request, the members of a workspace | New kinds of request, the patterns of members |
+| npm | `ini`, ISC | Nothing. [The check against npm's class](../benchmarks/npm-pairs.mjs) reads `.npmrc` with it | The syntax of `.npmrc` |
+| npm | `semver`, ISC | Two ranges that meet, a release in a range | It reads the ranges of unknown projects: take security releases at once |
+| pnpm | `@pnpm/parse-overrides`, `@pnpm/dependency-path`, MIT | The [key of a rule](../src/rules/spec/nodejs/overrides.ts), the [key of a package](../src/rules/spec/nodejs/lockfiles.ts) in the lockfile | The syntax of both, the file that holds the rules, the lockfile's version |
+| Yarn | `@yarnpkg/parsers`, BSD-2-Clause | The text of `yarn.lock` and the key of a resolution | The lockfile's version, a new pattern |
+| Bun | `jsonc-parser`, MIT. Bun publishes no reader of its own | The text of `bun.lock` | `lockfileVersion`, the table that Bun takes the rules from |
+
+**Renamed packages.** `npm outdated` shows a new release of the same name. It says nothing of a package that its publisher
+moved to another name. pnpm did so for both: `@pnpm/parse-overrides` 1001.0.4 goes on as `@pnpm/config.parse-overrides`
+1100.1.9 and `@pnpm/dependency-path` 1001.1.10 as `@pnpm/deps.path` 1101.0.11. The new ones are ES modules for Node 22.13
+and later, which the Node of Mercury satisfies. Compared on 2 January 2027, the new reader of the rules also trims the
+spaces and accepts `name@` without a range, as pnpm 11 and later do. The pins stay on the old names until the move has its
+own review.
+
+At each release of a manager, and once a month:
+
+1. List the packages that the manager itself depends on, and compare the names with the table. A name that is gone is a
+   rename to follow:
+
+   ```sh
+   npm view npm@latest dependencies
+   npm view @pnpm/installing.deps-installer@latest dependencies
+   npm view @yarnpkg/cli@latest dependencies
+   npm view @npmcli/arborist version engines license
+   npm view @pnpm/config.parse-overrides version engines license
+   npm view @pnpm/deps.path version engines license
+   npm view @yarnpkg/parsers version engines license
+   ```
+
+   The `pnpm` package is one file and lists no dependencies. Its installer does, and can change name too: look for it in
+   pnpm's repository at the tag of the release.
+
+2. Read the release notes for lock formats, for the files that hold the rules and for the fields that are no longer read.
+   For pnpm and Bun look at the highest format that the reader of [lockfiles.ts](../src/rules/spec/nodejs/lockfiles.ts)
+   accepts: a newer one is the gap `newer-format`. Yarn 4.19 reads a `yarn.lock` whatever version it states, and so does
+   Mercury. npm 12 refuses a lockfile above format 4: its overrides then have the gap `override_unresolved`.
+3. Update the pins in `package.json` with Mercury's other dependencies, then run the check against npm's own class and the
+   cases of each manager in `mercury/`:
+
+   ```sh
+   npx vitest run src/rules/spec/nodejs src/lockfiles.test.ts src/inventory.test.ts
+   ```
+
+   [`npmPairs.test.ts`](../src/rules/spec/nodejs/npmPairs.test.ts) asks the installed Arborist and keeps npm's answers in a
+   snapshot, so a release that changes one, or moves one of its files, fails there. Accept a new answer with `-u` only
+   after reading why npm changed it. Add a synthetic project to
+   [`npm-overrides.json`](../benchmarks/npm-overrides.json) for a new behavior, with the lockfile that the new npm writes.
+4. Ask the new pnpm and Yarn again about the lockfiles of [`lock-answers.json`](../benchmarks/lock-answers.json)
+   ([how](../benchmarks/README.md#the-answers-of-pnpm-and-yarn)): a changed answer shows in the diff, and the same command
+   compares Mercury with it. For a new behavior of pnpm, Yarn or Bun write a small project, let that release write the
+   lockfile and add the case to [`overrides.test.ts`](../src/rules/spec/nodejs/overrides.test.ts).
+5. Check the releases that Daodan chooses by itself: `NPM_LINES` and `PNPM_LINES` in
+   [preparation/node.py](../../daodan/core/preparation/node.py), with the [npm and pnpm cards](../../docs/reference/tool-playbook.md).
+6. Repeat the [replay on the corpus](../../benchmarks/mercury-kiri/README.md#node-overrides) and record the result in the
+   [override register](../../docs/upstream-gaps.md#node-override-selectors). A changed license changes
+   [the files we ship](../licenses/) too.
 
 ## Review an update
 

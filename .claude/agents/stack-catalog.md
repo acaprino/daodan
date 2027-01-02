@@ -110,6 +110,8 @@ For every upstream review, follow [Mercury's source matrix](../../mercury/upstre
 Review Specfy, Renovate, OSV-Scalibr, the pinned OSV-Scanner reference, the parser publishers and
 the service catalogs. Report each as unchanged, changed, deferred with reason, or unavailable.
 Compare manager IDs, categories and filename defaults separately from extraction algorithms and fixtures.
+At a release of npm, pnpm, Yarn or Bun follow [the steps of their parsers](../../mercury/upstream/README.md#the-parsers-of-the-package-managers):
+a renamed package, a new lock format and a field that is no longer read do not show in `npm outdated`.
 Use the digest-verified refresh tool with the three pinned archives and Go. It reports an OSV-Scalibr pin that
 is not the revision in `mercury/scalibr/go.mod` and records nothing until they agree: propose both together.
 When a package with a text in `mercury/licenses/` changes version, take the text again from its author's

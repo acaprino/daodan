@@ -1,0 +1,748 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`ties a rule to the same slots as npm in the locks that npm wrote 1`] = `
+{
+  "alias-on-old-lock": {
+    "pairs": [
+      {
+        "elsewhere": true,
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "npm:@lukeed/ms@^2.0.0",
+        "version": "2.1.2",
+      },
+    ],
+  },
+  "aliases": {
+    "pairs": [
+      {
+        "location": "node_modules/emoji-regex",
+        "name": "emoji-regex-xs",
+        "rule": [
+          "emoji-regex@^9.2.2",
+        ],
+        "value": "npm:emoji-regex-xs@1.0.0",
+        "version": "1.0.0",
+      },
+      {
+        "location": "node_modules/string-width-cjs",
+        "name": "string-width",
+        "rule": [
+          "string-width-cjs@^4.2.0",
+        ],
+        "value": "npm:string-width@4.2.2",
+        "version": "4.2.2",
+      },
+      {
+        "location": "node_modules/strip-ansi",
+        "name": "strip-ansi",
+        "rule": [
+          "strip-ansi",
+        ],
+        "value": "6.0.0",
+        "version": "6.0.0",
+      },
+    ],
+  },
+  "bundled": {
+    "pairs": [
+      {
+        "location": "node_modules/semver",
+        "name": "semver",
+        "rule": [
+          "semver",
+        ],
+        "value": "7.6.3",
+        "version": "7.6.3",
+      },
+    ],
+  },
+  "direct-conflict": {
+    "error": "EOVERRIDE",
+    "pairs": [],
+  },
+  "direct-conflict-by-ranged-key": {
+    "error": "EOVERRIDE",
+    "pairs": [],
+  },
+  "disjoint-keys": {
+    "pairs": [
+      {
+        "location": "node_modules/finalhandler/node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@1.x || 2.0.0",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+      {
+        "kept": true,
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@1.x || 2.0.0",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.3",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@>=2.1.0",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+    ],
+  },
+  "dist-tags": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "latest",
+        "version": "5.0.1",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@^0.7.0",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+    ],
+  },
+  "dot-with-children": {
+    "pairs": [
+      {
+        "location": "node_modules/ansi-styles",
+        "name": "ansi-styles",
+        "rule": [
+          "chalk",
+          "ansi-styles",
+        ],
+        "value": "4.2.1",
+        "version": "4.2.1",
+      },
+      {
+        "location": "node_modules/chalk",
+        "name": "chalk",
+        "rule": [
+          "chalk",
+        ],
+        "value": "4.1.0",
+        "version": "4.1.0",
+      },
+    ],
+  },
+  "edge-kinds-v1": {
+    "pairs": [
+      {
+        "location": "node_modules/graceful-fs",
+        "name": "graceful-fs",
+        "rule": [
+          "graceful-fs",
+        ],
+        "value": "4.2.10",
+        "version": "4.2.10",
+      },
+      {
+        "location": "node_modules/picomatch",
+        "name": "picomatch",
+        "rule": [
+          "picomatch",
+        ],
+        "value": "4.0.1",
+        "version": "4.0.1",
+      },
+    ],
+  },
+  "edge-kinds-v2": {
+    "pairs": [
+      {
+        "location": "node_modules/acorn",
+        "name": "acorn",
+        "rule": [
+          "acorn",
+        ],
+        "value": "7.4.1",
+        "version": "7.4.1",
+      },
+      {
+        "location": "node_modules/graceful-fs",
+        "name": "graceful-fs",
+        "rule": [
+          "graceful-fs",
+        ],
+        "value": "4.2.10",
+        "version": "4.2.10",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@2.1.2",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+      {
+        "location": "node_modules/picomatch",
+        "name": "picomatch",
+        "rule": [
+          "picomatch",
+        ],
+        "value": "4.0.1",
+        "version": "4.0.1",
+      },
+    ],
+  },
+  "edge-kinds-v3": {
+    "pairs": [
+      {
+        "location": "node_modules/acorn",
+        "name": "acorn",
+        "rule": [
+          "acorn",
+        ],
+        "value": "7.4.1",
+        "version": "7.4.1",
+      },
+      {
+        "location": "node_modules/graceful-fs",
+        "name": "graceful-fs",
+        "rule": [
+          "graceful-fs",
+        ],
+        "value": "4.2.10",
+        "version": "4.2.10",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@2.1.2",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+      {
+        "location": "node_modules/picomatch",
+        "name": "picomatch",
+        "rule": [
+          "picomatch",
+        ],
+        "value": "4.0.1",
+        "version": "4.0.1",
+      },
+    ],
+  },
+  "empty-overrides": {
+    "pairs": [],
+  },
+  "first-lock-broken": {
+    "pairs": [
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "finalhandler",
+          "ms",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+    ],
+  },
+  "git-and-tarball-values": {
+    "pairs": [
+      {
+        "elsewhere": true,
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "https://registry.npmjs.org/has-flag/-/has-flag-5.0.1.tgz",
+        "version": "5.0.1",
+      },
+      {
+        "elsewhere": true,
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "git+https://git.example.com/clock/ms-fork.git#v2.1.98",
+        "version": "2.1.98",
+      },
+      {
+        "elsewhere": true,
+        "location": "node_modules/universalify",
+        "name": "universalify",
+        "rule": [
+          "universalify",
+        ],
+        "value": "file:patched/universalify-2.0.99.tgz",
+        "version": "2.0.99",
+      },
+    ],
+  },
+  "local-folder-link": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "demo-clock-kit",
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+    ],
+  },
+  "lock-before-override": {
+    "pairs": [],
+  },
+  "lock-format-4": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "debug",
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+      {
+        "location": "node_modules/debug/node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "debug",
+          "ms",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+    ],
+  },
+  "nested": {
+    "pairs": [
+      {
+        "location": "node_modules/@babel/helper-validator-identifier",
+        "name": "@babel/helper-validator-identifier",
+        "rule": [
+          "@babel/code-frame",
+          "@babel/helper-validator-identifier",
+        ],
+        "value": "7.24.7",
+        "version": "7.24.7",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "debug",
+          "ms",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+      {
+        "location": "node_modules/ansi-styles",
+        "name": "ansi-styles",
+        "rule": [
+          "log-symbols",
+          "chalk",
+          "ansi-styles",
+        ],
+        "value": "4.2.1",
+        "version": "4.2.1",
+      },
+    ],
+  },
+  "no-longer-needed": {
+    "pairs": [
+      {
+        "location": "node_modules/chalk",
+        "name": "chalk",
+        "rule": [
+          "chalk",
+        ],
+        "value": "5.3.0",
+        "version": "5.3.0",
+      },
+    ],
+  },
+  "optional-dropped": {
+    "pairs": [],
+  },
+  "orphan-slot": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+    ],
+  },
+  "own-rule-replaces-scope": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "chalk",
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+    ],
+  },
+  "ranged-key-implies-value": {
+    "pairs": [
+      {
+        "location": "node_modules/ansi-styles",
+        "name": "ansi-styles",
+        "rule": [
+          "chalk@4.1.0",
+          "ansi-styles",
+        ],
+        "value": "4.2.1",
+        "version": "4.2.1",
+      },
+      {
+        "location": "node_modules/chalk",
+        "name": "chalk",
+        "rule": [
+          "chalk@4.1.0",
+        ],
+        "value": "4.1.0",
+        "version": "4.1.0",
+      },
+    ],
+  },
+  "ranged-keys": {
+    "pairs": [
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@2.1.1",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+    ],
+  },
+  "ranged-parent-on-existing-lock": {
+    "pairs": [
+      {
+        "location": "node_modules/chalk/node_modules/ansi-styles",
+        "name": "ansi-styles",
+        "rule": [
+          "chalk@4.1.0",
+          "ansi-styles",
+        ],
+        "value": "4.2.1",
+        "version": "4.2.1",
+      },
+      {
+        "kept": true,
+        "location": "node_modules/chalk",
+        "name": "chalk",
+        "rule": [
+          "chalk@4.1.0",
+        ],
+        "value": "4.1.0",
+        "version": "4.1.2",
+      },
+    ],
+  },
+  "reference-unresolved": {
+    "error": "Unable to resolve reference $left-pad",
+    "pairs": [],
+  },
+  "references": {
+    "pairs": [
+      {
+        "location": "node_modules/acorn",
+        "name": "acorn",
+        "rule": [
+          "acorn",
+        ],
+        "value": "$acorn",
+        "version": "7.4.1",
+      },
+      {
+        "location": "node_modules/graceful-fs",
+        "name": "graceful-fs",
+        "rule": [
+          "graceful-fs",
+        ],
+        "value": "$graceful-fs",
+        "version": "4.2.12",
+      },
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "$has-flag",
+        "version": "3.0.0",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "$ms",
+        "version": "2.1.1",
+      },
+      {
+        "location": "node_modules/universalify",
+        "name": "universalify",
+        "rule": [
+          "universalify",
+        ],
+        "value": "$universalify",
+        "version": "1.0.0",
+      },
+    ],
+  },
+  "several-copies": {
+    "pairs": [
+      {
+        "location": "node_modules/humanize-ms/node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "humanize-ms",
+          "ms",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+    ],
+  },
+  "shared-child": {
+    "pairs": [
+      {
+        "location": "node_modules/color-convert",
+        "name": "color-convert",
+        "rule": [
+          "chalk",
+          "color-convert",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+    ],
+  },
+  "shared-child-other-values": {
+    "pairs": [
+      {
+        "location": "node_modules/color-convert",
+        "name": "color-convert",
+        "rule": [
+          "chalk",
+          "color-convert",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+    ],
+  },
+  "shared-child-same-value": {
+    "pairs": [],
+  },
+  "shrinkwrap-and-package-lock": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+    ],
+  },
+  "shrinkwrap-only": {
+    "error": "ENOLOCK",
+    "pairs": [],
+  },
+  "simple": {
+    "pairs": [
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "2.1.3",
+        "version": "2.1.3",
+      },
+    ],
+  },
+  "specific-over-general": {
+    "pairs": [
+      {
+        "location": "node_modules/humanize-ms/node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "humanize-ms",
+          "ms",
+        ],
+        "value": "2.0.0",
+        "version": "2.0.0",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms@2",
+        ],
+        "value": "^2.0.0",
+        "version": "2.1.3",
+      },
+    ],
+  },
+  "star-exempts": {
+    "pairs": [
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "1.0.0",
+        "version": "1.0.0",
+      },
+    ],
+  },
+  "two-rules-one-slot": {
+    "pairs": [
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "debug",
+          "ms",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "humanize-ms",
+          "ms",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+    ],
+  },
+  "value-ranges": {
+    "pairs": [
+      {
+        "location": "node_modules/color-name",
+        "name": "color-name",
+        "rule": [
+          "color-name",
+        ],
+        "value": "1.1.0 - 1.1.3",
+        "version": "1.1.3",
+      },
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "has-flag",
+        ],
+        "value": "^3.0.0 || ^5.0.0",
+        "version": "5.0.1",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "3.0.0-canary.1",
+        "version": "3.0.0-canary.1",
+      },
+    ],
+  },
+  "workspaces": {
+    "pairs": [
+      {
+        "location": "node_modules/has-flag",
+        "name": "has-flag",
+        "rule": [
+          "demo-writer",
+          "has-flag",
+        ],
+        "value": "3.0.0",
+        "version": "3.0.0",
+      },
+      {
+        "location": "node_modules/ms",
+        "name": "ms",
+        "rule": [
+          "ms",
+        ],
+        "value": "2.1.1",
+        "version": "2.1.1",
+      },
+    ],
+  },
+  "wrong-type-refused": {
+    "error": "Cannot read properties of null (reading '.')",
+    "pairs": [],
+  },
+  "wrong-types-ignored": {
+    "pairs": [],
+  },
+}
+`;

@@ -147,6 +147,7 @@ reasons live here.
 | 2027-01-01 | [Install scip-python from the owner's fork](2027-01-01-install-scip-python-from-the-owners-fork.md) | Accepted |
 | 2027-01-01 | [Keep only complete safe SCIP records when a protected value blocks an index](2027-01-01-keep-only-complete-safe-scip-records.md) | Accepted |
 | 2027-01-01 | [Read an index only when its own indexer ended, and keep every one that did](2027-01-01-read-an-index-only-when-its-own-indexer-ended.md) | Accepted |
+| 2027-01-02 | [Relate overrides with the package managers' own readers](2027-01-02-relate-overrides-with-the-package-managers-own-readers.md) | Accepted |
 
 ### Build tools
 

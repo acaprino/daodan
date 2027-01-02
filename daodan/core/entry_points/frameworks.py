@@ -10,7 +10,7 @@ from daodan.core.paths import folder_of, nearest_first  # noqa: F401 - the frame
 
 
 _DEP_SECTIONS = ("dependencies", "devDependencies")
-LOCKS = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}  # the first found is read
+LOCKS = {"npm": ("npm-shrinkwrap.json", "package-lock.json"), "pnpm": ("pnpm-lock.yaml",)}
 PROJECT_FILES = {**LOCKS, "npm": ("package.json", *LOCKS["npm"])}
 
 
@@ -138,15 +138,16 @@ def stated_versions(context, folders, name: str) -> dict[str, dict]:
     from daodan.core import preparation, versions
     from daodan.core.premap import npm_lock, npm_start
     inventory, documents, found = context.inventory, {}, {}
-    managers = npm_start.named(npm_lock.manifests(context))
+    manifests = npm_lock.manifests(context)
+    managers = npm_start.named(manifests)
     for folder in folders:
         row = found[folder] = {}
         if declared := package_version(context, folder, (name,)):
             row["declared"] = {"version": quoted(declared) if "://" in declared else declared,
                                "from": posixpath.normpath(posixpath.join(folder, "package.json"))}
         root, manager = npm_start.scope(folder, inventory, managers)
-        names = LOCKS.get(manager, ())
-        lock = next((rel for file in names if (rel := posixpath.normpath(posixpath.join(root, file))) in inventory.headers), None)
+        held = [rel for file in LOCKS.get(manager, ()) if (rel := posixpath.normpath(posixpath.join(root, file))) in inventory.headers]
+        lock = npm_lock.effective_locks(held, manifests).get(root) if manager == "npm" else next(iter(held), None)
         if lock is None:
             continue
         if lock not in documents:

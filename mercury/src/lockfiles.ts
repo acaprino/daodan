@@ -223,10 +223,8 @@ export async function readLockfiles(
   { inventory, provider, onLockfile }: AnalyserOptions
 ): Promise<void> {
   if (!onLockfile) return;
-  const shrinkwrap = files.some(({ name }) => name === 'npm-shrinkwrap.json');
   for (const { type, name, fp } of files) {
     if (type !== 'file' || !(names.has(name) || pylock.test(name))) continue;
-    if (shrinkwrap && name === 'package-lock.json') continue; // npm ignores it.
     const file = portablePath(path.relative(provider.basePath, fp));
     if (inventory?.has(file)) continue;
     const stat = await provider.stat(fp);
