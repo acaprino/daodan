@@ -177,14 +177,19 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
    pre-map beside the manifest in the same way when it is bound to the same snapshot.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
-   package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`, the `msbuild-sdks` of `global.json`) does not make that file's
-   module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
-   pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
+   package that stands in a file only to have its version does not make that file's module the owner, nor is it one of its
+   `libraries`: a version catalog (`*.versions.toml`, `Directory.Packages.props`, the `msbuild-sdks` of `global.json`), a
+   pnpm or Yarn catalog, a file that pip takes only as a constraint. For the last two the row says it: it has a `catalog`,
+   no `version_from`, and its own file is not in its `used_in`. Entries with only `mentioned` signs stay under `mentioned`.
+   Each sign carries `scan`, the pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
    follows each member's graph to give the direct and transitive packages in `resolved_libraries`. The original
    requirements stay in `libraries`, including separate groups, markers, aliases and target constraints.
    An npm lock location supplies a resolution. It cannot prove which of two differently constrained
    requests is satisfied or whether the package was installed. An installed tree supplies
    `installed_libraries`. An observed reference is evidence from the index or a run.
+
+   **Example.** The shop's `pnpm-workspace.yaml` gives a version to `react` and to `vue`, and only `ui/package.json`
+   takes one, React's. React is a library and a technology of `ui`. Vue is of no module, and the root has neither.
 9. **Questions on the modules** (`FindModules.TASKS`). `runnable` asks what each module is, for the plan of step 7 and
    the views (above). `compose_services` asks which module each Compose service starts, for the map
    ([below](#which-module-each-compose-service-starts-compose_services)). Each has its own record. A failed or partial

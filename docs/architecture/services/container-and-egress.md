@@ -178,7 +178,7 @@ Symbols are in `container.py` unless another module is named.
    with Git's executable bit. No file is left out for its name or content
    ([ADR](../../adr/2026-12-10-leave-no-project-file-out-for-its-name-and-mask-secrets-and-environment-values.md)). What Git
    ignores stays out; a tracked link is kept as a link when its target is inside the project, else it is a
-   `link_outside` gap. Git runs with `tree_scope.GIT_OPTIONS`; inside a work tree, a Git that is missing or does not
+   `link_outside` gap. Git runs through `tree_scope.run_git`; inside a work tree, a Git that is missing or does not
    answer is a `Gap`.
 5. **Environment files** (`copy_perimeter`, `dotenv_values`, `dotenv_copy`). The secret check reads each environment
    file in the copy, including examples. A flagged or unchecked example becomes an empty file with a gap.

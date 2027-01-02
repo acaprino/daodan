@@ -603,11 +603,19 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   Step 1 left the folder out, so ten declarations never reached Mercury, the map or step 9. Neither name that folder in a
   criterion nor [open every dot folder](../adr/2026-12-30-collect-files-from-one-register-its-consumers-declare.md#alternatives-considered).
   Run `tests/test_findings_perimeter.py` and
-  `tests/test_codebase_map_premap_python_manifests.py -k "dot_folder or constraint or url"`.
+  `tests/test_codebase_map_premap_python_manifests.py -k "dot_folder or constraint or limit or url"`.
 - **A file on disk outside the perimeter.** The `requirements` source reads an included `.in` from disk, and read files
   that Git ignores. It now asks `Inventory.perimeter` first.
-- **A constraint is no request.** A package that only a `-c` file names reached step 9 as one the project asks for. Its
-  row now has `catalog: constraints`, and `daodan/security/inventory.py::_asks` leaves such a row out.
+- **`-c` does not say that nobody installs the file (2 January 2027).** A package that only a `-c` file names first reached
+  step 9 as one the project asks for. Then every file cited with `-c` became a list of limits, and lists that an image, a
+  pipeline or pip-tools' layers install lost their packages with no gap. `pip_commands.installed` now asks the commands,
+  and a file with no answer stays a list of requests. Run
+  `tests/test_codebase_map_premap_python_manifests.py -k "limit or constraint or layer or own_also"`.
+- **A hidden requirements file is no mark of a project (2 January 2027).** Once step 1 read `.ops/requirements.txt`, it took
+  the place of the environment of `app/`, gave a JavaScript project a pytest suite and hid a `unittest` command of the
+  Makefile. It now only gives its packages to a suite that something else declares. Run
+  `tests/test_codebase_map_python_environments.py`, `tests/test_codebase_map_premap_python_tests.py` and
+  `tests/test_codebase_map_dynamic_python.py`.
 - **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)

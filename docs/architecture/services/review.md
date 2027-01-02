@@ -181,9 +181,15 @@ which database to open.
 **Change and use.** The [module records](../steps/04-find-modules.md) provide
 `units[].libraries` and `resolved_libraries`. The comparison groups evidence by
 declaration or lock path, unit roots and `versions.library_key` identity. It compares
-sets of requests and pins, including groups and conditions. When a reader records
-no version, a declaration line inside a removed or added range is a lead. A package
-name in an unrelated unit cannot seed the search.
+sets of requests and pins, including groups and conditions. A request can take its
+version from another file, a catalog or a constraints file (`version_from`). It is
+compared when that file changes too, in the unit that makes the request. When a reader
+records no version, a declaration line inside a removed or added range is a lead. A
+package name in an unrelated unit cannot seed the search.
+
+**Example.** A pull request only raises `react` in the shop's `pnpm-workspace.yaml`.
+`ui/package.json` asks for React with `catalog:`. The review compares React in `ui`, and
+looks there for the files that import it. The root, which uses no React, is not compared.
 
 `engine_pass.indexed_dependencies` supplies external references. The second source
 is the snapshot's parsed imports. For JS/TS the match uses the local npm name,

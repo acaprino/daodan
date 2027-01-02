@@ -386,7 +386,8 @@ complete does not show this.
 
 The line of a pnpm or Yarn catalog asks for nothing by itself: the `package.json` files that take their version from it
 ask for the package, and only they are among its sites. The catalog's own file is one too when its `overrides` take the
-version. A file that pip takes only as constraints asks for nothing either
+version. A file that the commands of the project show pip takes only as constraints asks for
+nothing either
 ([example](../../reference/build-tools/pip.md#in-the-pipeline)). A package installed under another name comes from where
 the request with that name takes it.
 
