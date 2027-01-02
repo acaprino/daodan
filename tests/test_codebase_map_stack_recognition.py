@@ -86,7 +86,9 @@ MANIFESTS = {
     "crates": ("Cargo.toml", '[package]\nname = "sample"\nversion = "1.0.0"\n[dependencies]\n"%s" = "*"\n'),
     "docker": ("compose.yaml", "services:\n  sample:\n    image: %s\n"),
     "go": ("go.mod", "module example.test/sample\n\nrequire %s\n"),
-    "hex": ("mix.exs", 'defmodule Sample.MixProject do\n  defp deps do\n    [{:%s, ">= 0.0.0"}]\n  end\nend\n'),
+    "hex": ("mix.exs", 'defmodule Sample.MixProject do\n  use Mix.Project\n\n'
+                       '  def project do\n    [app: :sample, version: "1.0.0", deps: deps()]\n  end\n\n'
+                       '  defp deps do\n    [{:%s, ">= 0.0.0"}]\n  end\nend\n'),
     "maven": ("pom.xml", '<project xmlns="http://maven.apache.org/POM/4.0.0">\n  <modelVersion>4.0.0</modelVersion>\n'
                          "  <groupId>example</groupId><artifactId>sample</artifactId><version>1</version>\n"
                          "  <dependencies>\n    <dependency>%s</dependency>\n  </dependencies>\n</project>\n"),
@@ -102,17 +104,18 @@ LINELESS = ("go.mod", "mix.exs")  # cited alone: no reader of theirs gives the l
 
 def declaring(ecosystem: str, name: str) -> tuple[str, str]:
     """`(file, text)` of the smallest manifest of `ecosystem` that declares `name`, without a version where the format
-    allows it. A Maven name can end with its version, and `<id>:<id>.gradle.plugin` is the Gradle plugin of that id, by its
-    marker artifact (https://docs.gradle.org/current/userguide/plugins_intermediate.html#sec:plugin_markers)."""
+    allows it. Maven and Gradle want one: a Maven name can end with it, and has 1.0.0 otherwise. `<id>:<id>.gradle.plugin` is
+    the Gradle plugin of that id, by its marker artifact
+    (https://docs.gradle.org/current/userguide/plugins_intermediate.html#sec:plugin_markers)."""
     file, text = MANIFESTS[ecosystem]
     if ecosystem == "go":  # a path that ends in /v2 takes a version v2 (https://go.dev/ref/mod#major-version-suffixes)
         suffix = name.rpartition("/")[2]
         name += f" {suffix if suffix[:1] == 'v' and suffix[1:].isdigit() else 'v1'}.0.0"
     elif ecosystem == "maven":
-        group, artifact, *version = name.split(":")
+        group, artifact, version = (*name.split(":"), "1.0.0")[:3]
         if artifact == f"{group}.gradle.plugin":
-            return "build.gradle.kts", f'plugins {{\n    id("{group}")\n}}\n'
-        fields = zip(("groupId", "artifactId", "version"), (group, artifact, *version))
+            return "build.gradle.kts", f'plugins {{\n    id("{group}") version "{version}"\n}}\n'
+        fields = zip(("groupId", "artifactId", "version"), (group, artifact, version))
         name = "".join(f"<{field}>{value}</{field}>" for field, value in fields)
     return file, text % name
 
