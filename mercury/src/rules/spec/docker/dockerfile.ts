@@ -46,9 +46,13 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
     }
+    // BuildKit takes one or three arguments after FROM (instructions' parseFrom). A line with others belongs to a
+    // template, so the name of its stage is not known here and a copy from it would read as an image.
+    const whole = instructions.every((from) => [1, 3].includes(from.getArguments().length));
+    const steps = whole ? parsed.getInstructions() : [];
     // BuildKit takes `from` for a stage, also one further down, and then for an image (dockerfile2llb's toCommand and
     // detectRunMount). A number is a stage's position, and a variable there stops the build.
-    for (const reference of parsed.getInstructions().flatMap((step) => origins(step))) {
+    for (const reference of steps.flatMap((step) => origins(step))) {
       if (!stages.has(reference.toLowerCase()) && !/^\d*$|\$/.test(reference))
         images.add(reference);
     }

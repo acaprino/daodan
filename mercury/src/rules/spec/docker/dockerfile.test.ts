@@ -151,7 +151,7 @@ test('takes a Dockerfile whose name goes on without an extension, never a file a
     await fs.writeFile(path.join(cwd, 'Dockerfile-notes.md'), 'FROM redis:7\n');
     await fs.writeFile(
       path.join(cwd, 'Dockerfile.j2'),
-      'FROM {{ base }}\nFROM <image>\nFROM nginx:1\n'
+      'FROM {{ base }}\nFROM <image>\nFROM acme/web@{{ digest }} AS web\nFROM nginx:1\nCOPY --from=web / /\n'
     );
     const cli = path.join(import.meta.dirname, '../../../cli.ts');
     await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
@@ -161,11 +161,13 @@ test('takes a Dockerfile whose name goes on without an extension, never a file a
       await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
     ) as AnalyserJson;
 
-    expect(result.dependencies).toHaveLength(3);
+    // The stage `web` of the template is no image.
+    expect(result.dependencies).toHaveLength(4);
     expect(result.dependencies).toStrictEqual(
       expect.arrayContaining([
         ['docker', 'node', '22'],
         ['docker', 'golang', '1.27'],
+        ['docker', 'acme/web', expect.any(String)],
         ['docker', 'nginx', '1'],
       ])
     );
