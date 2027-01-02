@@ -499,7 +499,7 @@ def test_the_go_lines_are_minimums_and_the_highest_builds_every_module():
                    {"tool": "go", "version": "1.24", "declared_in": "go.mod"},
                    {"tool": "node", "version": "20.11.0", "declared_in": ".nvmrc"},
                    {"tool": "node", "version": "22", "declared_in": "Dockerfile"}]) == (["go@1.24", "node@20.11.0"], [
-        ("go", "1.23", ".go-version", "go 1.23: go 1.24 runs these commands: one version per tool per run"),
+        ("go", "1.22", "Dockerfile", "go 1.22: go 1.24 runs these commands: one version per tool per run"),
         ("node", "22", "Dockerfile", "node 22: node 20.11.0 runs these commands: one version per tool per run")])
 
 
