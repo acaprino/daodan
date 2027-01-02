@@ -59,7 +59,7 @@ from daodan.core.premap.mercury_readers import (
 from daodan.core.premap.module_graph import is_image
 
 NAME, VERSION, RANK = "mercury-ci", stack_analyser.VERSION, "reader"
-CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v3")
+CACHE_KEYS = (stack_analyser.SHA256, "workflow-declarations-v4")
 NESTING = 10  # the references GitLab resolves within one another
 CHECKOUT = "actions/checkout"  # the checkout of a job: Daodan's copy of the project
 # The tools Daodan prepares for a suite, by the names an action gives them, the Android SDK (`preparation.android`) too.
@@ -792,14 +792,24 @@ SETUP_INPUTS = {
 }
 
 
+def _with_composed(steps):
+    """The index of each step of a job with the step, then with those of the composite action of the project it calls, as
+    the evaluator read them (`daodanSteps`)."""
+    for index, step in enumerate(steps):
+        yield index, step
+        for inner in build_units._table(step).get("daodanSteps", ()):
+            yield index, inner
+
+
 def _setup_tools(rel, doc, gaps):
     """Each tool a setup action installs at its workflow step, with the literal version of its input, or None where the
     CI computes it (and a gap) or the action takes it from a file or from its own default. `elsewhere` marks a step that
-    only Windows or macOS runs, also where the job's condition is unresolved. One that GitHub never runs installs none."""
+    only Windows or macOS runs, also where the job's condition is unresolved. One that GitHub never runs installs none.
+    A version that a composite action writes itself (`daodanGiven` does not name it) is stated there."""
     for name, job in build_units._table(doc.get("jobs")).items():
         if not isinstance(job, dict) or not isinstance(job.get("steps"), list):
             continue
-        for index, step in enumerate(job["steps"]):
+        for index, step in _with_composed(job["steps"]):
             elsewhere = isinstance(step, dict) and step.get("daodanElsewhere") is True
             foreign = _foreign(job) or _foreign(step)
             if foreign and not elsewhere:
@@ -822,6 +832,10 @@ def _setup_tools(rel, doc, gaps):
             else:
                 continue
             version = build_units._table(step.get("with")).get(field)
+            if version == "":  # the action takes an empty input for a missing one
+                version = None
+            if field not in step.get("daodanGiven", ()):
+                place = step.get("daodanPlace", place)
             text = None if version is None else str(version)
             if text is not None and (
                     not isinstance(version, (str, int, float)) or isinstance(version, bool) or
@@ -1953,6 +1967,7 @@ def _workflows(answer: dict, read, tests: list[dict] = (), where: str = WORKFLOW
     versions = Counter(tool for tool, _ in {(item["tool"], item["version"]) for item in away})
     tools = [*(item for item in here if item["version"] is not None),
              *(item for item in away if item["tool"] not in known and versions[item["tool"]] == 1)]
+    tools = list({tuple(item.values()): item for item in tools}.values())  # jobs that call one composite action state it once
     rows, (before, prepares) = before, system_packages.installations(
         [item for item in before if ("cause" not in item or item.get("tests"))
          and "wrapped" not in item and "unread" not in item], [*tests, *declared])

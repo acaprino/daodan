@@ -11,6 +11,7 @@ import json
 import shutil
 import subprocess
 from pathlib import Path
+from textwrap import dedent
 
 import pytest
 
@@ -26,15 +27,15 @@ OS_MATRIX = {"strategy": {"matrix": {"os": ["windows-latest", "ubuntu-latest"]}}
 @pytest.fixture(scope="module")
 def evaluate(mercury_package):
     """`evaluate(doc)`: the workflow `doc` as `workflow_linux.mjs` annotates it, `daodanUbuntu` on each job and
-    step."""
+    step. `checkout`: the project's copy it runs in, where it finds the composite actions of the project."""
     node = shutil.which("node") or "/usr/local/bin/node"
     if not Path(node).exists():
         pytest.skip("the workflow evaluator needs Node")
     home = mercury_package
 
-    def run(doc: dict) -> dict:
+    def run(doc: dict, checkout: Path | None = None) -> dict:
         ran = subprocess.run([node, str(home / "workflow_linux.mjs")], input=json.dumps(doc), capture_output=True,
-                             text=True, timeout=120, check=False)
+                             text=True, timeout=120, check=False, cwd=checkout)
         if ran.returncode != 0:
             pytest.fail(f"setup: workflow_linux.mjs exited {ran.returncode}: {ran.stderr[-800:]}")
         return json.loads(ran.stdout)
@@ -381,3 +382,142 @@ def test_multi_row_ubuntu_matrix_evaluates_step_guards_across_all_ubuntu_rows(ev
     facts, _ = read(evaluate({"on": "push", "jobs": {"check": job}}), [PYTEST])
     assert any(step.get("test") and step.get("tests") == PYTEST["declared_in"]
                for step in facts.get("ci_steps", ())), facts
+
+
+PREPARE = ".github/actions/prepare/action.yaml"
+UBUNTU = {"runs-on": "ubuntu-latest"}
+
+
+@pytest.fixture
+def composite(evaluate, tmp_path):
+    """`composite(actions, jobs)`: the tools and the gaps of a workflow of a project that holds `actions` (path: text)."""
+    def run(actions: dict[str, str], jobs: dict) -> tuple[list[tuple], list[str]]:
+        for path, text in actions.items():
+            (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / path).write_text(text, encoding="utf-8")
+        facts, gaps = read(evaluate({"on": "push", "jobs": jobs}, tmp_path))
+        return ([(t["tool"], t["version"], t["declared_in"], t["root"]) for t in facts.get("toolchains", ())],
+                [gap["path"] for gap in gaps])
+    return run
+
+
+@pytest.mark.parametrize("uses", ["./.github/actions/prepare", "$/.github/actions/prepare", "./.github/actions/prepare/"])
+def test_a_composite_action_sets_its_tools_up_in_the_jobs_that_call_it(composite, uses):
+    """GitHub runs the steps of a composite action in the job that calls it. Two jobs are one statement: the step that
+    writes the version."""
+    action = """
+        runs:
+          using: composite
+          steps:
+            - run: echo ready
+              shell: bash
+            - uses: actions/setup-python@v6
+              with: {python-version: "3.13"}
+        """
+    job = {**UBUNTU, "steps": [{"uses": "actions/checkout@v5"}, {"uses": uses}]}
+    assert composite({PREPARE: dedent(action)}, {"lint": job, "test": job}) == (
+        [("python", "3.13", f"{PREPARE}#runs.steps.1", ".")], [])
+
+
+def test_an_input_of_a_composite_action_is_what_the_caller_writes_or_its_default(composite):
+    """The runner takes the default only of an input the caller does not name, whatever the case of its letters."""
+    action = dedent("""
+        inputs:
+          node-version: {default: "22"}
+          java-version: {required: false}
+        runs:
+          using: composite
+          steps:
+            - uses: actions/setup-node@v6
+              with: {node-version: "${{ inputs.node-version }}"}
+            - uses: actions/setup-java@v5
+              with: {java-version: "${{ inputs.java-version }}"}
+        """)
+    call = {"uses": "./.github/actions/prepare"}
+    site = f"{WORKFLOW}#jobs.%s.steps.0"
+    tools, gaps = composite({PREPARE: action}, {
+        "default": {**UBUNTU, "steps": [call]},
+        "named": {**UBUNTU, "steps": [{**call, "with": {"Node-Version": 24, "java-version": "21"}}]},
+        "computed": {**UBUNTU, "strategy": {"matrix": {"node": [20, 24]}},
+                     "steps": [{**call, "with": {"node-version": "${{ matrix.node }}"}}]}})
+    assert tools == [("node", "22", f"{PREPARE}#runs.steps.0", "."),
+                     ("node", "24", site % "named", "."), ("java", "21", site % "named", ".")]
+    assert gaps == [site % "computed"]
+
+
+def test_a_composite_action_says_nothing_of_the_steps_its_inputs_switch_off(composite):
+    action = dedent("""
+        inputs:
+          java: {default: "false"}
+        runs:
+          using: composite
+          steps:
+            - uses: actions/setup-java@v5
+              if: inputs.java == 'true'
+              with: {java-version: "21"}
+            - uses: actions/setup-go@v6
+              if: runner.os == 'Linux' && inputs.java != 'true'
+              with: {go-version: "1.26"}
+        """)
+    call = {"uses": "./.github/actions/prepare"}
+    assert composite({PREPARE: action}, {"lint": {**UBUNTU, "steps": [call]}})[0] == [
+        ("go", "1.26", f"{PREPARE}#runs.steps.1", ".")]
+    assert composite({}, {"build": {**UBUNTU, "steps": [{**call, "with": {"java": True}}]}})[0] == [
+        ("java", "21", f"{PREPARE}#runs.steps.0", ".")]
+
+
+def test_a_composite_action_can_call_another_of_the_project(composite):
+    inner = ".github/actions/node/action.yml"
+    outer = dedent("""
+        inputs: {release: {default: "24"}}
+        runs:
+          using: composite
+          steps:
+            - uses: ./.github/actions/node
+              with: {version: "${{ inputs.release }}"}
+        """)
+    called = dedent("""
+        inputs: {version: {default: "18"}}
+        runs:
+          using: composite
+          steps:
+            - uses: actions/setup-node@v6
+              with: {node-version: "${{ inputs.version }}"}
+            - uses: ./.github/actions/prepare
+        """)  # GitHub stops at the tenth action one inside the other, and so does the reading
+    tools, _ = composite({PREPARE: outer, inner: called},
+                         {"lint": {**UBUNTU, "steps": [{"uses": "$/.github/actions/prepare"}]}})
+    assert tools == [("node", "24", f"{WORKFLOW}#jobs.lint.steps.0", ".")]
+
+
+def test_a_composite_action_follows_the_rules_of_the_job_that_calls_it(composite):
+    """Only a Windows job calls it: its version is the project's where no job of Daodan's system sets the tool up. The
+    folder is the job's."""
+    action = dedent("""
+        runs:
+          using: composite
+          steps:
+            - uses: actions/setup-dotnet@v5
+              with: {dotnet-version: 10.0.x}
+        """)
+    windows = {"runs-on": "windows-latest", "defaults": {"run": {"working-directory": "app"}},
+               "steps": [{"uses": "./.github/actions/prepare"}]}
+    linux = {**UBUNTU, "steps": [{"uses": "actions/setup-dotnet@v5", "with": {"dotnet-version": "9.0.x"}}]}
+    assert composite({PREPARE: action}, {"win": windows})[0] == [("dotnet", "10.0.x", f"{PREPARE}#runs.steps.0", "app")]
+    assert composite({}, {"win": windows, "test": linux})[0] == [
+        ("dotnet", "9.0.x", f"{WORKFLOW}#jobs.test.steps.0", ".")]
+
+
+def test_only_a_composite_action_of_the_checkout_that_a_job_calls_is_read(composite, tmp_path):
+    step = "steps: [{uses: actions/setup-node@v6, with: {node-version: 24}}]"
+    outside = tmp_path.parent / f"{tmp_path.name}-outside"
+    outside.mkdir()
+    (outside / "action.yml").write_text(f"runs: {{using: composite, {step}}}", encoding="utf-8")
+    (tmp_path / "linked").symlink_to(outside, target_is_directory=True)
+    actions = {".github/actions/uncalled/action.yml": f"runs: {{using: composite, {step}}}",
+               ".github/actions/script/action.yml": f"runs: {{using: node24, main: index.js, {step}}}",
+               ".github/actions/broken/action.yml": f"runs: {{using: composite, {step}",
+               ".github/actions/pinned@v1/action.yml": f"runs: {{using: composite, {step}}}"}
+    calls = ["./.github/actions/script", "./.github/actions/broken", "./.github/actions/missing", "./linked",
+             f"./../{outside.name}", "$/.github/actions/pinned@v1", "acme/shop/.github/actions/uncalled@main"]
+    assert composite(actions, {"lint": {**UBUNTU, "steps": [{"uses": uses} for uses in calls]}})[0] == []

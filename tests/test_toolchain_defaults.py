@@ -587,11 +587,12 @@ def test_ci_expression_toolchains_and_docker_variant_tags_are_filtered_cleanly(t
         {"tool": "go", "version": "bullseye", "declared_in": ".devcontainer/Dockerfile"},
         {"tool": "go", "version": "alpine", "declared_in": "internal/dockerfile_agent"},
         {"tool": "go", "version": "bookworm", "declared_in": "internal/dockerfile_agent_nvidia"},
+        {"tool": "node", "version": "alpine", "declared_in": "build/Earthfile"},
     ]
     assert all(base.imaged(item) for item in variants)
     rejected = preparation.toolchains(variants)
     assert not rejected["lines"]
     assert [(gap["tool"], gap["version"]) for gap in rejected["gaps"]] == [
-        ("node", "lts-alpine"), ("go", "bullseye"), ("go", "alpine"), ("go", "bookworm"),
+        ("node", "lts-alpine"), ("go", "bullseye"), ("go", "alpine"), ("go", "bookworm"), ("node", "alpine"),
     ]
     assert all("image's tag" in gap["detail"] for gap in rejected["gaps"])

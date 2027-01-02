@@ -399,6 +399,7 @@ MANIFEST_OF = {  # the manifest of a small module of each ecosystem, and the kin
     pytest.param("maven", {"role": "parent"}, False, id="parent pom"),
     pytest.param("nuget", {"group": "msbuild-sdks"}, False, id="MSBuild SDK"),
     pytest.param("go", {"group": "indirect"}, False, id="go indirect"),
+    pytest.param("npm", {"group": "tools"}, False, id="mise tool"),
     # A tool that the manifest asks for among its dependencies stays one of them, also where only the build runs it.
     pytest.param("npm", {"group": "devDependencies"}, True, id="npm dev"),
     pytest.param("cargo", {"group": "build-dependencies"}, True, id="cargo build"),
