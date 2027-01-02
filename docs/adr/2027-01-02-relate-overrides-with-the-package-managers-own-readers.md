@@ -33,6 +33,7 @@ missed places in the 14 projects that had shown the loss, and gave wrong ones on
 ## Alternatives considered
 
 - The join written by hand, corrected: each release of npm changes it, and the errors above were not visible in its tests.
+  A corrected one found 108 pairs of a rule and a release on 17 real projects. npm's classes find them all, and 10 more.
 - The public class `Arborist`: it reads the folder from the disk and brings npm's installer, with the code that runs scripts.
 - `npm explain` or `npm query` on the host: another process on the project's files. In the container npm already gives
   its tree in step 4, and this reading must work without a container.
@@ -46,6 +47,8 @@ missed places in the 14 projects that had shown the loss, and gave wrong ones on
   and `npmPairs.test.ts` compares the tree with npm's public class and with its recorded answers at each change.
 - npm's code has no limit of its own, and some small files take it hours. Node stops it after 60 seconds for a whole scan
   (`node:vm`), and the gap says so. An estimate of the work, tried first, missed two kinds of such files.
+- The rules share the [room of all the lockfiles](2026-12-31-read-lockfiles-with-osv-scalibrs-readers.md#consequences) of a
+  project, and have 1 MiB of text among themselves. A manifest whose rules do not fit gives none, and the gap names it.
 - The answer is that of npm 12.2.3. An older npm can treat some nested rules in another way
   ([how many](../upstream-gaps.md#node-override-selectors)).
 - A unit of Maven, Gradle or Ruby that runs npm in its folder has no recorded link with npm's packages. The link belongs

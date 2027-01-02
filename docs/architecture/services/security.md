@@ -195,9 +195,10 @@ An arbitrary version string containing a private URL or local path is withheld.
 
 A lockfile gives releases without a container, in a site of kind `locked`. A request takes its release from the first of
 these that satisfies it: the packages installed for its folder, the graph of its module, and the lockfiles of its folder
-or of its workspace, when they give one release alone. The request is then one more site of that release, with its
-`requirement`. A request that nothing answers stays a component of its own. One with a marker or a platform does not take
-an installed package, which can be there for another request.
+or of its workspace, when they give one release alone. Where an [override](../../upstream-gaps.md#node-override-selectors)
+changed the request, the release that it chose comes before the lockfiles, whatever range the request has. The request is
+then one more site of that release, with its `requirement`. A request that nothing answers stays a component of its own.
+One with a marker or a platform does not take an installed package, which can be there for another request.
 
 **Example.** The shop asks for `@scope/example@^2`. Yarn selects `2.1.0` for the shop and `2.3.0` for a tool.
 Both satisfy `^2`. The inventory checks both and attaches the request to `2.1.0` alone. Its advisory includes

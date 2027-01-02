@@ -953,8 +953,9 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **A condition of MSBuild goes with every package below it (2 January 2027).** One `<Choose>` with 150,000 empty branches took
   Mercury 216 seconds, because each branch carried the conditions before it. With a package in each, 10,000 branches filled the
   memory of both readers. A row now has the condition that its element writes, no longer than 512 characters. After a change to a
-  reader, measure 10,000, 20,000 and 40,000 elements: the time doubles each time, and no more. The tests are «a large file of an
-  untrusted repository» in `component.test.ts` and its twins in `tests/test_codebase_map_premap_packages.py`.
+  reader, or to the join of their rows in `daodan/core/premap/__init__.py`, measure 10,000, 20,000 and 40,000 elements: the
+  time doubles each time, and no more. The tests are «a large file of an untrusted repository» in `component.test.ts` and its
+  twins in `tests/test_codebase_map_premap_packages.py`.
 - **MSBuild's outer build has no version of a project with several target frameworks (2 January 2027).** It evaluates
   `'$(TargetFramework)' == ''`, a condition that no restored build has. The answer looks like any other: read
   `IsCrossTargetingBuild` before a version.

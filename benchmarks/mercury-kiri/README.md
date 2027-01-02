@@ -253,7 +253,8 @@ the tests of the JavaScript code.
 **Two counts of these 82 rows.** An earlier reading confirms 62 and calls the other 20 wrong. This table says 62, 19 wrong
 and one missing. They differ on one row alone, `esbuild` 0.28.2 under the Maven unit of `spring-boot-admin`. npm's rule
 belongs to the npm unit of the same folder, and the `pom.xml` of the Maven unit runs npm there. Whether that makes the
-package one of the Maven unit's own is still to be decided, so the two counts stand side by side.
+package one of the Maven unit's own is [still to be decided](../../docs/backlog.md#5-scelte-aperte-non-bloccanti), so the
+two counts stand side by side.
 
 The pnpm rules were compared with the files that declare them. All 8 of `react-email` and 31 of `umami` keep their
 selector and target, and so do those of 9 other projects. In `beekeeper-studio` and `heroui` one rule each has no row: its

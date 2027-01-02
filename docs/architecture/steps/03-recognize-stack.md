@@ -272,7 +272,9 @@ The gaps are in `stack.json` under `gaps`, and the step emits each as a `gap` ev
 | `host_values_unreadable` | One file and a reason from the scanner (`invalid`, `parser`, `too-large`, `unreadable`). Valid sites from the other documents survive |
 | `host_contract_missing` | Missing root `mentions` or `hostGaps`. Retain valid evidence and retry the incomplete projection |
 | `lockfile_unreadable` | One lockfile and a reason: `invalid` when its reader refuses it or a merge left its marks there, `parser` when it ends the module, `too-large`, `unreadable`. The releases it gave stay, and the other lockfiles are read |
-| `model_partial` | One manifest or lockfile that Mercury did not read whole, with the reason in `detail`: `invalid-or-unsupported` for a damaged file or a version that no reader knows, `too-large` when its override rules do not fit, `binary-lock` for `bun.lockb`, `partial-lock`, `unreadable`, or packages that come from Git. What was read stays |
+| `model_partial` | One manifest or lockfile that Mercury did not read whole, with the reason in `detail`: `invalid-or-unsupported` for a damaged file or a version that no reader knows, `binary-lock` for `bun.lockb`, `partial-lock`, `unreadable`, or packages that come from Git. What was read stays |
+| `lock_format_unsupported` | A `pnpm-lock.yaml` or a `bun.lock` in a newer format. Its releases are listed, without what asks for them |
+| `override_unresolved`, `override_inactive` | A rule of `overrides` or `resolutions` that no release is linked to, and one that changes nothing. `detail` has the cause |
 
 [Gap kinds](../../reference/gap-kinds.md#recognize_stack) has the example of a scanner that fails after an earlier
 scan worked.

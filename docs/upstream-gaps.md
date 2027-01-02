@@ -550,9 +550,10 @@ manifest, never to a Python or Ruby project that shares the folder
 manifest with the release at its place only where the rule changed that request.
 
 Each rule without a place has one of two gaps, with its cause and its remedy. [`override_unresolved`](reference/gap-kinds.md)
-covers a field that npm refuses, a target that is no release of a registry, a lockfile older than the rules, one that is missing
-or in a format without the needed data, npm's reading when it takes over 60 seconds for the whole scan, and the rules, or
-their npm lockfile, when they do not fit in [the room of all the lockfiles](#lockfile-readers).
+covers a field that npm refuses, a target that is no release of a registry, such as a Git repository, a lockfile older than
+the rules, one that is missing or in a format without the needed data, npm's reading when it takes over 60 seconds for the
+whole scan, and the rules, or their npm lockfile, when they do not fit in [the room of all the lockfiles](#lockfile-readers).
+The rules of a scan also share 1 MiB of text, about 5,000 plain ones.
 [`override_inactive`](reference/gap-kinds.md) covers an npm before 8.3, a field that the package manager does not read and a rule that the lockfile does not list.
 
 **`npm install --legacy-peer-deps`.** With this flag npm installs no peer, and no rule reaches a peer request. The flag can
@@ -565,6 +566,18 @@ there, so the lockfile was written with the flag. If nothing is missing, Mercury
 **`npm-shrinkwrap.json`.** npm 12 no longer reads it. Daodan gives an open request npm 11 when the file is there
 ([register](#register-of-forks-and-gaps)). For a project that asks for npm 12 Daodan reads `package-lock.json`. Without one
 the file is a gap.
+
+A dependency can carry the file too. npm 11 installs what it pins there, no rule reaches those packages, and the lockfile
+marks the dependency with `hasShrinkwrap`. Under that mark Daodan answers as npm 11. npm 12 reads no such file and writes
+no such mark.
+
+**A reference that the project does not declare.** For a target such as `$paint`, npm 11 and 12 look in the `package.json`
+of the project, and then in the one of the package that makes the request (`lib/edge.js` of `@npmcli/arborist` 9.9.4 and
+10.0.5). Daodan looks in the first alone.
+
+**Example.** The shop overrides `color` with `$paint`, and does not ask for `paint` itself. Its library `brush` asks for
+both. npm gives `color` the range that `brush` gives to `paint`. Daodan keeps the `color` of the lockfile without a link
+to the rule, and `override_unresolved` names the shop's `package.json`.
 
 **Workspace members.** npm takes the requests of a member from its `package.json`, not from the older copy in the
 lockfile, and so does Mercury.
@@ -620,7 +633,8 @@ Mercury `1.27.6-daodan.39` at `041b90fe0`.** [Mercury](../mercury/src/inventory.
 [Step 4](../daodan/core/mercury.py) follows them within one lock. Repeat with Node 22.23.4 and the shipped CLI in
 `DAODAN_STACK_ANALYSER` using `python -B -m pytest -q tests/test_mercury.py`. See the [five reader cases](../tests/test_mercury.py).
 The [offline comparison](../benchmarks/dependency-check/lockfiles/README.md#mercury-inventory-on-31-december-2026)
-preserves every locked pair in eight inputs. It finds 238 development-only pairs in the larger Bun file.
+preserves every locked pair in eight inputs. It finds 168 development-only pairs in the larger Bun file, and found 238 until
+Mercury `.43`, which left out the peers of a production package.
 Native installation and runtime use remain unverified.
 Roll back readers, archive, pins, generated data and the Python bridge together.
 
@@ -730,6 +744,9 @@ on 2 January 2027, and accepted by Daodan:
 | `vercel/turborepo` | 209 | 0, and 117 with 8 MiB | 11.19 MiB, 9.52 | 16.8 s, 360 MiB |
 | `vercel/examples` | 161 | 32 | 12.96 MiB, 12.00 | 16.8 s, 373 MiB |
 
+Daodan refuses an answer over 16 MiB, so the lockfiles leave 4 MiB for everything else. That took 1.67 MiB at most here. A
+project over both limits would still lose its scan: none was found.
+
 **Who is left without room.** The lockfiles take it in the order in which they are read. Those of Yarn come after all the
 others, because their reader needs the manifests, and the rules of `overrides` come last. Step 4 reads an npm lockfile by
 itself, so one of format 2 or later gives its releases even when it does not fit, and the gap names it all the same.
@@ -770,7 +787,8 @@ The other lockfiles say no version. What a version adds and Daodan does not say:
 hashes of Bun (2).
 
 A version has to be written as its tool writes it. In an npm lockfile `"3"` as text, `0`, `null` and `3.5` are a gap
-(`model_partial`), and the releases stay.
+(`model_partial`), and the releases stay. npm 11 refuses no version, and npm 12 only a number over 4. No real file like
+these was seen.
 
 **Evidence.** Two known and one or two unknown versions for each format in
 [`lockfiles.test.ts`](../mercury/src/lockfiles.test.ts) and [`inventory.test.ts`](../mercury/src/inventory.test.ts), and uv

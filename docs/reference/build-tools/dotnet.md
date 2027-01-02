@@ -316,6 +316,10 @@ says «4 test finora», with no percentage.
 - Where the central file gives one version under two conditions, MSBuild's answer for the project can stand beside the
   condition of the other. **Example.** `Shop.Printer` is 8.0.1 for `net8.0` and for `netstandard2.0`, and `Till` targets
   `netstandard2.0`. Daodan shows 8.0.1 with the condition of `net8.0`.
+- Where `Directory.Packages.props` turns central package management off, a reference without a version still takes the one
+  that the file gives: a project can turn it on again in a place that the reader does not follow. **Example.** The file sets
+  `ManagePackageVersionsCentrally` to `false` and gives `Shop.Printer` 2.0.0, and `Till.csproj` asks for `Shop.Printer`
+  without a version. Daodan lists 2.0.0 for `Till`, which NuGet does not take from there.
 - A condition longer than 512 characters leaves its package without the condition and the version, and so do the conditions
   of the `<Version>` elements of one item when they are longer together. 512 is the longest version that Daodan reads
   (`MAX_LENGTH` in `daodan/core/versions.py`). An `<Otherwise>` after many branches can have such a condition.
