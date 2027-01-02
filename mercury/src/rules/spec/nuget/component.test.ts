@@ -227,6 +227,92 @@ describe('project SDKs of MSBuild', () => {
   });
 });
 
+const net8 = "'$(TargetFramework)' == 'net8.0'";
+const net9 = "'$(TargetFramework)' == 'net9.0'";
+
+/** The name, version and condition of each reference in a project whose elements are `rows`. */
+async function references(...rows: string[]): Promise<Partial<Declaration>[]> {
+  const found = await declared({
+    'App/App.csproj': ['<Project>', ...rows, '</Project>'].join('\n'),
+  });
+  return found.map(({ path: _path, ...item }) => item);
+}
+
+describe('package references of a project', () => {
+  it('should declare one version for each condition, and choose none', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        `  <PackageReference Include="Example.Kit" Version="8.0.1" Condition="${net8}" />`,
+        `  <PackageReference Include="Example.Kit" Version="$(KitVersion)" Condition="${net9}" />`,
+        '  <PackageReference Include="Example.Plain" Version="1.0.0" Condition="true" />',
+        `  <PackageReference Include="Example.Inside"><Version Condition="${net8}">8.0.1</Version><Version Condition="${net9}">9.0.0</Version></PackageReference>`,
+        '  <PackageReference Include="Example.Skipped" Version="1.0.0" Condition="\'false\'" />',
+        '</ItemGroup>',
+        `<ItemGroup Condition="${net8}">`,
+        '  <PackageReference Include="Example.Nested" Version="1.0.0" Condition="\'$(CI)\' == \'\'" />',
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Inside' },
+      { name: 'Example.Kit', version: '8.0.1', target: net8 },
+      { name: 'Example.Kit', version: '$(KitVersion)', target: net9 },
+      { name: 'Example.Nested', version: '1.0.0', target: `(${net8}) and ('$(CI)' == '')` },
+      { name: 'Example.Plain', version: '1.0.0' },
+    ]);
+  });
+
+  it('should give a branch the conditions of those that MSBuild tries before it', async () => {
+    expect(
+      await references(
+        '<Choose>',
+        `  <When Condition="${net8}"><ItemGroup><PackageReference Include="Example.Kit" Version="8.0.1" /></ItemGroup></When>`,
+        '  <When Condition="false"><ItemGroup><PackageReference Include="Example.Kit" Version="1.0.0" /></ItemGroup></When>',
+        `  <When Condition="${net9}"><ItemGroup><PackageReference Include="Example.Kit" Version="9.0.0" /></ItemGroup></When>`,
+        '  <Otherwise><ItemGroup><PackageReference Include="Example.Kit" Version="10.0.0" /></ItemGroup></Otherwise>',
+        '</Choose>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Kit', version: '8.0.1', target: net8 },
+      { name: 'Example.Kit', version: '9.0.0', target: `(!(${net8})) and (${net9})` },
+      { name: 'Example.Kit', version: '10.0.0', target: `(!(${net8})) and (!(${net9}))` },
+    ]);
+  });
+
+  it('should read the items in the order of the file, as MSBuild does', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        '  <PackageReference Include="Example.First; Example.Second" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Updated" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Removed" Version="1.0.0" />',
+        '  <PackageReference Include="Example.Sometimes" Version="1.0.0" />',
+        // NuGet warns of the second reference to one package and keeps the first.
+        '  <PackageReference Include="Example.Twice" Version="1.0.0" />',
+        '  <PackageReference Include="example.twice" Version="2.0.0" />',
+        '  <PackageReference Include="Example.Versionless" />',
+        '</ItemGroup>',
+        '<ItemGroup>',
+        '  <PackageReference Update="example.updated" Version="1.5.0" />',
+        '  <PackageReference Update="Example.First" PrivateAssets="all" />',
+        `  <PackageReference Update="Example.Versionless" Version="8.0.1" Condition="${net8}" />`,
+        // Another file includes it: this one declares no request for it.
+        '  <PackageReference Update="Example.Elsewhere" Version="1.0.0" />',
+        '  <PackageReference Remove="example.removed" />',
+        `  <PackageReference Remove="Example.Sometimes" Condition="${net8}" />`,
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.First', version: '1.0.0' },
+      { name: 'Example.Second', version: '1.0.0' },
+      { name: 'Example.Sometimes', version: '1.0.0' },
+      { name: 'Example.Twice', version: '1.0.0' },
+      { name: 'Example.Updated', version: '1.5.0' },
+      { name: 'Example.Versionless', version: '8.0.1', target: net8 },
+    ]);
+  });
+});
+
 describe('global package references', () => {
   it('should declare the packages central management adds to every project, in the file that states them', async () => {
     const result = await scan({
