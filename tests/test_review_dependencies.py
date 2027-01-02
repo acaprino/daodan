@@ -79,6 +79,19 @@ class ManifestTests(unittest.TestCase):
         self.assertEqual(changes, [(lock, ("lib",), "npm", "@lib/icons", "short")])
         self.assertFalse(review_dependencies._changes(stack("1"), stack("2"), {MANIFEST}, change(), []))
 
+    def test_a_version_that_another_file_gives_changes_the_requests_that_take_it(self):
+        """The catalog of a workspace, and a file of constraints, ask for nothing. What changes with one of their lines
+        is the request of each unit that takes its version there."""
+        for site in ("pnpm-workspace.yaml", "lib/requirements/constraints.txt"):
+            def stack(version):
+                return {"units": [{"paths": ["lib"], "libraries": [
+                    {"ecosystem": "npm", "name": "icons", "version": version, "path": MANIFEST, "line": 1,
+                     "version_from": f"{site}#L3"},
+                    {"ecosystem": "npm", "name": "unrelated", "version": "1", "path": MANIFEST, "line": 2}]}]}
+            gaps = []
+            changes = review_dependencies._changes(stack("1"), stack("2"), {site}, change(site), gaps)
+            self.assertEqual((changes, gaps), ([(site, ("lib",), "npm", "icons", "icons")], []))
+
     def test_versionless_request_uses_only_changed_declaration_lines(self):
         data = {"units": [{"paths": ["lib"], "libraries": [
             {"ecosystem": "npm", "name": name, "path": MANIFEST, "line": line}
