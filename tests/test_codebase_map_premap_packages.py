@@ -412,6 +412,18 @@ def test_the_join_folds_a_unit_s_entry_into_the_central_package_it_uses():
         ("nuget", "Serilog", "b/B.csproj", None, "4.1.0"), ("nuget", "Serilog", "c/C.csproj", 3, "3.0.0")]
 
 
+@pytest.mark.parametrize("model,written,version,conflicts", [
+    ("1.2.3", "$(KitVersion)", "1.2.3", None), ("1.2.3", "1.2.0", "1.2.3", ["1.2.0"]),
+    (None, "$(KitVersion)", "$(KitVersion)", None)], ids=["evaluated", "another version", "not evaluated"])
+def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(model, written, version, conflicts):
+    package = {"ecosystem": "nuget", "name": "Kit", "declared_in": "App.csproj"}
+    parts = [{"source": "dotnet@1", "rank": "model", "facts": {"packages": [{**package, "version": model}]}}] * bool(model)
+    [joined] = premap.join([*parts, {"source": "stack-analyser@1", "rank": "scanner",
+                                     "facts": {"packages": [{**package, "version": written}]}}])["packages"]
+    assert joined["version"] == version
+    assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
 def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
     from test_mercury import recognize
     _, facts = recognize(tmp_path, {

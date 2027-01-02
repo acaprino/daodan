@@ -197,6 +197,8 @@ def _set(entry: dict, facet: str, field: str, key: str | None, value, source: st
     elif (facet, where) == ("packages", "declared_in") and _same(facet, field, holder[name], value) and (
             "#" in str(value) and "#" not in str(holder[name])):  # the same file, and its line
         holder[name] = value
+    elif (facet, where, entry.get("ecosystem")) == ("packages", "version", "nuget") and "$(" in str(value):
+        pass  # the expression that the file writes: MSBuild's evaluation, which comes before its readers, has its value
     elif not _same(facet, field, holder[name], value, entry.get("ecosystem")):
         entry.setdefault("conflicts", []).append({"field": where, "value": value, "source": source,
                                                   "kept_from": entry["_from"][where]})
