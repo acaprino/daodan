@@ -11,8 +11,9 @@ The run ended on 1 January 2027. It compares
 [Daodan 22ec9e842](https://github.com/acaprino/daodan/tree/22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb)
 (`1.27.6-daodan.35` with Renovate 44.239.1) with
 [Daodan c13de38e5](https://github.com/acaprino/daodan/tree/c13de38e55565b183f27598d615e9c4711e316aa)
-(`1.27.6-daodan.37` with Mercury). The [Rust checks](#cargo-minimum-and-workspace-discovery),
-[Node replay](#node-overrides) and [Go replay](#go-indirect-requirements) use later builds.
+(`1.27.6-daodan.37` with Mercury). The checks of [Rust](#cargo-minimum-and-workspace-discovery),
+[Node](#node-overrides), [Go](#go-indirect-requirements), [NuGet](#nuget-project-sdks) and
+[Python](#python-requirements) use later builds.
 The corpus totals preserve the original comparison.
 
 ## Time
@@ -55,8 +56,12 @@ installation, with the count on both sides. [The rule](kiri_evidence.py) applied
 again: 205 comparable pairs, 38 with different outcomes and 11 with a missing source
 (`python -B -m pytest benchmarks/mercury-kiri/test_kiri_evidence.py -q`).
 
-Eleven pairs have a failed, unavailable or unrun source. For example, Gradle
-failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
+The rule compares how the sources ended, not the work that they did. Of the 38 pairs, 36 are out only because the two
+sides count unreadable manifests or missing toolchains differently: a file that two readers refuse counts twice, and a
+toolchain counts once for each declaration. With those 36 the reduction is 26.6% (68,583.7 to 50,363.9 s).
+
+Eleven pairs have a failed, unavailable or unrun source ([why](#the-eleven-pairs-with-a-source-that-did-not-end)).
+For example, Gradle failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the
 environment files and prevented multiple readers from running in both revisions.
 The old reader ran on 253 projects. Mercury CI ran on 225 and Mercury Yarn on 19.
 A reader can be unnecessary on a project. On `polar` only the older revision
@@ -65,7 +70,8 @@ overall time and are excluded from the comparable subset.
 
 [Reverse-order repeats](repeats.csv) on one AWS engine reproduced a slowdown
 only on `semver` (116.831 to 177.247 s). Cargo took 33.7 and 164.7 s in the
-repeat. The two other first-run slowdowns, `owncast` and `ctfd`, reversed.
+repeat: the [Rust that its minimum selected](#cargo-minimum-and-workspace-discovery)
+copied the whole index of crates.io. The two other first-run slowdowns, `owncast` and `ctfd`, reversed.
 These checks are excluded from the main totals.
 
 ## Coverage
@@ -89,7 +95,8 @@ the link to that version even though installation succeeds.
 [Coverage by project](coverage.csv) reports set differences within each case.
 [Identities by ecosystem](identities.csv) lists the nonzero identity differences.
 The same fact can contribute to several views. A missing key requires review because the
-old reader also produced runner labels, duplicate aliases and OS packages labelled as images.
+old reader also produced runner labels, duplicate aliases and OS packages labelled as images
+([counts by rule](#names-and-toolchains-by-rule)).
 
 ### Findings to reproduce
 
@@ -109,20 +116,101 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   loses `@rollup/wasm-node 4.60.1` in one unit. Both selections survive in their locks.
   Navidrome's `tsc` and `npm-installed` sources failed on both sides. Check pnpm override
   selectors separately in `react-email` and `umami`.
-- **Other declarations.** Check nine build and test requirements under `.meta/` in
-  `tqdm`, the imported Quarkus BOM in eight POMs of `quarkus-super-heroes` and the
-  `PublishWithSatoriGC` SDK in two project files of `files-winui`.
-- **Toolchains.** The previous restore failed on `caprine`. Mercury drops the
-  `.nvmrc` constraint `lts/hydrogen` and the restore succeeds. This single case explains
-  all 1,377 additional installed npm entries. Treat the gain as unconfirmed.
-  One installed row also changes on `anything-llm`, where both revisions report
-  partial installations in the same three roots. The aggregate record does not
-  identify which installed row changed.
-  Three non-Linux workflows in `fluent-m3u8` lose the declaration of Python 3.11.
-- **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in
-  `bootzooka`, `.fvmrc` in `localsend` and `WORKSPACE.bzlmod` in `re2`. Common files
-  have matching hashes. The other 250 pairs have identical inventory digests.
-  File discovery alone does not establish package extraction.
+- **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks),
+  and nine PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported
+  Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line, with the role `bom` and the release
+  that the properties of each POM give: 3.40.1 in six and 3.40.1.2 in two. Which release Maven imports there is not
+  proven. In [the run in Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228) of 2 January 2027, on the trial build
+  `61c6e5a4`, the effective POM marks none of the 2,176 entries of that BOM. Seven of the eight modules use libraries of
+  the platform without a version, and Maven gives them that same release, but
+  [the test](native/test_04_maven.py) does not compare them. Of the 13 imports of that project and of
+  `spring-boot-admin`, the marks confirm four.
+- **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
+  workflows ask for Node 20 and `.nvmrc` for `lts/hydrogen`, which is Node 18. Every revision installs Node 20, because
+  a number wins over a name. The old one then asked for the line too, and the restore did not start. `.37` dropped the
+  line, and npm installed the 1,377 additional entries. The line is read again, and
+  [the check](../../docs/reference/build-tools/families/node.md#node-choice-and-pin) now asks only for what the choice
+  kept: [in Kiri](https://github.com/acaprino/daodan/actions/runs/53322685866), on the trial build `391d43ea` of
+  2 January 2027, npm installs 1,377 entries. On `anything-llm` one installed package has another version or folder, and
+  the two records keep only counts. Both sides are partial in the same three roots. One item of the
+  [coverage proof](native/test_06_copertura.py) exports each row, and it has not run yet. The three Windows and macOS
+  workflows of `fluent-m3u8` ask for Python 3.11, as its Linux jobs do: nothing is lost. In eight projects, `pyfa` and
+  `sharex` among them, no Linux job gives the version of a tool and a Windows or macOS job does. It is read again. In
+  `pyfa`, `pot-desktop` and `flow-launcher` a file of the project states it too.
+- **File discovery.** Mercury adds three Quadlet files in `lldap`, `.scalafmt.conf` in `bootzooka`, `.fvmrc` in
+  `localsend` and `WORKSPACE.bzlmod` in `re2`. None of them adds or removes a name: no reader opens the first three
+  kinds, and the last holds only comments. Common files have matching hashes. The other 250 pairs have identical
+  inventory digests.
+
+## Names and toolchains by rule
+
+**Example.** The old reader listed `ubuntu` among the shop's GitHub Actions, because a job runs on `ubuntu-latest`, and
+`curl` among its images, because the Dockerfile installs it. Mercury lists neither. The two differences say nothing about
+the packages of the shop.
+
+On 2 January 2027 the old reader (Renovate 44.239.1) and the packaged `.37` read the 254 pinned sources again on files
+alone. The differences match [identities.csv](identities.csv) and [coverage.csv](coverage.csv) project by project, so each
+name has a cause. A name counts once per project.
+
+| Names only before | Count | What they are |
+| --- | ---: | --- |
+| `docker` | 927 | Debian and Alpine packages that a `RUN` installs |
+| `docker` | 12 | True images that the map leaves out: the program that reads the file (`# syntax=docker/dockerfile`), which BuildKit downloads |
+| `docker` | 15 | **Lost images, read again**: twelve that a Dockerfile only copies from or mounts, one named by the default of an `ARG`, two in files such as `dockerfile_agent` |
+| `docker` | 6 | Two lost images and four targets of one `Earthfile` ([open](../../docs/plans/strumenti-comandi-e-ci.md)) |
+| `docker` | 10 | Six placeholders or files of a template, two in folders outside the map, two images the project builds itself |
+| `github-actions` | 286 | Labels of `runs-on` |
+| `github-actions` | 257 | Tools of a `with` input that are toolchains of the map |
+| `github-actions` | 122 | Tools of a `with` input that the map does not have, such as `golangci-lint`, `uv` and `goreleaser`. In 39 the file writes the version. **Open** ([what is read](../../docs/reference/tool-playbook.md#ci-evaluation--apt-prerequisites)) |
+| `github-actions` | 104 | The repository of an action in a folder (`github/codeql-action` for `github/codeql-action/analyze`) |
+| `github-actions` | 69 | 67 images of `container`, `services` or `docker://`, now under `docker`, and two workflows GitHub does not run |
+| `swiftpm` | 15 | The same packages, named by owner and repository in place of SwiftPM's identity |
+| `rubygems` | 2 | The `ruby` line of a `Gemfile`, which is the language |
+
+The 23 names only after are 13 `jsr` packages that the old reader called npm, and ten actions in a folder. The names of the
+other ecosystems belong to the rules of their own sections.
+
+| Tool, version and file only before | Count | What they are |
+| --- | ---: | --- |
+| Runtimes that the tag of an image names, in files the host's grammar refused or in the forms above | 30 | Read again |
+| `typescript` under an npm alias (`npm:@typescript/typescript6@…`) | 24 | Still a package. Whether an alias states the version of a tool is [open](../../docs/backlog.md#5-scelte-aperte-non-bloccanti) |
+| `.nvmrc` with a long-term support line, and a version only a Windows or macOS job sets up | 3 | Read again |
+| Windows and macOS jobs of `fluent-m3u8` | 3 | The Linux jobs state the same 3.11 |
+| Five images without a version, a list over several lines that the old reader took for one value, an empty version that is now 10 | 7 | Nothing lost |
+| Templates, `.oss-scanner`, a link to a Dockerfile that is read | 5 | Outside the map, or stated at the target |
+| The Node that a Feature of a dev container installs | 4 | Two read again from `53b6792e`. The other two write no version |
+| Tools that mise installs as packages, a composite action, an `Earthfile` | 5 | Open |
+| Kotlin and Scala in build scripts | 3 | Open |
+| The edition of a crate of `hoppscotch` | 1 | Recovered by the [Cargo minimum](#cargo-minimum-and-workspace-discovery) |
+
+The lost module, test, start and build command are all that crate.
+
+### The eleven pairs with a source that did not end
+
+The record of the run keeps the state of each source, never its first error. In December the same sources had already
+failed in ten of the eleven, with the old reader and close to the same seconds: none of them is a regression of Mercury.
+In the eleventh, `polar`, `tsc` did not start on the old side alone.
+
+| Source that did not end | Projects | Why |
+| --- | --- | --- |
+| BuildKit | `wallabag`, `litestar-fullstack`, `microbin`, `plausible` | **A defect of Daodan, open** ([limit](../../docs/reference/build-tools/buildkit.md#limits-and-known-gaps)), reproduced on the host's side and in Kiri. The secret check flags a tracked `.env`, so each of its values is hidden in the answer of the Dockerfile helper, a `0` too, and the whole answer is withheld. Of the 27 projects with a private `.env` where the helper started, these four are the only ones with a flagged file, and the only ones that fail |
+| Every source of the container | `gin-vue-admin` | A stop on purpose. Compose refuses `web/.env.development`, whose lines 9 to 11 are comments written with `//`, and no copy enters the container with private values that Daodan could not read |
+| Gradle | `nowinandroid` | The 1,800 seconds that the commands of one run have together |
+| npm | `eshop` | Two workflows ask for two lines of Node, `20.x` and `lts/*`. The name wins and its release is no 20, so Daodan installs no Node and the restore does not start ([rule](../../docs/reference/build-tools/mise.md#project-toolchains)) |
+| `tsc` and the installed packages of npm | `navidrome`, `bootzooka`, `plausible`, `nx-examples` (Nx too) | **A defect of Daodan, open** ([problem](../../docs/reference/tool-playbook.md#how-node-projects-are-composed-and-prepared)). The restore leaves in its home a folder that only its user opens, and the step that hands the copy to the next container cannot read it |
+| `tsc`, old side only | `polar` | Not recorded. In a [new pair](https://github.com/acaprino/daodan/actions/runs/53308560047) of 2 January 2027, with the trial build `345d9b70`, the first restore of its packages stopped at Daodan's limit of 1,800 seconds on both sides. The old side ended after 3,210 seconds, and the other was stopped at 3,900 |
+
+[native/test_06_copertura.py](native/test_06_copertura.py) runs each of them alone in Kiri and writes the first line of its
+error. On 2 January 2027 nine of the eleven ran again on the trial build `757f4d6e`, and the same sources stopped
+([first run](https://github.com/acaprino/daodan/actions/runs/53309781475),
+[second run](https://github.com/acaprino/daodan/actions/runs/53309793373)). `nowinandroid` waits for a run, and `polar`
+for a pair with [more time](#compare-a-reviewed-candidate-with-35).
+
+The first run also checked what is read again: the images of `beszel`, `full-stack-fastapi`, `litestar-fullstack` and
+`opengist`, and the runtimes of `caprine`, `elk`, `full-stack-fastapi`, `pyfa` and `sharex`. All of them are in the map.
+It passed on `caprine` although Daodan had refused its restore. The test now asks `caprine` and `elk` for installed packages
+too, and [it passes](https://github.com/acaprino/daodan/actions/runs/53322685866) on `391d43ea`: 1,377 in `caprine`, 1,543
+in the root of `elk` and 1,280 in its `docs` folder.
 
 ## Node overrides
 
@@ -138,29 +226,59 @@ use the original unit identifiers with a reduced graph built from the file pairs
 | Result | Rows | Evidence |
 | --- | ---: | --- |
 | Matched | 62 | Same unit, lockfile, package and version |
-| Other unit | 17 | The replay excludes a second attribution to Python (13), Ruby (2), Maven (1) or Cargo (1) based on a shared directory |
+| Other unit | 17 | The rule belongs to the npm unit of the same folder, not to Python (13), Ruby (2), Maven (1) or Cargo (1). In `spring-boot-admin` the Maven module builds that npm unit through frontend-maven-plugin, an edge that Daodan does not record |
 | Different version | 2 | In `bruno`, the qualifying copies were `brace-expansion` 5.0.12 and `minimatch` 3.1.5. The old rows used 2.1.7 and 5.1.9 respectively |
-| Unconfirmed | 1 | In `owncast`, Yarn requests `babel-preset-current-node-syntax` 1.1.1 through `resolutions`. The npm lock contains 1.2.0 |
+| Unconfirmed | 1 | In `owncast`, `resolutions` asks for `babel-preset-current-node-syntax` 1.1.1. The project installs with npm, which ignores `resolutions`. Its lock holds 1.2.0 |
 
 Two separate pnpm checks preserved all selectors and targets in the workspace files of
 `react-email` (8) and `umami` (31). These checks establish neither actual installation nor
 the graph Kiri would build. No project ran and no timing was repeated.
 
-To repeat the attribution check, take the revisions in [timing.csv](timing.csv). For every
+**Example.** The shop asks for `color` 2 everywhere and for `color` 1.5 under `paint`. The copy
+under `paint` follows only the second rule: npm takes the first key that matches, from the
+innermost object outwards.
+
+**Against npm, 2 January 2027.** [npm_oracle.mjs](npm_oracle.mjs) walks each lock by the rule that Daodan
+follows and asks npm's own `OverrideSet` and `dep-valid` about every request. npm 10.9.9, 11.21.3 and 12.2.3
+(Arborist 8.0.5, 9.9.4 and 10.0.5) give the same 106 pairs of rule and slot as Daodan `92affcc7` in the 14
+projects. `5aa59f3a8` related 11 more: in `bruno` and `tududi` a general rule also took copies that a more
+specific rule governs. npm also narrows nine copies of `minimatch` in `bruno` through `minimatch@10`,
+a key that holds only other keys. Daodan writes no rule for them.
+
+That script can show a wrong comparison, not a wrong rule. The tree that npm itself loads from the 14 locks
+gives the same 106 pairs with 11.21.3 and 12.2.3. The tree of 10.9.9 leaves six out: four in `tududi`, one in
+`bruno` and one in `geolibre`, so npm 10 does not confirm the row on `undici`.
+
+To repeat both checks, take the revisions in [timing.csv](timing.csv). For every
 distinct case and lock path in [npm-overrides.csv](npm-overrides.csv), copy the lock to
-`INPUTS/npm/<case>/<lockfile>` and put its
-sibling `package.json` beside it. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
-and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. Run the [replay](node_overrides.py) from the
-repository root with the packaged reader available.
+`INPUTS/npm/<case>/<lockfile>`, with its sibling `package.json` and that of every workspace
+at their own paths. For each pnpm case put `package.json`, `pnpm-workspace.yaml`
+and `pnpm-lock.yaml` in `INPUTS/pnpm/<case>/`. `ARBORIST` is `node_modules/@npmcli/arborist` of
+an npm release. Run from the repository root with the packaged reader available. Nothing is installed.
 
 ```sh
-PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py INPUTS
+node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST INPUTS/npm > oracle.jsonl
+PYTHONPATH=. python -B benchmarks/mercury-kiri/node_overrides.py INPUTS oracle.jsonl
+node benchmarks/mercury-kiri/npm_oracle.mjs ARBORIST tests/fixtures/npm-overrides.json
 ```
+
+The [replay](node_overrides.py) checks the table without `oracle.jsonl` too. The last command asks npm
+about the [invented cases](../../tests/fixtures/npm-overrides.json) of the tests.
 
 The replay checks a SHA-256 digest from the `.42` inventory. To reproduce it, collect
 `[path, location, name, version]` for every node of `npmLocks` in the 14 pairs, with
 paths relative to `INPUTS/npm`. Sort the rows lexicographically and hash the UTF-8 bytes
 of Python's `json.dumps(rows, separators=(",", ":"))`.
+
+[native/test_01_npm.py](native/test_01_npm.py) checks the 82 rows on the units that Daodan finds in
+Kiri, then runs `npm ci --ignore-scripts` and compares the name and version of every governed slot. On
+2 January 2027 the 82 rows agreed, and 13 projects installed what their lock says in all 99 slots. npm
+refuses the lock of `owncast` beside its own `package.json` (`EUSAGE`), so no install speaks of its one
+row. Runs [53307945117](https://github.com/acaprino/daodan/actions/runs/53307945117),
+[53307957340](https://github.com/acaprino/daodan/actions/runs/53307957340) and
+[53307976254](https://github.com/acaprino/daodan/actions/runs/53307976254) on the trial build `d7495be0`, and
+[53312507492](https://github.com/acaprino/daodan/actions/runs/53312507492) on `391ba7b9` for
+`primer-react`: its first run, before [the fix for tree-sitter](../../docs/upstream-gaps.md#register-of-forks-and-gaps), ended Daodan's process.
 
 ## Go indirect requirements
 
@@ -193,6 +311,20 @@ up from its own folder. A module left out of the workspace still counts as exter
 The `.43` reader and simulated Go model cover this sibling case separately. Repeating the
 79-file check on `.43` preserved all 3,882 requirements, including the 2,814 indirect ones.
 
+**With the real `go`, 2 January 2027.** [native/test_go_cargo.py](native/test_go_cargo.py) ran in Kiri on the trial build
+`61c6e5a4` with Mercury `1.27.6-daodan.44`: [eight invented workspaces and five public
+ones](https://github.com/acaprino/daodan/actions/runs/53305798865), then [seven projects of this
+comparison](https://github.com/acaprino/daodan/actions/runs/53305808670). All 20 cases passed.
+
+| Projects | `go.mod` files | Indirect requests, Go | The same from Mercury | Only Go, in folders the scan leaves out |
+| --- | ---: | ---: | ---: | ---: |
+| Seven of this comparison | 39 | 472 | 419 | 53 |
+| Five public workspaces | 97 | 4,855 | 3,339 | 1,516 |
+
+The fast scan leaves `examples/` out, so only Go declares what its files ask. In every other file the two readers give the
+same indirect requests. In `protoactor-go` two workspaces name a folder that the copy lacks, and Go refuses both. Their
+modules keep their requests and their link to the library, with Go's reason beside them.
+
 As an independent check, copy Daodan's [pre-map manifest](../../daodan/core/premap/go.mod)
 and [Mercury's parser manifest](../../mercury/scalibr/go.mod) from this change into an empty tree.
 The `gomod` grammar in [manifest_syntax](../../daodan/core/manifest_syntax.py) finds 237
@@ -213,6 +345,104 @@ outside `group=indirect`. For each file, sort the expected indirect pairs by nam
 `requests_sha256` hashes the concatenated UTF-8 lines `name@version`, each ending in LF.
 Check the count and hash both in Mercury and after `stack_recognition.found`, `premap.join`
 and `scan.report`, using each declared evidence path and its component's requirement.
+
+## NuGet project SDKs
+
+**Example.** A shop's tests start with `<Project Sdk="Shop.Testing/4.0.2">`. NuGet downloads that package to
+build them. Mercury took the name for a sign of .NET and dropped the version, so the package was no longer on
+the map.
+
+Mercury `1.27.6-daodan.43` lost ten NuGet names on eight projects. Nine are MSBuild project SDKs, and the
+tenth is a `GlobalPackageReference`.
+
+| Case | Name | Version | Form |
+| --- | --- | --- | --- |
+| `files-winui` | PublishWithSatoriGC | 10.0.15-satori.42242472690.2 | `<Sdk>` in two projects |
+| `eshop` | Aspire.AppHost.Sdk | 13.6.0 | `Project Sdk` in five projects |
+| `eshop` | MSTest.Sdk | 4.0.2 | `global.json`, five projects |
+| `ardalis-cleanarchitecture` | Aspire.AppHost.Sdk | 13.6.5 | `Project Sdk` in one project, `<Sdk>` in two |
+| `ardalis-cleanarchitecture` | Microsoft.Build.CentralPackageVersions | 2.1.3 | `<Sdk>` in nine projects |
+| `jasontaylor-cleanarchitecture` | Aspire.AppHost.Sdk | 13.6.5 | `Project Sdk` in two projects |
+| `winui-gallery` | Microsoft.Build.CentralPackageVersions | 2.0.1 | `<Sdk>` in one project |
+| `zlib` | Microsoft.Build.NoTargets | 3.5.6 | `Project Sdk` in one project |
+| `devtoys` | MSBuild.Sdk.Extras | 3.0.44 | `global.json`, no project |
+| `ilspy` | TomsToolbox.Composition.Analyzer | `$(TomsToolboxVersion)` | `GlobalPackageReference` |
+
+`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Two versions of `winui-gallery`
+are still missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
+`Microsoft.Windows.SDK.BuildTools.MSIX`: the project gives them with `PackageReference Update`, in a group with a
+condition.
+
+What MSBuild and NuGet do with the ten names ran in Kiri on 2 January 2027 with the .NET SDK 10.0.404, one case per
+item, on the trial builds `61c6e5a4` and `d7495be0`:
+
+| Cases | Run |
+| --- | --- |
+| `zlib` | [53305858181](https://github.com/acaprino/daodan/actions/runs/53305858181) |
+| `eshop` | [53305874000](https://github.com/acaprino/daodan/actions/runs/53305874000) |
+| `files-winui`, `winui-gallery` | [53307867945](https://github.com/acaprino/daodan/actions/runs/53307867945) |
+| `ardalis-cleanarchitecture`, `jasontaylor-cleanarchitecture` | [53307877858](https://github.com/acaprino/daodan/actions/runs/53307877858) |
+| `devtoys`, `ilspy` | [53305890073](https://github.com/acaprino/daodan/actions/runs/53305890073) |
+
+MSBuild imports seven of the nine SDKs at the declared version, in every project that step 4 names. No project of
+`devtoys` uses its SDK. The one of `winui-gallery` is not proven: MSBuild stops on its project (MSB4019), probably because
+it imports `Common.props` and the file is `common.props`, which Linux tells apart. In `ardalis-cleanarchitecture` three of
+the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore of one project selects the
+global package, which the map gives to 16 projects at 2.26.1.
+
+These runs prove the rule for the SDKs, not the versions of the packages. The test compares those with the evaluation
+that step 4 takes them from, not with the releases that NuGet selects. Four forms have never met a real MSBuild: a version
+that changes with the target framework, central versions with conditions, a `GlobalPackageReference` in an imported file,
+and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
+
+Four cases failed in the first two runs and passed once the test was corrected. It counted the projects under `sample/`,
+required two restores that do not end on Linux, and let
+[NuGet's audit](../../docs/reference/tool-playbook.md#rust-go-net-and-zig) stop the others.
+
+```sh
+gh workflow run windows-containers.yml --ref develop \
+  -f 'tests=benchmarks/mercury-kiri/native/test_05_nuget.py::test_real_case[files-winui]'
+```
+
+`<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that
+it adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for
+Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
+and the evaluation of the second. The log keeps only the codes of the errors (NETSDK1083 and NETSDK1203 for the first,
+NU1301 and MSB4019 for the second), so it does not show that Linux is the cause.
+
+## Python requirements
+
+**Example.** A shop locks `click` in `uv.lock` because Flask needs it. No manifest of the shop names `click`.
+The old reader listed it among the declarations. Now the security check lists it with its locked version.
+
+On 2 January 2027 the 295 PyPI names that only the old side had were traced on the pinned sources, steps 1 to 4
+with the readers alone and step 9 without a catalogue.
+
+| Project | Names | What they are | Step 9 |
+| --- | ---: | --- | --- |
+| `harlequin`, `mealie`, `bank-of-anthos` | 128, 85, 45 | Packages of `uv.lock` that no manifest declares | All there, with the locked version |
+| `fastapi-forge` | 25 | Declarations of a cookiecutter template, which is no TOML until it is rendered | `manifest_unreadable` gap |
+| `tqdm` | 9 | `.meta/requirements-build.txt` and `.meta/requirements-test.txt` | Missing before, there after |
+| `pdm` | 2 | `pip` and `test-project`, two Git URLs with `#egg=` in a fixture. The old reader named the second after its repository. pip and the map call it `pep508-package` | Missing before, there after |
+| `pdm` | 1 | `extra`, from the text `extra == '{extra}'` in `src/pdm/models/setup.py`: a Python string, no requirement | Rightly gone |
+
+The 295 names match the record of the runs one by one. Without a container the old revision has none of them
+either: its own walk left `.meta/` out too. Only its Renovate source, which read the whole checkout in the
+container, can have given them.
+
+What uv 0.11.28 and pip 26.3.1 do with them ran in Kiri on 2 January 2027:
+
+- **`tqdm`** ([run 53312517325](https://github.com/acaprino/daodan/actions/runs/53312517325), on the trial build
+  `391ba7b9`). pip selects the ten packages of the two files because the files ask for them. Step 9 checks nine at the
+  release that uv selects. The tenth, `nbval`, comes from a Git address and stays `unsupported_source`.
+- **An invented shop with constraints** ([run 53307893284](https://github.com/acaprino/daodan/actions/runs/53307893284), on
+  `d7495be0`). Both select the releases that the constraints fix, and neither selects `certifi`, which only a constraint
+  names. The run is red for `tqdm`: its test then compared a package with the row of another file.
+
+```sh
+gh workflow run windows-containers.yml --ref develop \
+  -f 'tests=benchmarks/mercury-kiri/native/test_03_python.py -k test_real_case'
+```
 
 ## Repeat a pair
 
@@ -246,8 +476,9 @@ on `python-semver` is excluded. Its subsequent measured pair is included.
    compare build and virtual modules by kind, name, provenance and manifests.
    Verify absent declarations against the pinned source before calling them losses.
 
-This records the input to later security checks. Advisory matching, actual vulnerability
-counts, a fully cold cache and repeated warm runs across all projects remain outside this comparison.
+This records the input to later security checks. These 254 pairs did not keep what step 9 reads, so their
+advisories cannot be compared. The [new driver](#step-9-on-the-same-pairs) keeps it. A fully cold cache and repeated
+warm runs across all projects remain outside this comparison.
 
 ## Cargo minimum and workspace discovery
 
@@ -268,24 +499,60 @@ manifest of `webapp-bundler`. Mercury's static lockfile records already containe
 all 2,840 of the original directory, name and version keys. The native graphs
 contained only 559. After excluding minima from version requests, the stable default
 recovered all 2,840, the 25th module and one command each for build, test and start.
-The exact stable Cargo version was not recorded. The two runs took 520.914 and
-520.357 seconds. One pair establishes no performance trend.
+The exact stable Cargo version was not recorded.
+[A later run](https://github.com/acaprino/daodan/actions/runs/53305817985) chose
+Cargo 1.101.0 and gave the same 2,840 associations. The runs of 1 January took
+520.914 and 520.357 seconds. One pair establishes no performance trend.
 
 Repeat the procedure above with [this source record](../../examples/hoppscotch/source.json)
 before and after the change. Compare the parent directory of each Cargo manifest
 with that of each lock, and require matching package names and versions. Check
 `cargo metadata --locked` and the remaining gaps in both runs. An example without
 a lock still had partial metadata and the secret check withheld an environment
-example. The change left the 80 missing package identities unchanged.
+example. The change left the 80 missing package identities unchanged: 50 npm,
+23 Docker, 5 GitHub Actions and 2 Go names. None is a crate.
 
 [Axum 216d1aeb](https://github.com/tokio-rs/axum/tree/216d1aebdd00e94fcd0ca0af8561dcdc42a899de)
 lost all 874 library associations and 681 graph selections on Windows with
-`.37`. Cargo was unavailable and 62 module models were partial. A separate
+`.37`. The run installed Rust 1.75, the minimum in `examples/Cargo.toml`. Cargo
+reads lock format 4 [from 1.78](https://doc.rust-lang.org/cargo/CHANGELOG.html),
+so it refused both locks and 62 module models were partial. The gap
+`toolchain_unavailable` named the other minimum, 1.85: a run installs one
+version of each tool. A separate
 [three-way check on AWS](cargo-axum.csv) reproduced the loss. All three reads
 had identical inventory digests. The `.41` run with the Rust fix recovered the
 exact original associations and graph selections while retaining all 62 modules.
-It still lacked 34 package identities from the declarations. These control runs
+It still lacked 34 package identities: 32 crates that only files under
+`examples/` ask for, and the CI labels `rust` and `ubuntu`. These control runs
 do not replace the original pair.
+
+**Each lock beside Cargo, 2 January 2027.** [native/test_go_cargo.py](native/test_go_cargo.py) asks
+`cargo metadata --locked` in Kiri about the 22 locks of ten projects
+([first](https://github.com/acaprino/daodan/actions/runs/53305817985) and
+[second run](https://github.com/acaprino/daodan/actions/runs/53305833698), on the trial build `61c6e5a4`). Cargo 1.97 to
+1.101 answered for 20. They hold 9,882 releases from a registry or Git. The graph of the default features has 9,737 of
+them, and the other 145 join it with `--all-features`. Cargo selects nothing that a lock lacks.
+
+It refuses two locks by its own rules, and the map keeps its reason. In `atuin`, `vendor/axoasset` lies in a workspace
+that neither lists nor excludes it. In `geolibre`, the lock of a vendored plugin lacks two dependencies of its
+`Cargo.toml`. The first run failed on these two because the test did not expect a refusal. The corrected test passes on
+the answers that run recorded, and has not run again in Kiri.
+
+**Crate names.** Across the corpus 126 crate names are only in the older revision. Cargo builds 69 from a folder of the
+project, so they are no package. The other 57 are asked only under `examples/`.
+
+**Why `semver` was slower.** Its `rust-version` is 1.68, and the `.37` run installed that release. Up to 1.69 Cargo copies
+the whole index of crates.io as a Git repository. [From 1.70](https://blog.rust-lang.org/2023/06/01/Rust-1.70.0/) it asks
+for the crates it needs. The same Cargo step in Kiri, the first time and again on the same engine:
+
+| Rust | Cargo's step, first and again | First `cargo metadata` | Index on disk |
+| --- | ---: | ---: | ---: |
+| 1.101.0, the latest stable, as Daodan chooses now | 40.5 and 35.8 s | 0.5 and 0.6 s | 5 MiB |
+| 1.68.2, as in `.37` | 181.6 and 183.8 s | 155.5 and 157.2 s | 782 MiB |
+| 1.68.2 with the [sparse index](https://blog.rust-lang.org/2023/03/09/Rust-1.68.0/) | 32.2 and 29.7 s | 0.6 and 0.6 s | 5 MiB |
+
+A run keeps no index for the next one, so an engine already used saves nothing. With the sparse index the commands take
+about one second. The rest of the step is the container and the download of Rust.
 
 ## Split a run across GitHub Actions and AWS
 
@@ -341,7 +608,7 @@ revisions of Daodan: a difference can come from something else than the dependen
    then costs its two analyses and a few seconds. A side has 65 minutes. The job has 150, and the driver stops at 135
    to leave its records. Each step of a pair is written at once in `<case>.log`.
 
-   A side of `polar` has 120 minutes, and a job has less than that for both: measure `polar` on the
+   A side of `polar` has 120 minutes, about what a job has left for both after the warm-up: measure `polar` on the
    [AWS machine](#on-the-aws-machine), where no job ends, and in a list of its own.
 3. Download each run in a folder of its own, `gh run download RUN --dir logs/RUN`. The artifact lasts 14 days.
 4. Put the records together with the register of the 254 cases:
@@ -361,6 +628,8 @@ revisions of Daodan: a difference can come from something else than the dependen
 | `totals.csv` | Sums, saving, medians and p95 of [each part of the time](#what-the-times-hold), for all the pairs, the comparable ones and those with the same work. Rows without a runner take all of them together |
 | `differences.csv` | What one side alone has, with who states it |
 | `summary.json` | The totals, each case without a complete pair and its cause, the reasons of the pairs left out, the logs that cannot be read and, under `attempts`, each record that no sum has: failed, repeated or rejected, with its cause and times |
+
+[Step 9 on the same pairs](#step-9-on-the-same-pairs) compares the advisories of these records.
 
 To measure one case again, start its ID alone. A case with two records needs the one that counts:
 `--main axum=RUN/logs/test_pair_ba_axum_0/axum.log`, the end of its path. Taking the better one would be a selection.
@@ -420,10 +689,9 @@ After the warm-up that is what a single kind of project needs, such as the JDK f
 ### On the AWS machine
 
 [wsl.sh](wsl.sh) prepares Ubuntu under WSL 2 as root, in `/root/mercury-kiri`, and measures a list of pairs one at a
-time. WSL shuts an idle distribution down
-[after 15 seconds](https://learn.microsoft.com/windows/wsl/wsl-config#general-wsl-settings), and
-[a service does not keep it alive](https://devblogs.microsoft.com/commandline/systemd-support-is-now-available-in-wsl/),
-so the list keeps a hidden `wsl.exe`. From PowerShell, each line in a call of its own:
+time. The list keeps a hidden `wsl.exe`, because
+[an idle distribution stops](../../docs/reference/tool-playbook.md#the-tools-daodan-relies-on). From PowerShell, each line
+in a call of its own:
 
 ```powershell
 wsl -u root -e bash -c 'mkdir -p /root/mercury-kiri; curl -fsSLo /root/mercury-kiri/wsl.sh https://raw.githubusercontent.com/acaprino/daodan/COMMIT/benchmarks/mercury-kiri/wsl.sh'
@@ -462,10 +730,84 @@ full. Names, versions and paths stay as the project writes them, except an addre
 digest. The corpus is public: a private project has no place here.
 
 Beside it, `<case>.rows-a.log` and `<case>.rows-b.log` hold every row of a finished side with its sources.
-`<case>.step9-a.log` and `<case>.step9-b.log` hold what the dependency check reads of each side, or `not_run` for one
-that did not get that far.
+`<case>.step9-a.log` and `<case>.step9-b.log` hold what [the dependency check](#step-9-on-the-same-pairs) reads of each
+side, or `not_run` for one that did not get that far.
 
 The first pairs of this driver, on 2 January 2027 with the package of `0a8287e4`, went from 139.922 to 87.646 s on
 `commerce`, from 98.943 to 58.863 s on `axum` and from 689.711 to 610.022 s on `hoppscotch` on GitHub Windows, and from
 167.339 to 119.880 s on `commerce` and from 147.270 to 86.500 s on `axum` on the AWS machine. The rows of `commerce`
 and `axum` were the same on the two machines. They check the driver and are not the comparison of a release.
+
+## Step 9 on the same pairs
+
+**Example.** A shop pins `affected 2.1.0` in `kiosk/pnpm-lock.yaml`, and an advisory covers every release before
+2.5.0. The old revision does not read that file and says that the request `^2.0.0` may be affected. The candidate
+reads it and shows the advisory. The possible advisory is gone and nothing was lost: the locked release answers it.
+
+[step9_pairs.py](step9_pairs.py) takes what [step 9](../../docs/architecture/services/security.md) reads of each side
+and gives it to the step 9 of both revisions, with one frozen catalogue of advisories. It collects, installs and
+resolves nothing again:
+
+```sh
+python -B benchmarks/mercury-kiri/step9_pairs.py --a CHECKOUT_35 --b CHECKOUT_CANDIDATE \
+  --catalogue advisories.sqlite3 --register result/corpus.csv --out result/step9 logs
+```
+
+| Level | First side | Second side | A difference comes from |
+| --- | --- | --- | --- |
+| `engine` | The record of `.35`, read by its step 9 | The same record, read by the candidate's | Step 9 |
+| `collection` | The record of `.35`, read by the candidate's step 9 | The candidate's record, read by the same | Steps 1 to 4 |
+| `product` | The record of `.35`, read by its step 9 | The candidate's record, read by its own | Both. It is what a person sees |
+
+`pairs.csv` has the counts of each level and the seconds of step 9 alone. `changes.csv` has one row for each change of
+the product, with the package, release or request, files, scope, severity, fixed release and level. `register.csv` is
+the register with the digest of the catalogue and the outcome of each case. The exit code is 0 only when every pair was
+compared, no change is a doubt and each case of the register has its logs. The command names the cases that fall short.
+
+A change is a doubt in these cases:
+
+- an advisory, or a release asked about, is lost;
+- an advisory stays, but one of its files no longer has it, or its severity, fixed release or records change;
+- a possible advisory is lost, and no release answers its request in the same file;
+- a release that has ended, or that a newer one replaces, is lost from one of its files;
+- a package that the first side takes from another source is compared with the public advisories.
+
+A doubt is not yet a defect. The published range and the release that the project selects say which side is right. In
+the pairs measured on trial builds on 2 January 2027, each doubt had one of three causes:
+
+- a rule of `overrides` about a package that the lockfile does not install, or replaces with another one. `.35` took the
+  rule for a request;
+- a request in a cookiecutter template, a file that the candidate [reports as unreadable](#python-requirements);
+- the Node that a Feature of a dev container installs, no longer given to that file. It was a true loss, now
+  [read again](#names-and-toolchains-by-rule).
+
+**Example.** The shop's `overrides` ask for `paint` 2, and no package of its lockfile uses `paint`. `.35` showed the
+advisories of `paint` 2 as possible. The candidate shows none, because npm installs no `paint`.
+
+Zero doubts do not prove where a gained package comes from. When neither side knows that it is private, nothing
+contradicts the second. In a project that names a registry of its own, look at each gained package.
+
+**Example.** The shop's `pnpm-workspace.yaml` gives `@shop` the company's registry, in a form that neither side reads.
+`.35` knows only the request for `@shop/badge`. The candidate finds 2.1.0 in the lockfile, takes it for the public
+package and shows an alert. The exit code is 0.
+
+[catalogue.json](catalogue.json) identifies the edition: the date, count, licences and digest of the rows of each
+source. The command refuses any other one and answers at its date, so a pair repeated a week later gives the same rows.
+Keep the SQLite file with the logs: the public sources change every day and cannot give it back.
+
+On 2 January 2027 the three pairs of GitHub Actions compared `.35` with
+[0a8287e4](https://github.com/acaprino/daodan/commit/0a8287e48e8c679ad12c4c26e15b9e85ef3a1034) (`.43`). `commerce` and `axum`
+gave the same rows on AWS. The pairs of the delivered candidate are still to run.
+
+| Case | Releases asked about | Advisories | Their records, before aliases are joined | Possible | Undecided | Doubts |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `commerce` | 73 → 120 | 21 → 21 | 21 → 21 | 0 → 0 | 2 → 2 | 0 |
+| `axum` | 219 → 234 | 5 → 5 | 5 → 5 | 0 → 0 | 33 → 19 | 0 |
+| `hoppscotch` | 3,955 → 4,227 | 374 → 376 | 457 → 459 | 73 → 39 | 190 → 75 | 0 |
+
+No release asked about and no advisory was lost, and the gain is all at the `collection` level. The two advisories
+gained are on `picomatch 4.0.3`, pinned by the `pnpm-lock.yaml` of `tauri-plugin-appload`, which `.35` did not read.
+Both cover 4.0.0 up to 4.0.4, excluded.
+
+Go, Maven, NuGet and container images have no source of advisories, so their packages stay undecided on both sides. No
+advisory there means no check, not no risk.

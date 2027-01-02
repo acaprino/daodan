@@ -53,7 +53,7 @@ from daodan.core.preparation import system_packages
 from daodan.formats import detection
 
 NAME, VERSION, RANK = "buildkit", "v0.35.1", "model"  # github.com/moby/buildkit, released 2026-11-19: the one Buildx needs
-CACHE_KEYS = ("buildkit-stages-and-variables-v10", "images-and-runtimes-v2")
+CACHE_KEYS = ("buildkit-stages-and-variables-v10", "images-and-runtimes-v3")
 BUILDX = "v0.39.1"  # github.com/docker/buildx, released 2026-11-19: its `build` command reads a CI step's `docker build`
 COMMAND_NODES = True
 TOOL = "daodan-dockerfile"
@@ -137,13 +137,22 @@ def _exposed_port(stages: list[dict], target: str = "") -> int | None:
 
 def external_images(build: dict):
     """`(reference, line, unmatched)` of each image a build starts from, copies from or mounts, by BuildKit's rules
-    (dockerfile2llb: `toCommand`, `detectRunMount`). An index, including zero, marks a stage that inherits another. A
-    `from` is the stage of that name, in any case and also further down, else an image: a number is a stage's position,
-    and a variable there stops the build."""
-    stages = build.get("stages") or ()
-    for stage in stages:
+    (dockerfile2llb: `toCommand`, `detectRunMount`)."""
+    yield from _base_images(build)
+    yield from _copied_images(build)
+
+
+def _base_images(build: dict):
+    """An index, including zero, marks a stage that inherits another."""
+    for stage in build.get("stages") or ():
         if stage.get("base_stage") is None and (stage.get("base") or "").lower() != "scratch":
             yield stage.get("base") or "", stage.get("line"), stage.get("unmatched") or []
+
+
+def _copied_images(build: dict):
+    """A `from` is the stage of that name, in any case and also further down, else an image: a number is a stage's
+    position, and a variable there stops the build."""
+    stages = build.get("stages") or ()
     local = {"", "scratch", *((stage.get("name") or "").lower() for stage in stages)}
     for stage in stages:
         for step in stage.get("commands") or ():
@@ -317,10 +326,10 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
         starts.append({"root": ctx, "mode": "image", "runner": "docker", "argv": None,
                        "declared_in": rel, "port": _exposed_port(answer["stages"]), "needs_build": False,
                        "image": {"dockerfile": rel, "context": ctx, "args": args}})
-    from daodan.core.premap.mercury_manifests import image_toolchain
+    from daodan.core.premap.mercury_manifests import image_toolchains
     from daodan.core.premap.module_graph import declared_image
 
-    packages, runtimes = {}, {}
+    packages, images = {}, {}
     for build in facts:
         path = build["dockerfile"]
         for reference, line, unmatched in external_images(build):
@@ -334,8 +343,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                              "detail": f"BuildKit left the base image unresolved{said}",
                              "remedy": "Supply the missing build arguments in the build configuration; a platform "
                                        "argument (TARGETARCH and the like) takes its value from the machine that builds."})
-            elif runtime := image_toolchain(reference, path):  # its tag as BuildKit expands it, an ARG's default too
-                runtimes[runtime["tool"], runtime["version"], path] = runtime
+        bases, copied = images.setdefault(path, ([], []))  # by file: another build of it can give a base its value
+        bases += [declared_image(reference) if unmatched else reference for reference, _, unmatched in _base_images(build)]
+        copied += [reference for reference, *_ in _copied_images(build)]
+    # a tag as BuildKit expands it, an ARG's default too; one without its value names no version
+    runtimes = {(tool["tool"], tool["version"], path): tool
+                for path, named in images.items() for tool in image_toolchains(*named, path)}
     offers, prepares = system_packages.installations([step for build in facts for step in _apt_offers(build) if step], [])
     out_facts = {**({"packages": list(packages.values())} if packages else {}),
                  **({"toolchains": list(runtimes.values())} if runtimes else {}),
