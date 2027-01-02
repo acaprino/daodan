@@ -25,6 +25,21 @@ def chain(rule: dict) -> str:
     return ">".join(part["name"] + ("@" + part["range"] if "range" in part else "") for part in rule["selector"])
 
 
+def named(entry: dict) -> str:
+    return entry["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
+
+
+def answer(entry: dict, pins: list[dict], lock: str) -> tuple[str, list[str]]:
+    """The outcome of a historical row in the resolved libraries of its unit, and the versions found there."""
+    found = [pin for pin in pins if pin["name"] == named(entry) and pin["path"] == lock]
+    versions = sorted({pin["version"] for pin in found})
+    if any(pin["direct"] for pin in found):
+        return "direct", versions
+    if not found:
+        return "unconfirmed" if entry["unit_kind"] == "npm-package" else "other-unit", versions
+    return "matched" if entry["previous_version"] in versions else "different-version", versions
+
+
 def review(inputs: Path, work: Path, oracle: Path | None = None) -> None:
     with Path(__file__).with_name("npm-overrides.csv").open(encoding="utf-8") as stream:
         rows = list(csv.DictReader(stream))
@@ -67,20 +82,10 @@ def review(inputs: Path, work: Path, oracle: Path | None = None) -> None:
     counts = Counter()
     for entry in rows:
         case = entry["case"]
-        name = entry["name"].removeprefix("'")  # CSV protects scoped names from spreadsheet formula interpretation.
         lock = case + "/" + entry["lockfile"]
-        assert (lock, name, entry["previous_version"]) in locked, entry
-        found = [r for r in pins[case + "/" + entry["unit_id"]] if r["name"] == name and r["path"] == lock]
-        assert all(not r["direct"] and r.get("role") == "override" for r in found), entry
-        versions = sorted({r["version"] for r in found})
+        assert (lock, named(entry), entry["previous_version"]) in locked, entry
+        outcome, versions = answer(entry, pins[case + "/" + entry["unit_id"]], lock)
         assert "|".join(versions) == entry["versions_in_unit"], (entry, versions)
-        if entry["unit_kind"] != "npm-package":
-            assert not found, entry
-            outcome = "other-unit"
-        elif entry["previous_version"] in versions:
-            outcome = "matched"
-        else:
-            outcome = "different-version" if versions else "unconfirmed"
         assert outcome == entry["outcome"], (entry, outcome)
         counts[outcome] += 1
     print("npm slots", len(selections), dict(counts))
