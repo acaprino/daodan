@@ -326,6 +326,20 @@ describe('package references of a project', () => {
     ]);
   });
 
+  it('should leave out the spaces around a version, as NuGet does', async () => {
+    expect(
+      await references(
+        '<ItemGroup>',
+        '  <PackageReference Include="Example.Attribute" Version=" 1.0.0 " />',
+        '  <PackageReference Include="Example.Element"><Version> 1.0.0 </Version></PackageReference>',
+        '</ItemGroup>'
+      )
+    ).toStrictEqual([
+      { name: 'Example.Attribute', version: '1.0.0' },
+      { name: 'Example.Element', version: '1.0.0' },
+    ]);
+  });
+
   it('should give a branch the condition that it writes, and the last one the negation of the others', async () => {
     expect(
       await references(
