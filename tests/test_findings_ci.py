@@ -851,6 +851,43 @@ def test_setup_tools_skips_foreign_and_rejects_escaped_or_multiline_versions():
     assert not any("jobs.win" in path for path in gap_paths)
 
 
+def setup(tool: str, version: str, *, system: bool | None) -> dict:
+    """A job that sets `tool` up on Daodan's Ubuntu (true), on another system (false) or where its runner says (null)."""
+    return {"daodanUbuntu": system, "steps": [
+        {"daodanUbuntu": system, "uses": f"actions/setup-{tool}@v5", "with": {f"{tool}-version": version}}]}
+
+
+def setups(*documents: tuple[str, dict]) -> list[tuple]:
+    facts, gaps = workflows(*documents)
+    assert not gaps
+    return [(t["tool"], t["version"], t["declared_in"], t["root"]) for t in facts.get("toolchains", ())]
+
+
+def test_the_version_only_a_windows_or_macos_job_sets_up_is_the_projects():
+    """A runner's system does not change the version a project builds with: a desktop app built only on Windows still
+    names its SDK there, and nothing else does."""
+    release = ".github/workflows/release.yml"
+    docs = (CI, {"jobs": {"lint": ubuntu("make lint")}}), (release, {"jobs": {
+        "win": setup("dotnet", "9.0.x", system=False), "mac": setup("dotnet", "9.0.x", system=False)}})
+    assert setups(*docs) == [
+        ("dotnet", "9.0.x", f"{release}#jobs.win.steps.0", "."), ("dotnet", "9.0.x", f"{release}#jobs.mac.steps.0", ".")]
+
+
+def test_the_folder_of_a_windows_job_is_one_of_the_checkout():
+    job = setup("dotnet", "9.0.x", system=False) | {"defaults": {"run": {"working-directory": ".\\src\\app"}}}
+    assert setups((CI, {"jobs": {"win": job}})) == [("dotnet", "9.0.x", f"{CI}#jobs.win.steps.0", "src/app")]
+
+
+@pytest.mark.parametrize("system", [True, None])
+def test_the_job_daodan_can_run_names_the_version_before_a_job_of_another_system(system):
+    """The Linux job may be in another workflow, read after the Windows one."""
+    docs = [(".github/workflows/a.yml", {"jobs": {"win": setup("go", "1.24", system=False),
+                                                 "app": setup("node", "24", system=False)}}),
+            (".github/workflows/b.yml", {"jobs": {"test": setup("go", "stable", system=system)}})]
+    assert setups(*docs) == [("go", "stable", ".github/workflows/b.yml#jobs.test.steps.0", "."),
+                             ("node", "24", ".github/workflows/a.yml#jobs.app.steps.0", ".")]
+
+
 def test_steps_resolves_cd_and_reports_dynamic_cd_for_compose():
     doc = {"jobs": {"svc": ubuntu("cd deploy && docker compose up -d", "cd $DIR && docker compose up -d")}}
     facts, gaps = workflows((CI, doc))
