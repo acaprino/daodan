@@ -43,7 +43,7 @@ from daodan.core.build_units import jsonc, parse_error
 from daodan.core.paths import in_dev_container, inside, is_dev_container_config, is_template_path
 from daodan.core.premap import composer_scripts, npm_lock, npm_start, npm_wrappers, procfile, shell
 
-NAME, VERSION, RANK = "devcontainer", "daodan/premap/v2", "reader"
+NAME, VERSION, RANK = "devcontainer", "daodan/premap/v3", "reader"
 FILE, HIDDEN = "devcontainer.json", ".devcontainer.json"
 # The three places of `is_dev_container_config`.
 PROJECT_FILES = {"devcontainers": (HIDDEN, f".devcontainer/{FILE}",

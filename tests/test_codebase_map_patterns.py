@@ -38,6 +38,7 @@ ALLOWED = {
     "premap/gradle.py": 1, "premap/jvm_files.py": 1, "premap/make.py": 2, "premap/mercury_manifests.py": 5,
     "premap/sbt.py": 2, "premap/uv.py": 1,
     "premap/shell.py": 1,  # GitHub's `${{ }}` in a step's text, which no shell grammar has (`EXPRESSION`)
+    "premap/module_graph.py": 1,  # the digest of an image, as Docker's own pattern reads it: an identifier
     "preparation/__init__.py": 4, "registry_build.py": 6, "repository.py": 3,
     "retrieval.py": 4, "review_experience.py": 3, "review_roster.py": 31, "run_store.py": 1, "semantic_map.py": 3,
     "semantic_store.py": 1, "service_registry.py": 1, "snapshot.py": 2, "source_files.py": 2,
