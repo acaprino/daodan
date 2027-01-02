@@ -132,12 +132,7 @@ function pnpm(path: string, text: string): Lock {
     }
   }
   for (const [from, importer] of entries(doc.importers)) {
-    if (
-      from !== '.' &&
-      (from.includes(':') ||
-        from.includes('\\') ||
-        from.split('/').some((part) => !part || part === '..' || part === '.'))
-    ) {
+    if (!inside(from)) {
       result.skipped++;
       continue;
     }
@@ -146,6 +141,15 @@ function pnpm(path: string, text: string): Lock {
   for (const [key, vertex] of valid) connect(vertex, { item: table(snapshots[key]), root: false });
   return result;
 }
+
+/** A workspace folder as a lockfile writes it, `.` for the project itself. */
+const inside = (folder: string): boolean =>
+  folder === '.' ||
+  !(
+    folder.includes(':') ||
+    folder.includes('\\') ||
+    folder.split('/').some((part) => !part || part === '..' || part === '.')
+  );
 
 function connectPackages(
   lock: Lock,
@@ -161,13 +165,7 @@ function connectPackages(
     resolve: (name: string, request: string) => string | undefined;
   }
 ): void {
-  if (
-    root &&
-    from !== '.' &&
-    (from.includes(':') ||
-      from.includes('\\') ||
-      from.split('/').some((part) => !part || part === '..' || part === '.'))
-  ) {
+  if (root && !inside(from)) {
     lock.skipped++;
     return;
   }
@@ -362,6 +360,7 @@ export function npmSelections(path: string, text: string): NpmLock {
     const parts = location.split('/');
     const slot = parts.lastIndexOf('node_modules');
     if (slot === -1 || Boolean(entry.link)) continue;
+    const first = parts.indexOf('node_modules');
     const local = parts.slice(slot + 1).join('/');
     const name = entry.name ?? local;
     const version = entry.version;
@@ -371,7 +370,9 @@ export function npmSelections(path: string, text: string): NpmLock {
       !identifier(local) ||
       typeof version !== 'string' ||
       !/^[\w.+-]{1,256}$/.test(version) ||
-      !safeKey(location) ||
+      // A workspace folder can have any name. What npm puts in it cannot.
+      !inside(parts.slice(0, first).join('/') || '.') ||
+      !safeKey(parts.slice(first).join('/')) ||
       parts.some((part) => !part || part === '.' || part === '..')
     ) {
       skipped++;
@@ -381,7 +382,7 @@ export function npmSelections(path: string, text: string): NpmLock {
     const owner = table(packages[folder]);
     const direct =
       folder !== '' &&
-      parts.indexOf('node_modules') === slot &&
+      first === slot &&
       ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'].some((key) =>
         Object.hasOwn(table(owner[key]), local)
       );

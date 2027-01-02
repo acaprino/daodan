@@ -4,7 +4,7 @@ import { parse as yaml } from 'yaml';
 import { managersFor } from './managerFiles.js';
 import { nodeLocks, npmSelections, readLock } from './rules/spec/nodejs/lockfiles.js';
 import { overrides } from './rules/spec/nodejs/overrides.js';
-import { isRecord, nodeManifest, projectPath } from './rules/spec/packageManifest.js';
+import { isRecord, nodeManifest, projectPath, readText } from './rules/spec/packageManifest.js';
 
 import type { BaseProvider, ProviderFile } from './provider/base.js';
 import type { Lock } from './rules/spec/nodejs/lockfiles.js';
@@ -113,7 +113,7 @@ export class Inventory {
           ? manifest === undefined
             ? null
             : ''
-          : await provider.open(file.fp);
+          : await readText(provider, file.fp);
       if (text === null) {
         this.readerGaps.push({ path, reason: 'unreadable' });
         return;
@@ -181,8 +181,9 @@ export class Inventory {
           }
           if (typeof doc.packageManager === 'string') {
             const index = doc.packageManager.lastIndexOf('@');
-            if (index > 0)
-              tool(doc.packageManager.slice(0, index), doc.packageManager.slice(index + 1));
+            // Corepack adds the digest of the program, which is no part of the version.
+            const version = doc.packageManager.slice(index + 1).split('+sha')[0];
+            if (index > 0) tool(doc.packageManager.slice(0, index), version);
           }
 
           break;

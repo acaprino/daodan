@@ -13,6 +13,12 @@ export function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
 }
 
+/** Some editors put a byte order mark first. Package managers skip it, and the parsers refuse it. */
+export async function readText(provider: BaseProvider, file: string): Promise<null | string> {
+  const text = await provider.open(file);
+  return text?.replace(/^\uFEFF/, '') ?? null;
+}
+
 const shared = new WeakMap<BaseProvider, Map<string, Promise<unknown>>>();
 
 /**
@@ -41,7 +47,7 @@ export function nodeManifest(provider: BaseProvider, file: string): Promise<unkn
   return oncePerRun(provider, {
     key: 'package-json:' + file,
     read: async () => {
-      const content = await provider.open(file);
+      const content = await readText(provider, file);
       if (content === null) return;
       return JSON.parse(content) as unknown;
     },

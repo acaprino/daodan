@@ -20,7 +20,7 @@ test('indexes every manager and leaves custom and opt-in managers inactive', () 
 test('reads toolchains once and keeps candidates separate from extracted facts', async () => {
   const files = {
     '/package.json':
-      '{"packageManager":"pnpm@9.0.1","engines":{"node":">=20"},"volta":{"node":"22.1.0"}}',
+      '{"packageManager":"pnpm@9.0.1+sha512.0a1b2c","engines":{"node":">=20"},"volta":{"node":"22.1.0"}}',
     '/pyproject.toml': '[project]\nrequires-python=">=3.10"',
     '/Chart.yaml': 'ignored',
     '/.nvmrc': '$(touch test)',
@@ -254,6 +254,28 @@ test('npm keeps alias slots, links, literal tools and private URLs separate', as
     ['typescript', '~5.7.0'],
   ]);
   expect(JSON.stringify(inventory)).not.toContain('token');
+});
+
+test('an accented folder name and a byte order mark lose no slot of a workspace', async () => {
+  const lock = {
+    lockfileVersion: 3,
+    packages: {
+      'app/il conto è qui': { dependencies: { paint: '1' } },
+      'app/il conto è qui/node_modules/paint': { version: '1.5.0' },
+    },
+  };
+  const provider = new FakeProvider({
+    paths: { '/': ['package-lock.json'] },
+    files: { '/package-lock.json': '\uFEFF' + JSON.stringify(lock) },
+  });
+  const inventory = new Inventory();
+  for (const file of await provider.listDir('/')) await inventory.read(file, provider);
+
+  expect(inventory.readerGaps).toStrictEqual([]);
+  expect(inventory.npmLocks[0]).toMatchObject({
+    nodes: [{ name: 'paint', version: '1.5.0', workspace: 'app/il conto è qui' }],
+    skipped: 0,
+  });
 });
 
 test('yarn connects a workspace and two ranges of the same package by descriptor', () => {
