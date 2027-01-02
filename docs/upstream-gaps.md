@@ -507,7 +507,7 @@ command about workspaces.
 
 **Replacements in a workspace · 2 January 2027 · Daodan `@@SHA@@` with Mercury `1.27.6-daodan.44`.** The full analysis
 and Mercury follow [Go's order](https://go.dev/ref/mod#go-work-file-replace), for direct and `// indirect` requirements.
-A fork gives one row, with its own name and the path that `go.mod` requires as an alias. Three limits are open
+A fork gives one row, with its own name and the path that `go.mod` requires as an alias. Two limits are open
 ([rules, examples and limits](reference/build-tools/go.md#in-the-pipeline)).
 
 The [cases](../tests/test_go_workspaces.py) run on both readers, with the files as they are written and with every request
