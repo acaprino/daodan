@@ -78,22 +78,23 @@ def _versions(values) -> dict[str, str]:
 
 # An expression inside a value: plain text, once the XML is read. Maven's interpolator (plexus-interpolation) is a Java library.
 _POM_EXPRESSION = re.compile(r"\$\{([^{}]+)\}")
+TEXT_LIMIT = 1024  # the characters of a pom's text that a value, a row or a gap holds, as in Mercury's reader (`maven.ts`)
 
 
 def pom_value(value: str | None, properties: dict) -> str | None:
     """A text of a pom with the value of each property it names in its place, which can name others, as Maven
-    interpolates it; None for one that names a property the pom does not define (a parent's, the build's). The bounds
-    are those of Mercury's reader (`maven.ts`): properties that name each other end there."""
+    interpolates it; None for one that names a property the pom does not define (a parent's, the build's) or is longer than
+    `TEXT_LIMIT`. Properties that name each other end there or at the last pass."""
     def held(name) -> str:
         found = properties.get(name[1], name[0])
-        return found if len(found) <= 1024 else name[0]
+        return found if len(found) <= TEXT_LIMIT else name[0]
 
     text = value or ""
     for _ in range(16):
-        if "$" not in text or len(text) > 1024:
+        if "$" not in text or len(text) > TEXT_LIMIT:
             break
         text = _POM_EXPRESSION.sub(held, text)
-    return text if text and "$" not in text and len(text) <= 1024 else None
+    return text if text and "$" not in text and len(text) <= TEXT_LIMIT else None
 
 
 def msbuild_version(node) -> str | None:

@@ -37,14 +37,25 @@ export function mavenProject(content: string): MavenProject | null {
   );
   if (!root || typeof root.artifactId !== 'string') return null;
   const parent = element(root.parent);
+  const model: XmlElement = {
+    groupId: root.groupId ?? parent?.groupId,
+    artifactId: root.artifactId,
+    version: root.version ?? parent?.version,
+    'parent.groupId': parent?.groupId,
+    'parent.artifactId': parent?.artifactId,
+    'parent.version': parent?.version,
+  };
+  // Where Maven looks first wins (`AbstractStringBasedModelInterpolator.createValueSources`): the model under its two
+  // prefixes, the properties, the model with no prefix.
   const properties: XmlElement = {
+    ...model,
     ...element(root.properties),
-    'project.groupId': root.groupId ?? parent?.groupId,
-    'project.version': root.version ?? parent?.version,
-    'project.artifactId': root.artifactId,
-    'project.parent.groupId': parent?.groupId,
-    'project.parent.version': parent?.version,
-    'project.parent.artifactId': parent?.artifactId,
+    ...Object.fromEntries(
+      Object.entries(model).flatMap(([name, value]) => [
+        [`project.${name}`, value],
+        [`pom.${name}`, value],
+      ])
+    ),
   };
   function resolve(value: unknown): string {
     if (typeof value !== 'string') return '';

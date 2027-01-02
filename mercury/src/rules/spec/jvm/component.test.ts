@@ -12,6 +12,8 @@ import { flatten } from '../../../payload/helpers.js';
 import { FakeProvider } from '../../../provider/fake.js';
 import { FSProvider } from '../../../provider/fs.js';
 
+import type { Dependency } from '../../../types/index.js';
+
 test('recognizes Spring Boot in the Maven and Gradle modules that declare it', async () => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'specfy-jvm-'));
   try {
@@ -112,15 +114,62 @@ test('keeps the BOMs a pom imports apart from its dependencies, and nothing of w
   expect(project?.dependencies).toStrictEqual([['maven', 'org.invented:core', '']]);
 });
 
-test('gives a pom the coordinates of its parent where an expression names them', () => {
-  const project =
-    mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
-    <version>3</version></parent><artifactId>app</artifactId><dependencyManagement><dependencies><dependency>
-    <groupId>\${project.parent.groupId}</groupId><artifactId>platform-bom</artifactId>
-    <version>\${project.parent.version}</version><type>pom</type><scope>import</scope></dependency></dependencies>
-    </dependencyManagement></project>`);
+// The order of Maven 3.10.0 (`AbstractStringBasedModelInterpolator.createValueSources`), as it gives it to this pom.
+test.each([
+  { prefix: 'project.', version: '4', shadowed: '4' },
+  { prefix: 'pom.', version: '4', shadowed: '4' },
+  { prefix: '', version: '4', shadowed: 'own' },
+  { prefix: 'project.parent.', version: '3', shadowed: '3' },
+  { prefix: 'pom.parent.', version: '3', shadowed: '3' },
+  { prefix: 'parent.', version: '3', shadowed: 'own' },
+])(
+  'reads "$prefix" version from the coordinates of a pom and its parent, a bare name from a property first',
+  ({ prefix, version, shadowed }) => {
+    const boms = (properties: string): Dependency[] | undefined =>
+      mavenProject(`<project><parent><groupId>org.invented</groupId><artifactId>platform-parent</artifactId>
+    <version>3</version></parent><groupId>com.acme</groupId><artifactId>app</artifactId><version>4</version>${properties}
+    <dependencyManagement><dependencies><dependency><groupId>\${${prefix}groupId}</groupId><artifactId>platform-bom</artifactId>
+    <version>\${${prefix}version}</version><type>pom</type><scope>import</scope></dependency></dependencies>
+    </dependencyManagement></project>`)?.boms;
+    const name = `${prefix.endsWith('parent.') ? 'org.invented' : 'com.acme'}:platform-bom`;
 
-  expect(project?.boms).toStrictEqual([['maven', 'org.invented:platform-bom', '3']]);
+    expect(boms('')).toStrictEqual([['maven', name, version]]);
+    expect(boms(`<properties><${prefix}version>own</${prefix}version></properties>`)).toStrictEqual(
+      [['maven', name, shadowed]]
+    );
+  }
+);
+
+test('takes a property that names itself, or a text that is too long, for no value', () => {
+  const long = 'x'.repeat(1025);
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><properties><a>\${b}</a><b>\${a}</b><long>${long}</long>
+    </properties><dependencies>${['${a}', '${long}', long, long.slice(1)]
+      .map(
+        (version) =>
+          `<dependency><groupId>org.invented</groupId><artifactId>core</artifactId><version>${version}</version></dependency>`
+      )
+      .join('')}</dependencies></project>`);
+
+  expect(project?.dependencies.map((dependency) => dependency[2])).toStrictEqual([
+    '',
+    '',
+    '',
+    long.slice(1),
+  ]);
+});
+
+test('imports only an entry of type pom and scope import', () => {
+  const project =
+    mavenProject(`<project><artifactId>app</artifactId><dependencyManagement><dependencies>
+    ${['<type>pom</type>', '<scope>import</scope>', '<type>jar</type><scope>import</scope>']
+      .map(
+        (fields) =>
+          `<dependency><groupId>org.invented</groupId><artifactId>parts</artifactId><version>1</version>${fields}</dependency>`
+      )
+      .join('')}</dependencies></dependencyManagement></project>`);
+
+  expect(project?.boms).toStrictEqual([]);
 });
 
 test('takes an extension of the build as it takes a plugin, and not the flag of a plugin', () => {
