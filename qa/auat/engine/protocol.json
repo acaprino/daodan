@@ -1,0 +1,64 @@
+{
+  "name": "auat-protocol",
+  "version": "1.5.1",
+  "engine": {
+    "target": "qa/auat/engine",
+    "files": [
+      "auat.mjs",
+      "protocol.json",
+      "package.json",
+      "package-lock.json",
+      "vm/bash.mjs",
+      { "source": "templates/engine/.gitignore", "target": ".gitignore" },
+      "core/cases.mjs",
+      "core/gherkin.mjs",
+      "core/machines.mjs",
+      "core/outcome.mjs",
+      "core/playbook.mjs",
+      "core/profile.mjs",
+      "core/program.mjs",
+      "core/recording.mjs",
+      "core/report.mjs",
+      "core/run.mjs",
+      "core/session.mjs",
+      "core/web.mjs",
+      "core/windows.mjs"
+    ]
+  },
+  "managed": [
+    { "source": "templates/project/qa/auat/machines.env.example", "target": "qa/auat/machines.env.example" },
+    { "source": ".claude/agents/auat.md", "target": ".claude/agents/auat.md" },
+    { "source": ".claude/skills/auat/SKILL.md", "target": ".claude/skills/auat/SKILL.md" },
+    { "source": "templates/project/.claude/skills/windows-vm/SKILL.md", "target": ".claude/skills/windows-vm/SKILL.md" }
+  ],
+  "scaffold": [
+    { "source": "templates/project/.github/workflows/auat.yml", "target": ".github/workflows/auat.yml", "trackTemplate": true },
+    { "source": "templates/project/auat.json", "target": "auat.json" },
+    { "source": "templates/project/docs/guides/AUAT.md", "target": "docs/guides/AUAT.md", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/app.mjs", "target": "qa/auat/app.mjs" },
+    { "source": "templates/project/qa/auat/setup.mjs", "target": "qa/auat/setup.mjs", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/steps.mjs", "target": "qa/auat/steps.mjs" },
+    { "source": "templates/project/qa/auat/judgments.json", "target": "qa/auat/judgments.json" },
+    { "source": "templates/project/qa/auat/ui-map.md", "target": "qa/auat/ui-map.md", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/playbook/smoke.feature", "target": "qa/auat/playbook/smoke.feature", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/playbook/ui-quality.feature", "target": "qa/auat/playbook/ui-quality.feature", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/playbook/navigation-ux.feature", "target": "qa/auat/playbook/navigation-ux.feature", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/playbook/controls-forms.feature", "target": "qa/auat/playbook/controls-forms.feature", "trackTemplate": true },
+    { "source": "templates/project/qa/auat/playbook/journeys.feature", "target": "qa/auat/playbook/journeys.feature", "trackTemplate": true }
+  ],
+  "projectOwned": [
+    "qa/auat/machines.env",
+    "auat.json",
+    "docs/guides/AUAT.md",
+    "qa/auat/app.mjs",
+    "qa/auat/setup.mjs",
+    "qa/auat/steps.mjs",
+    "qa/auat/passi.mjs",
+    "qa/auat/parts/**",
+    "qa/auat/parti/**",
+    "qa/auat/playbook/**",
+    "qa/auat/ui-map.md",
+    "qa/auat/judgments.json",
+    "qa/auat/giudizi.json"
+  ]
+}
