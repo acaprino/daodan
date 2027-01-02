@@ -1227,6 +1227,12 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   excluded from Linux tests; unresolved conditions, non-Ubuntu SourceHut Linux images (`archlinux`, `alpine/*`) and
   matrix alternatives stay visible (#158). On SourceHut Builds every task starts in `/home/build`, so Daodan maps
   leading `cd <clone>[/<sub>]` against the single repository URL in `sources:` (`cd <clone>` -> `.`).
+- **A reusable workflow has the event of its caller (2 January 2027).** GitHub gives a called workflow the `github` context
+  of the workflow that calls it, so `workflow_call` is never the value of `github.event_name`. The evaluator leaves the name
+  unknown there, as it does beside other events (`workflow_linux.mjs`, [test](../../tests/test_findings_ci_conditions.py)).
+
+  **Example.** The shop's `check.yml` has `on: workflow_call` and a job with `if: github.event_name == 'push'` that sets up
+  Node 20. Daodan keeps Node 20, because a push can call that workflow. Before, the job counted as one that never runs.
 - **The version that only a Windows or macOS job sets up counts last (2 January 2027).** A runner's system does not change
   the version a project builds with, so that version stays where it is the one statement there is. A job that Daodan can run
   goes before it, also when it takes the version from a file, computes it or leaves the default (`mercury_ci._workflows`).
