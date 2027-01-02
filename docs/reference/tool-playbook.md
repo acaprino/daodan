@@ -760,11 +760,16 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   stops nothing and the whole preparation is lost. That user must also read the crates: Cargo unpacks each file with the
   permissions of its package, and the `lib.rs` of `fnv` 1.0.7 is `rw-r-----`. Lapce's question failed there twice, and
   the log had no reason until Cargo printed the compiler's messages (`--message-format=json-render-diagnostics`).
-- **One crate can lower the Rust version for the whole run.** With Mercury 1.27.6-daodan.40 the minimum
-  `1.77.2` from one Cargo manifest selected Cargo 1.77.2 for all of Hoppscotch. It could not read lock
-  format 4 or the crate using edition 2024. The lockfile inventory still contained the releases, but
-  five workspace graphs and one module disappeared. Test both input orders and an explicit rustup pin
-  in [test_toolchain_defaults.py](../../tests/test_toolchain_defaults.py).
+- **One crate can lower the Rust version for the whole run.** With Mercury 1.27.6-daodan.37 a `rust-version` chose the
+  Rust of every workspace: 1.77.2 on Hoppscotch, 1.75 on Axum, 1.68 on `semver`. Cargo reads lock format 4
+  [from 1.78](https://doc.rust-lang.org/cargo/CHANGELOG.html), so the first two lost their graphs, and the lockfile
+  inventory hid it because it still held the releases. Up to 1.69 Cargo copies the whole index of crates.io: 782 MiB and
+  155 s on `semver`, in every run. Test both input orders and an explicit rustup pin in
+  [test_toolchain_defaults.py](../../tests/test_toolchain_defaults.py).
+- **A crate of the workspace hid the advisories of a published one.** Ratatui has an example crate called `tracing` and
+  takes `tracing` 0.1.44 from crates.io. Origins go by name, the folder's was kept, and step 9 did not compare the
+  published release. Only a name that the lock holds from a folder alone keeps the folder
+  ([tests](../../tests/test_cargo_resolution.py)).
 - **Go requirements after removing the external reader.** Filtering indirect requirements out of both
   Mercury and the Go model dropped 2,444 project and module pairs. Preserve the parser's indirect flag
   [as declaration evidence](../upstream-gaps.md#go-module-requirements). Exercise workspaces, path and
@@ -772,6 +777,10 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
   and [the package tests](../../tests/test_stack_package_declarations.py). Check that neither a checksum
   in `go.sum` nor a replacement on its own produces a release. Include a sibling named by
   `use ../lib`. Only the importing module needs to discover that `go.work` through its ancestors.
+  A replacement in one member holds for every member, and a member is never replaced. One missing folder makes Go refuse
+  the whole workspace: read its modules with `GOWORK=off`. When a rule of Go changes, ask the real command in Kiri with
+  [this proof](../../benchmarks/mercury-kiri/native/test_go_cargo.py) and `-k test_go_workspace`. It takes about three
+  minutes.
 - **Go and .NET SemVer ranges (`601849ce`).** `11.0.x`, `9.0.x`, `1.24.x` and `^1` failed with `no resolver wired`
   (`ardalis-cleanarchitecture`, `ilspy`, `beszel`, `lazydocker`, `bubbletea-lib`) until `go` and `dotnet` joined
   `RESOLVERS` (`node.newest` over `mise ls-remote`, `SEMVER_TOOLS` in `versions.py`), with `go.mod` minimums composing

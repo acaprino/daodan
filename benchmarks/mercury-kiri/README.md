@@ -65,7 +65,8 @@ overall time and are excluded from the comparable subset.
 
 [Reverse-order repeats](repeats.csv) on one AWS engine reproduced a slowdown
 only on `semver` (116.831 to 177.247 s). Cargo took 33.7 and 164.7 s in the
-repeat. The two other first-run slowdowns, `owncast` and `ctfd`, reversed.
+repeat: the [Rust that its minimum selected](#cargo-minimum-and-workspace-discovery)
+copied the whole index of crates.io. The two other first-run slowdowns, `owncast` and `ctfd`, reversed.
 These checks are excluded from the main totals.
 
 ## Coverage
@@ -214,6 +215,20 @@ up from its own folder. A module left out of the workspace still counts as exter
 The `.43` reader and simulated Go model cover this sibling case separately. Repeating the
 79-file check on `.43` preserved all 3,882 requirements, including the 2,814 indirect ones.
 
+**With the real `go`, 2 January 2027.** [native/test_go_cargo.py](native/test_go_cargo.py) ran in Kiri on the trial build
+`61c6e5a4` with Mercury `1.27.6-daodan.44`: [eight invented workspaces and five public
+ones](https://github.com/acaprino/daodan/actions/runs/53305798865), then [seven projects of this
+comparison](https://github.com/acaprino/daodan/actions/runs/53305808670). All 20 cases passed.
+
+| Projects | `go.mod` files | Indirect requests, Go | The same from Mercury | Only Go, in folders the scan leaves out |
+| --- | ---: | ---: | ---: | ---: |
+| Seven of this comparison | 39 | 472 | 419 | 53 |
+| Five public workspaces | 97 | 4,855 | 3,339 | 1,516 |
+
+The fast scan leaves `examples/` out, so only Go declares what its files ask. In every other file the two readers give the
+same indirect requests. In `protoactor-go` two workspaces name a folder that the copy lacks, and Go refuses both. Their
+modules keep their requests and their link to the library, with Go's reason beside them.
+
 As an independent check, copy Daodan's [pre-map manifest](../../daodan/core/premap/go.mod)
 and [Mercury's parser manifest](../../mercury/scalibr/go.mod) from this change into an empty tree.
 The `gomod` grammar in [manifest_syntax](../../daodan/core/manifest_syntax.py) finds 237
@@ -352,24 +367,60 @@ manifest of `webapp-bundler`. Mercury's static lockfile records already containe
 all 2,840 of the original directory, name and version keys. The native graphs
 contained only 559. After excluding minima from version requests, the stable default
 recovered all 2,840, the 25th module and one command each for build, test and start.
-The exact stable Cargo version was not recorded. The two runs took 520.914 and
-520.357 seconds. One pair establishes no performance trend.
+The exact stable Cargo version was not recorded.
+[A later run](https://github.com/acaprino/daodan/actions/runs/53305817985) chose
+Cargo 1.101.0 and gave the same 2,840 associations. The runs of 1 January took
+520.914 and 520.357 seconds. One pair establishes no performance trend.
 
 Repeat the procedure above with [this source record](../../examples/hoppscotch/source.json)
 before and after the change. Compare the parent directory of each Cargo manifest
 with that of each lock, and require matching package names and versions. Check
 `cargo metadata --locked` and the remaining gaps in both runs. An example without
 a lock still had partial metadata and the secret check withheld an environment
-example. The change left the 80 missing package identities unchanged.
+example. The change left the 80 missing package identities unchanged: 50 npm,
+23 Docker, 5 GitHub Actions and 2 Go names. None is a crate.
 
 [Axum 216d1aeb](https://github.com/tokio-rs/axum/tree/216d1aebdd00e94fcd0ca0af8561dcdc42a899de)
 lost all 874 library associations and 681 graph selections on Windows with
-`.37`. Cargo was unavailable and 62 module models were partial. A separate
+`.37`. The run installed Rust 1.75, the minimum in `examples/Cargo.toml`. Cargo
+reads lock format 4 [from 1.78](https://doc.rust-lang.org/cargo/CHANGELOG.html),
+so it refused both locks and 62 module models were partial. The gap
+`toolchain_unavailable` named the other minimum, 1.85: a run installs one
+version of each tool. A separate
 [three-way check on AWS](cargo-axum.csv) reproduced the loss. All three reads
 had identical inventory digests. The `.41` run with the Rust fix recovered the
 exact original associations and graph selections while retaining all 62 modules.
-It still lacked 34 package identities from the declarations. These control runs
+It still lacked 34 package identities: 32 crates that only files under
+`examples/` ask for, and the CI labels `rust` and `ubuntu`. These control runs
 do not replace the original pair.
+
+**Each lock beside Cargo, 2 January 2027.** [native/test_go_cargo.py](native/test_go_cargo.py) asks
+`cargo metadata --locked` in Kiri about the 22 locks of ten projects
+([first](https://github.com/acaprino/daodan/actions/runs/53305817985) and
+[second run](https://github.com/acaprino/daodan/actions/runs/53305833698), on the trial build `61c6e5a4`). Cargo 1.97 to
+1.101 answered for 20. They hold 9,882 releases from a registry or Git. The graph of the default features has 9,737 of
+them, and the other 145 join it with `--all-features`. Cargo selects nothing that a lock lacks.
+
+It refuses two locks by its own rules, and the map keeps its reason. In `atuin`, `vendor/axoasset` lies in a workspace
+that neither lists nor excludes it. In `geolibre`, the lock of a vendored plugin lacks two dependencies of its
+`Cargo.toml`. The first run failed on these two because the test did not expect a refusal. The corrected test passes on
+the answers that run recorded, and has not run again in Kiri.
+
+**Crate names.** Across the corpus 126 crate names are only in the older revision. Cargo builds 69 from a folder of the
+project, so they are no package. The other 57 are asked only under `examples/`.
+
+**Why `semver` was slower.** Its `rust-version` is 1.68, and the `.37` run installed that release. Up to 1.69 Cargo copies
+the whole index of crates.io as a Git repository. [From 1.70](https://blog.rust-lang.org/2023/06/01/Rust-1.70.0/) it asks
+for the crates it needs. The same Cargo step in Kiri, the first time and again on the same engine:
+
+| Rust | Cargo's step, first and again | First `cargo metadata` | Index on disk |
+| --- | ---: | ---: | ---: |
+| 1.101.0, the latest stable, as Daodan chooses now | 40.5 and 35.8 s | 0.5 and 0.6 s | 5 MiB |
+| 1.68.2, as in `.37` | 181.6 and 183.8 s | 155.5 and 157.2 s | 782 MiB |
+| 1.68.2 with the [sparse index](https://blog.rust-lang.org/2023/03/09/Rust-1.68.0/) | 32.2 and 29.7 s | 0.6 and 0.6 s | 5 MiB |
+
+A run keeps no index for the next one, so an engine already used saves nothing. With the sparse index the commands take
+about one second. The rest of the step is the container and the download of Rust.
 
 ## Split a run across GitHub Actions and AWS
 

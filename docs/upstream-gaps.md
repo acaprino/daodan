@@ -228,7 +228,9 @@ This case leaves execution with Go `1.22` unverified.
 | Node.js with npm and pnpm | Node 24.24.0, npm 11.21.3, pnpm 11.15.1 | **Benchmark.** [Paperless UI](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) started and all three UI suites passed on Daodan `7644a8117`. |
 | Python with hiredis | Python 3.15.3, hiredis 3.3.0 | **Benchmark · blocked.** [Package build failed](../benchmarks/minimum-product/pilot.md#pilot-on-24-december-2026) before test collection on Daodan `6b2966fe0`. |
 | Python | 3.14.6 | **Benchmark · partial.** [Paperless backend](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) on Daodan `7644a8117` ran with 3,996 tests passing, 141 failing and 13 skipped. |
-| Rust selection for Cargo metadata, step 4 | `rust-version` minima 1.77.2 and 1.85, edition 2024, lock format 4, Mercury 1.27.6-daodan.40 | **Benchmark · partial** (1 January 2027, Daodan `632806394` and the minimum selection change here, Kiri 0.3.2). [Hoppscotch](../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery) went from Cargo 1.77.2 and 559 resolved rows to 2,840 with the stable default. The exact stable version was not captured. A missing lock still leaves one partial model. [Policy tests](../tests/test_toolchain_defaults.py) cover explicit rustup pins and channels. |
+| Rust selection for Cargo metadata, step 4 | `rust-version` minima 1.68, 1.75, 1.77.2 and 1.85, edition 2024, lock formats 3 and 4, Mercury 1.27.6-daodan.44 | **Real container · supported** (2 January 2027, on the trial build `61c6e5a4`, Kiri 0.3.2 on `windows-2025`: [run 53305817985](https://github.com/acaprino/daodan/actions/runs/53305817985), [run 53305833698](https://github.com/acaprino/daodan/actions/runs/53305833698)). A minimum never chooses the Rust. [Hoppscotch](../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery) gets Cargo 1.101.0 and keeps 2,840 associations. Axum keeps its own `nightly-2026-05-04` and its 874 associations. A missing lock still leaves one partial model. [Policy tests](../tests/test_toolchain_defaults.py) cover explicit rustup pins and channels. |
+| Cargo metadata beside `Cargo.lock`, step 4 | Cargo 1.97.0-nightly (1 May 2026), 1.97.1, 1.98.0, 1.100.1, 1.101.0; lock formats 3 and 4 | **Real container · supported** (2 January 2027, the two runs above). On ten public projects [Cargo selects nothing that the lock lacks](../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery). It refuses two of 22 locks by its own rules, with its reason in the gap. Cargo reads lock format 4 [from 1.78](https://doc.rust-lang.org/cargo/CHANGELOG.html). Up to 1.69 it copies the whole index of crates.io, which took 155 s with 1.68.2. Run one again with `benchmarks/mercury-kiri/native/test_go_cargo.py -k "test_cargo_project and lapce"`. |
+| Go modules and workspaces, step 4 | Go 1.24.13, 1.26.0, 1.26.12, 1.27.3, 1.27.4, 1.27.5 | **Real container · supported** (2 January 2027, on `61c6e5a4` with Mercury 1.27.6-daodan.44, Kiri 0.3.2 on `windows-2025`: [run 53305798865](https://github.com/acaprino/daodan/actions/runs/53305798865), [run 53305808670](https://github.com/acaprino/daodan/actions/runs/53305808670)). Eight invented workspaces and twelve public projects: members beside and above `go.work`, a missing member, modules of one name in two workspaces, replacements by folder, by version and by a published fork. [Go and Mercury give the same indirect requests](../benchmarks/mercury-kiri/README.md#go-indirect-requirements) in every file that both read. The selected graph is **unverified**. Run one again with `-k "test_go_project and dex"`. |
 | Rust and Cargo | Both 1.91.0 | **Benchmark · partial.** [LLDAP on Daodan `7644a8117`](../benchmarks/minimum-product/results/pilot-2026-12-25-dr-d28.jsonl) recorded 170 passes and five failures under Callgrind. The source label `cargo@1.99.1` identifies the metadata reader. |
 | Rust and Cargo with Callgrind | Both 1.91.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [LLDAP on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026: the five failures above were timeouts of the recorder. Each of the five ran once more at normal speed and passed. The recorded totals stay 170 passes and five failures, with the gap `recorder_timeouts` in place of `tests_failed`. Run it again with `tests/test_recording_time.py -k "costs and lldap and recorded"`. |
 | Rust and Cargo with Callgrind | Both 1.101.0, Valgrind 3.22.0, elfutils 0.194 | **Benchmark · supported.** [ripgrep, Bottom, Axum and Indicatif on Daodan `4dbf0ff8`](../benchmarks/recording-time/README.md#result), 26 December 2026. ripgrep, Axum and Indicatif keep the same calls on `067bfc3a`, which gives Valgrind the symbols of the dynamic linker (glibc 2.39). What the library does when a doctest calls it is [not observed](../benchmarks/module-runtime/priorities.md#open-after-later-runs). Bottom's tests kill the program they start: about half of its 73 programs end before their whole trace is written, and their other calls are not observed. Run it again with `-k "costs and axum and recorded"`, or another name. |
@@ -459,7 +461,8 @@ WebAssembly module built with Go 1.27.5 and run under Node 22.23.4. It reads onl
 `go.mod` and `go.work` files. A workspace member must be present in the copy to identify its module.
 The [Go model](../daodan/core/premap/go.py) uses `go mod edit -json` in Kiri. The
 [package tests](../tests/test_stack_package_declarations.py) exercise the static package, the join
-and simulated model responses. A new Kiri run with the pinned Go 1.27.3 is **unverified**.
+and simulated model responses. [In Kiri](../benchmarks/mercury-kiri/README.md#go-indirect-requirements) Go 1.24.13 to
+1.27.5 gave the same indirect requests in every file that both readers open.
 
 The [static replay](../benchmarks/mercury-kiri/README.md#go-indirect-requirements) covers 79 manifests.
 The declared version is a requirement. The selected graph, installed releases and execution of
@@ -472,7 +475,16 @@ published name. The library stays local even if its own directory has no ancesto
 **Go workspace membership · 2 January 2027 · Daodan base `38fd3703c` with Mercury `1.27.6-daodan.43`.**
 The [reader](../mercury/src/rules/spec/readerEvidence.test.ts) and the [simulated Go model](../tests/test_stack_package_declarations.py)
 use the members named by the importing module's workspace. The same 79 manifests retained
-all 3,882 requirements. This replay still excludes native workspace execution.
+all 3,882 requirements. The [native proof](../benchmarks/mercury-kiri/native/test_go_cargo.py) asks the real `go`
+command about workspaces.
+
+**Replacements in a workspace · 2 January 2027 · Daodan `61c6e5a4` with Mercury `1.27.6-daodan.44`.** Both readers follow
+[Go's order](https://go.dev/ref/mod#go-work-file-replace), and Daodan reads the modules of a workspace that Go refuses one
+by one ([rules and examples](reference/build-tools/go.md#in-the-pipeline)). The
+[cases](../tests/test_go_workspaces.py) run on both readers and, in Kiri, with the real command.
+
+A direct request that a published fork replaces still gives two rows, one for each name. `navidrome` and `e2b-dev/runtime`
+have one each.
 
 ### Node override selectors
 

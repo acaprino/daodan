@@ -43,6 +43,11 @@ Il dato riguarda i file salvati e lascia invariati i totali della prova in Kiri.
 `../lib`, i due lettori considerano quel modulo locale. Su `.43` le 2.814 richieste indirette
 dei 79 manifesti restano invariate.
 
+**Go e Cargo, prova in Kiri su `.44`.** Il comando `go` conferma le regole dei workspace su otto casi costruiti e dà le
+stesse richieste indirette di Mercury in dodici progetti pubblici. Cargo risponde per 20 dei 22 lock di dieci progetti e
+non seleziona nulla che manchi al lock. Gli altri due li rifiuta per regole sue
+([prova](../../benchmarks/mercury-kiri/README.md#cargo-minimum-and-workspace-discovery)).
+
 **Esempio.** Il negozio impone una versione di una libreria usata da un pacchetto npm.
 Nella stessa cartella c’è anche un progetto Python. Solo l’unità npm riceve il collegamento
 alla copia che il pacchetto può usare secondo il lockfile.
@@ -69,7 +74,7 @@ L'archivio non veniva dalla CI. Impacchettando subito dopo `npm ci` si riottengo
 npm prende anche quelli che i pacchetti inclusi escludono. Daodan distribuisce ora l'archivio costruito dalla CI,
 con la stessa versione e un nuovo SHA-256 ([registro](../upstream-gaps.md#register-of-forks-and-gaps)).
 
-**Prossime prove.** Go, Cargo, Node, Python, Maven e NuGet hanno ciascuno un test in Kiri, un caso per voce
+**Prossime prove.** Node, Python, Maven e NuGet hanno ciascuno un test in Kiri, un caso per voce
 ([`native/`](../../benchmarks/mercury-kiri/native/)). Quello di Node chiede due corse, stimate in 54 e 67 minuti più
 l’avvio a freddo. Confrontare poi l’inventario e gli avvisi del passo 9 con
 un’unica edizione del catalogo. Restano da verificare le varianti non coperte dai campioni.
