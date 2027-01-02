@@ -149,7 +149,7 @@ def pair(root, case, order):
     for arm in order:
         print("Measuring", case, arm, flush=True)
         subprocess.run(
-            [sys.executable, "-I", "-B", str(Path(__file__).resolve()), str(root), case, arm],
+            [sys.executable, "-I", "-B", "-X", "faulthandler", str(Path(__file__).resolve()), str(root), case, arm],
             cwd=root,
             env={**os.environ, "DAODAN_SHARED_DIR": str(root / "shared")},
             check=True,
