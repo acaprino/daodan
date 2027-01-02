@@ -6,9 +6,25 @@ import { promisify } from 'node:util';
 
 import { expect, test } from 'vitest';
 
+import { analyser } from '../../../analyser/index.js';
+import { flatten } from '../../../payload/helpers.js';
+import { FakeProvider } from '../../../provider/fake.js';
 import { tsxImport } from '../../../tests/tsx.js';
+import '../../../autoload.js';
 
 import type { AnalyserJson } from '../../../types/index.js';
+
+/** The images that a Dockerfile declares, each with its version if it has one. */
+async function images(...lines: string[]): Promise<string[]> {
+  const provider = new FakeProvider({
+    paths: { '/': ['Dockerfile'] },
+    files: { '/Dockerfile': lines.join('\n') },
+  });
+  const found = flatten(await analyser({ provider }), { merge: true }).toJson('', true);
+  return (found.declarations ?? [])
+    .map(({ name, version }) => (version === undefined ? name : `${name}:${version}`))
+    .sort();
+}
 
 test('reads literal FROM repositories through the CLI and skips stages, comments and heredoc bodies', async () => {
   const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
@@ -175,3 +191,26 @@ test('takes a Dockerfile whose name goes on without an extension, never a file a
     await fs.rm(cwd, { recursive: true, force: true });
   }
 }, 20_000);
+
+test('keeps an image whose tag has a variable with no value, also where the form of the variable holds a slash', async () => {
+  // BuildKit fills TARGETPLATFORM at build time and replaces its slash. Only the version of the image is unknown here.
+  await expect(
+    images(
+      'ARG GO=1.27',
+      'ARG DASHES=${TARGETPLATFORM/\\//-}',
+      'FROM golang:${GO}-${DASHES} AS build',
+      'FROM rust:${TARGETPLATFORM/\\//-} AS direct',
+      'FROM alpine:3.20'
+    )
+  ).resolves.toStrictEqual(['alpine:3.20', 'golang', 'rust']);
+
+  // A port or a folder that nobody gives hides the name of the image.
+  await expect(
+    images('ARG PORT', 'FROM localhost:${PORT}/acme/node:22', 'FROM acme/${FOLDER}/node:22')
+  ).resolves.toStrictEqual([]);
+
+  // A default that is a whole value still gives the repository.
+  await expect(
+    images('ARG HUB=registry.internal:5000', 'ARG TAG', 'FROM ${HUB}/acme/web:${TAG}')
+  ).resolves.toStrictEqual(['registry.internal:5000/acme/web']);
+});

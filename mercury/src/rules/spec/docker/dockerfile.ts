@@ -5,18 +5,47 @@ import { Payload } from '../../../payload/index.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
-import type { From, Instruction } from 'dockerfile-ast';
+import type { Dockerfile, Instruction } from 'dockerfile-ast';
 
 /** A name can go on without an extension (`Dockerfile-prod`). `dockerfile-copy.test.js` is only a file about one. */
 export const dockerfile =
   /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:[\w-]*|\.[\w.-]+)|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
 
-/** The image a plain build starts from: the defaults of the arguments above the first FROM give its variables. */
-function base(from: From): null | string | undefined {
-  // The parser writes the value also where `${NAME:+word}` asks for the word. That reference stays as written.
-  return from.getVariables().some((variable) => variable.getModifier() === '+')
-    ? from.getImage()
-    : from.getExpandedArguments()[0]?.getValue();
+/** The parser finds the variables of a word only inside an instruction. */
+const WORD = 'ARG _=';
+
+/** The defaults of the arguments above the first FROM, which a plain build gives to the variables of a base image. */
+function defaults(parsed: Dockerfile): Map<string, string> {
+  const values = new Map<string, string>();
+  for (const line of parsed.getInitialARGs()) {
+    const property = line.getProperty();
+    const value = property?.getValue();
+    if (property && value) values.set(property.getName(), value);
+  }
+  return values;
+}
+
+/** `word` with the values of its variables. */
+function expand(word: string, values: ReadonlyMap<string, string>): string {
+  let expanded = word;
+  const [line] = DockerfileParser.parse(WORD + word).getARGs();
+  for (const variable of line.getVariables().reverse()) {
+    // `${NAME:+word}` asks for the word, not for the value: it stays as written.
+    if (variable.getModifier() === '+') continue;
+    const value = values.get(variable.getName());
+    // A default that names another argument is not a value. A variable without one stays by its name alone: what a form
+    // of the shell adds to it (`${PLATFORM/\//-}`) can hold a slash, which is not in the path of the image.
+    const given =
+      value === undefined || value.includes('$')
+        ? `\${${/^\w*/.exec(variable.getName())?.[0]}}`
+        : value;
+    const { start, end } = variable.getRange();
+    expanded =
+      expanded.slice(0, start.character - WORD.length) +
+      given +
+      expanded.slice(end.character - WORD.length);
+  }
+  return expanded;
 }
 
 /** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */
@@ -40,8 +69,9 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
 
     const stages = new Set<string>();
     const images = new Set<string>();
+    const values = defaults(parsed);
     for (const from of instructions) {
-      const reference = base(from);
+      const reference = expand(from.getImage() ?? '', values);
       if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
