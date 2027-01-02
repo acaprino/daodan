@@ -1,0 +1,165 @@
+{
+  "schema": "daodan/mercury-catalogue/v1",
+  "frozen": "2027-01-02T12:29:56Z",
+  "file_sha256": "4083a35b39aac4fcdf8a18c0a3005defbff0291fe7e67352c2788ad705f854f2",
+  "options": {
+    "advisories": [
+      "GHSA",
+      "MAL",
+      "PYSEC",
+      "RUSTSEC"
+    ],
+    "stale_after_seconds": 86400
+  },
+  "feeds": {
+    "crates": {
+      "url": "https://osv-vulnerabilities.storage.googleapis.com/crates.io/all.zip",
+      "state": "ready",
+      "etag": "\"1d262b61b2ecdf8100f25f8b294fe201\"",
+      "checked": 1798892987,
+      "updated": 1798892987,
+      "count": 4202,
+      "error": null,
+      "rows_sha256": "63c87a6e000efef6f94083fe3b60bf1226ea63ef3bc6ecbf040e0db9882d02f9",
+      "from": [
+        {
+          "source": "GHSA",
+          "rows": 2486,
+          "title": "GitHub Advisory Database",
+          "licence": "CC-BY-4.0",
+          "address": "https://github.com/advisories"
+        },
+        {
+          "source": "MAL",
+          "rows": 33,
+          "title": "OpenSSF Malicious Packages",
+          "licence": "Apache-2.0",
+          "address": "https://github.com/ossf/malicious-packages"
+        },
+        {
+          "source": "RUSTSEC",
+          "rows": 1683,
+          "title": "RustSec",
+          "licence": "CC0-1.0 / CC-BY-4.0 for GHSA content",
+          "address": "https://github.com/RustSec/advisory-db"
+        }
+      ]
+    },
+    "cycles": {
+      "url": "https://endoflife.date/api/v1/products/full",
+      "state": "ready",
+      "etag": "\"4c7feea6112482a54264a9bea1b7298b-ssl\"",
+      "checked": 1798892989,
+      "updated": 1798892989,
+      "count": 57,
+      "error": null,
+      "rows_sha256": "737df842ff60178bc75e337acbfdcf6e333bd0cc0f40c85bc8a94de1dca95fa5",
+      "from": [
+        {
+          "source": "cycles",
+          "rows": 57,
+          "title": "endoflife.date contributors",
+          "licence": "MIT",
+          "address": "https://github.com/endoflife-date/endoflife.date"
+        }
+      ]
+    },
+    "epss": {
+      "url": "https://epss.empiricalsecurity.com/epss_scores-current.csv.gz",
+      "state": "ready",
+      "etag": "\"e1eebe1f139885fb9633f463ffe841d3\"",
+      "checked": 1798892989,
+      "updated": 1798892989,
+      "count": 437499,
+      "error": null,
+      "rows_sha256": "df804bba526ad5f2572af7fead917924ebac22fb25db1a5f65878c36d636ef37",
+      "from": [
+        {
+          "source": "epss",
+          "rows": 437499,
+          "title": "FIRST EPSS / Empirical Security",
+          "licence": "FIRST terms",
+          "address": "https://www.first.org/epss/data"
+        }
+      ]
+    },
+    "kev": {
+      "url": "https://raw.githubusercontent.com/cisagov/kev-data/main/known_exploited_vulnerabilities.json",
+      "state": "ready",
+      "etag": "\"ed6cfb1399ae41d087fe9fb011766f815f0745831b27a8b6c6266bf99cbea7ab\"",
+      "checked": 1798892989,
+      "updated": 1798892989,
+      "count": 1883,
+      "error": null,
+      "rows_sha256": "d72aaa0f3e85e2171a831c83f893933ea7571bd01885dfa8c54f840ee1d15a1f",
+      "from": [
+        {
+          "source": "kev",
+          "rows": 1883,
+          "title": "CISA KEV",
+          "licence": "CC0-1.0",
+          "address": "https://github.com/cisagov/kev-data"
+        }
+      ]
+    },
+    "npm": {
+      "url": "https://osv-vulnerabilities.storage.googleapis.com/npm/all.zip",
+      "state": "ready",
+      "etag": "\"0c56a3113729de26d0d4b0db0d57ea85\"",
+      "checked": 1798892996,
+      "updated": 1798892996,
+      "count": 237617,
+      "error": null,
+      "rows_sha256": "8f8a0215ec580e1e2f009256ceb3a00d2306498c72cde8fabf59f826461ddb40",
+      "from": [
+        {
+          "source": "GHSA",
+          "rows": 11391,
+          "title": "GitHub Advisory Database",
+          "licence": "CC-BY-4.0",
+          "address": "https://github.com/advisories"
+        },
+        {
+          "source": "MAL",
+          "rows": 226226,
+          "title": "OpenSSF Malicious Packages",
+          "licence": "Apache-2.0",
+          "address": "https://github.com/ossf/malicious-packages"
+        }
+      ]
+    },
+    "pypi": {
+      "url": "https://osv-vulnerabilities.storage.googleapis.com/PyPI/all.zip",
+      "state": "ready",
+      "etag": "\"337d6eae7ae173df254538e94222587a\"",
+      "checked": 1798892994,
+      "updated": 1798892994,
+      "count": 32080,
+      "error": null,
+      "rows_sha256": "d992f1d001de16723588698cb7aa624a19d67e5fbf616a4efb23946d97d2667e",
+      "from": [
+        {
+          "source": "GHSA",
+          "rows": 12070,
+          "title": "GitHub Advisory Database",
+          "licence": "CC-BY-4.0",
+          "address": "https://github.com/advisories"
+        },
+        {
+          "source": "MAL",
+          "rows": 12334,
+          "title": "OpenSSF Malicious Packages",
+          "licence": "Apache-2.0",
+          "address": "https://github.com/ossf/malicious-packages"
+        },
+        {
+          "source": "PYSEC",
+          "rows": 7676,
+          "title": "PyPI Advisory Database",
+          "licence": "CC-BY-4.0",
+          "address": "https://github.com/pypa/advisory-database"
+        }
+      ]
+    }
+  }
+}
