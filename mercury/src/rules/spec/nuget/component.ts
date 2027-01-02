@@ -165,7 +165,7 @@ function itemVersions(item: Record<string, unknown>, around: null | string): Sta
       const text = isRecord(value) ? value['#text'] : value;
       if (own === false || typeof text !== 'string' || !text.trim()) continue;
       if (!own) found.clear();
-      found.set(own, text);
+      found.set(own, text.trim());
     }
   }
   const stated: Stated[] = [];

@@ -340,7 +340,11 @@ def test_a_gradle_dependency_inside_another_statement_leaves_a_gap_and_its_coord
     ("if (has(\"a:b:1\", \"x\")) println(\"c:d:2\")", set(), {}),
     ("modules { module(\"a.b:c\") { replacedBy(\"d.e:f\", \"why\") } }", set(), {}),
     ("registerTransform(Unzip::class) { from.attribute(type, \"jar\") }", set(), {}),
-], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform"])
+    ("desktopKit {\n    plugin(\"org.invented.scala:2024.3\")\n    if (old) { bundled(\"a.b:1\") }\n"
+     "    pluginModule(implementation(project(\":editor\")))\n  }\n  api(\"org.invented:kit:1\")",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
+], ids=["an annotation", "a value", "a reference", "when", "try", "constraints", "a question", "modules", "transform",
+        "the block of a plugin"])
 def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle.kts": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle.kts#L{line}") for name, version, line in rows}
@@ -364,12 +368,31 @@ def test_what_a_kotlin_statement_holds_is_read_by_the_grammar(tmp_path, statemen
     ("api 'org.invented:kit:' + line, 'org.invented:clock:2'",
      {("org.invented:kit", None, 2), ("org.invented:clock", "2", 2)}, {}),
     ("modules { module('a.b:c') { replacedBy 'd.e:f', 'why' } }", set(), {}),
+    ("desktopKit {\n    plugin 'org.invented.scala:2024.3'\n    if (old) { bundled 'a.b:1' }\n"
+     "    pluginModule(implementation(project(':editor')))\n  }\n  api 'org.invented:kit:1'",
+     {("org.invented:kit", "1", 7)}, {"dependency form not read": [3, 4]}),
 ], ids=["if", "if on its own line", "parameters", "a value", "switch", "try", "arguments",
-        "arguments in a block", "arguments after a condition", "a sum", "modules"])
+        "arguments in a block", "arguments after a condition", "a sum", "modules", "the block of a plugin"])
 def test_what_a_groovy_statement_holds_is_read_by_the_grammar(tmp_path, statement, rows, gaps):
     got, left = _gradle(tmp_path, {"build.gradle": f"dependencies {{\n  {statement}\n}}\n"})
     assert got == {(name, version, f"build.gradle#L{line}") for name, version, line in rows}
     assert left == {("build.gradle", cause): lines for cause, lines in gaps.items()}
+
+
+@pytest.mark.parametrize("script, old, sure", [
+    ("build.gradle.kts", 'if (old) {\n    api("org.invented:kit:2")\n  }', 'api("org.invented:kit:1")'),
+    ("build.gradle", "if (old) {\n    api 'org.invented:kit:2'\n  }", "api 'org.invented:kit:1'")], ids=["kotlin", "groovy"])
+def test_the_dependency_of_a_script_is_the_one_that_applies_for_certain_wherever_a_condition_writes_another(
+        tmp_path, script, old, sure):
+    """A package has one row in a script. The line of the one in a condition stays in the gap, and is the row where no
+    other names the package."""
+    gap = lambda line: {(script, "conditional dependency"): [line]}  # noqa: E731
+    assert _gradle(tmp_path / "after", {script: f"dependencies {{\n  {old}\n  {sure}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L5")}, gap(3))
+    assert _gradle(tmp_path / "before", {script: f"dependencies {{\n  {sure}\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L2")}, gap(4))
+    assert _gradle(tmp_path / "alone", {script: f"dependencies {{\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "2", f"{script}#L3")}, gap(3))
 
 
 def test_a_link_of_a_chain_of_calls_is_not_read_with_all_that_comes_before_it(tmp_path, monkeypatch):
@@ -409,6 +432,28 @@ def test_every_gradle_script_of_the_project_is_read_and_one_it_does_not_hold_is_
                     ("com.acme.lint:com.acme.lint.gradle.plugin", "2", "quality.gradle.kts#L1")}
     assert gaps == {("app/build.gradle", "applied script not read"): [3, 4, 7], ("common.gradle", "dependency form not read"): [3],
                     ("web/build.gradle.kts", "applied script not read"): [3]}
+
+
+@pytest.mark.parametrize("script, text, unread", [
+    ("gradle/publish.gradle", "def user = known ? given : 'nobody'\npublish {\n  repo = 'maven'\n}\n", False),
+    ("kit/plugin.gradle", "/// Taken from the dependencies of another kit\napply plugin: Kit\nclass Kit {\n"
+     "  def os = mac ? 'mac' : 'linux'\n  void apply(Project project) { project.plugins.hasPlugin('java') }\n}\n", False),
+    ("gradle/publish.gradle.kts", "// the dependencies\nfun (\n", False),
+    ("gradle/common.gradle", "def user = known ? given : 'nobody'\ndependencies { api 'org.invented:kit:1' }\n", True),
+    ("gradle/quoted.gradle", "def name = text =~ /it's/\ndependencies {\n  api 'org.invented:kit:1'\n}\n", True),
+    ("gradle/more.gradle", "def user = known ? given : 'nobody'\napply from: 'common.gradle'\n", True),
+    ("buildSrc/src/main/groovy/shop.gradle", "plugins { id 'com.acme.lint' }\ndef user = known ? given : 'nobody'\n", True),
+    ("gradle/common.gradle.kts", 'dependencies { api("org.invented:kit:1") }\nfun (\n', True),
+    ("app/build.gradle", "def user = known ? given : 'nobody'\n", True),
+], ids=["nothing", "a comment and a member", "kotlin, nothing", "dependencies", "in an open text", "another script", "plugins",
+        "kotlin, dependencies", "a build"])
+def test_a_script_its_grammar_does_not_read_is_a_gap_where_it_can_declare_something(tmp_path, script, text, unread):
+    """A script that is no build's holds other things too (a task, a publication): where it names no dependency, no plugin
+    and no other script, nothing is missing from the map."""
+    with open_snapshot(manifest := _snapshot(tmp_path, {"settings.gradle": "", script: text})) as store:
+        result = jvm_files.run(premap.Context(manifest, store))
+    assert [g["path"] for g in result["gaps"] if g["kind"] == "manifest_unreadable"] == [script] * unread
+    assert "packages" not in result["facts"]
 
 
 def test_a_script_that_is_no_build_s_asks_for_no_wrapper_nor_java_version(tmp_path):
@@ -656,6 +701,57 @@ def test_two_spellings_of_a_python_constraint_are_one_request(read, scanned, con
     ])["packages"]
     assert joined["version"] == read
     assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
+
+
+@pytest.mark.parametrize("address", ["https://shop:s3cr3t@host/till", "git+ssh://shop:s3cr3t@host/till.git#v2"])
+@pytest.mark.parametrize("manifest, text", [
+    ("pyproject.toml", '[project]\nname="a"\n[tool.poetry.dependencies]\ntill = "VERSION"\n'),
+    ("Pipfile", '[packages]\ntill = "VERSION"\n'),
+    ("composer.json", '{"name":"s/a","require":{"s/till":"VERSION"}}'),
+    ("pubspec.yaml", "name: a\ndependencies:\n  till: VERSION\n"),
+    ("Gemfile", 'source "https://rubygems.org"\ngem "till", "VERSION"\n'),
+    ("mix.exs", 'defmodule A.MixProject do\n  use Mix.Project\n  def project, do: [app: :a, deps: deps()]\n'
+                '  defp deps, do: [{:till, "VERSION"}]\nend\n'),
+    ("pom.xml", "<project><groupId>s</groupId><artifactId>a</artifactId><version>1</version><dependencies><dependency>"
+                "<groupId>s</groupId><artifactId>till</artifactId><version>VERSION</version></dependency></dependencies></project>"),
+    ("build.gradle.kts", 'plugins {\n    id("s.till") version "VERSION"\n}\n'),
+], ids=["Poetry", "Pipfile", "Composer", "Pub", "Bundler", "Hex", "Maven", "Gradle"])
+def test_an_address_given_as_a_version_is_none(tmp_path, manifest, text, address):
+    """No tool takes it, and it can hold a password. The package stays, and so does a version that is one."""
+    def found(folder, version):
+        given = _snapshot(tmp_path / folder, {manifest: text.replace("VERSION", version)})
+        sources = (premap.module_graph, premap.jvm_files, premap.project_files)
+        with open_snapshot(given) as store:
+            record = premap.derive(given, store, sources=sources, stack={"package_source": stack_analyser.VERSION, "ran": [], "packages": []})
+        assert "s3cr3t" not in json.dumps(record)
+        return [(package["name"], package.get("version")) for package in record["packages"]]
+
+    [(name, version)] = found("address", address)
+    assert "till" in name and version is None
+    assert found("version", "1.2.3") == [(name, "1.2.3")]
+
+
+def test_an_address_is_no_version_of_a_toolchain_nor_of_an_imported_bom(tmp_path):
+    """The reader keeps what a BOM's version writes when a property of another pom is in it (`expression`)."""
+    address = "https://shop:s3cr3t@host/till"
+    manifest = _snapshot(tmp_path, {"pom.xml": (
+        f"<project><groupId>s</groupId><artifactId>a</artifactId><version>1</version><properties><java.version>{address}"
+        "</java.version></properties><dependencyManagement><dependencies><dependency><groupId>s</groupId><artifactId>bom"
+        f"</artifactId><version>{address}/${{of.another}}</version><type>pom</type><scope>import</scope></dependency>"
+        "</dependencies></dependencyManagement></project>")})
+    with open_snapshot(manifest) as store:
+        record = premap.derive(manifest, store, sources=(jvm_files,))
+    assert "s3cr3t" not in json.dumps(record)
+    assert [(p["name"], p["role"]) for p in record["packages"]] == [("s:bom", "bom")]
+    assert [t["tool"] for t in record["toolchains"]] == ["java"]
+
+
+@pytest.mark.parametrize("version", ["npm:till@1.2", "workspace:^1.2", "file:../till", "1.2.3+build", "${revision}",
+                                     "3.24@sha256:f59abe", "dev-main#1a2b3c", "git@host:shop/till.git#v2"])
+def test_a_version_with_a_colon_or_a_sign_stays(version):
+    row = {"ecosystem": "npm", "name": "till", "declared_in": "package.json", "version": version}
+    [joined] = premap.join([{"source": "npm-files@1", "rank": "reader", "facts": {"packages": [row]}}])["packages"]
+    assert joined["version"] == version
 
 
 def test_a_python_package_that_two_groups_ask_for_stays_two_rows_however_each_source_spells_it():
@@ -1155,6 +1251,36 @@ def test_the_maven_modules_of_the_project_and_their_parents_are_no_external_pack
                           for p in found["packages"]) == [
                 ("com.acme:catalog", "1.4", None, "compat/pom.xml"),
                 ("org.springframework.boot:spring-boot-starter-parent", "3.4.0", "parent", "pom.xml")]
+
+
+@pytest.mark.parametrize("version", ["33.0.0-jre", "${guava.version}"])
+def test_a_pom_that_neither_a_module_nor_a_parent_ties_to_the_project_hides_no_library(tmp_path, version):
+    """A test's own pom can have the name of a published library, and the program asks for that one. A module is the
+    project's whichever way its pom is tied: `<module>` alone, in a profile too, or the parent's `relativePath`."""
+    def pom(artifact, body="", group="com.acme", version="1.0"):
+        return (f"<project><groupId>{group}</groupId><artifactId>{artifact}</artifactId><version>{version}</version>"
+                f"{body}</project>")
+
+    def asks(*names):
+        return "<dependencies>" + "".join(
+            f"<dependency><groupId>{group}</groupId><artifactId>{name}</artifactId><version>{its}</version></dependency>"
+            for group, name, its in names) + "</dependencies>"
+
+    guava = ("com.google.guava", "guava", "33.0.0-jre")
+    base = ("<parent><groupId>com.acme</groupId><artifactId>base</artifactId><version>1.0</version>"
+            "<relativePath>../base</relativePath></parent>")
+    manifest = _snapshot(tmp_path, {
+        "pom.xml": pom("shop", "<modules><module>app</module><module>base</module></modules><profiles><profile><id>all</id>"
+                               "<modules><module>till</module></modules></profile></profiles>"),
+        "app/pom.xml": pom("app", base + asks(guava, ("com.acme", "till", "1.0"), ("com.acme", "stock", "1.0"))),
+        "base/pom.xml": pom("base"),
+        "till/pom.xml": pom("till"),
+        "stock/pom.xml": pom("stock", base),
+        "app/src/test/resources/fixture/pom.xml": pom(guava[1], group=guava[0], version=version),
+    })
+    with open_snapshot(manifest) as store:
+        record = premap.derive(manifest, store, sources=(jvm_files,))
+    assert [(p["name"], p["version"]) for p in record["packages"]] == [(":".join(guava[:2]), guava[2])]
 
 
 def test_a_catalog_library_the_registry_knows_is_used_by_each_build_script_that_names_it(real_stack, tmp_path):

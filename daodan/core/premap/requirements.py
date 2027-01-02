@@ -35,15 +35,24 @@ from daodan.core.analysis_services import FactContext, FactResult
 
 from daodan.core.build_units import normalize_pypi_name
 from daodan.core import graph_algorithms, preparation, python_manifests
+from daodan.core.module_inventory import _decoded
 from daodan.core.python_manifests import is_requirements, requirements_home
 from daodan.core.premap import shell
-from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
+from daodan.core.premap.origins import EVERY, LOCAL, disk_data, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v17", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v18", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
+
+
+def _text(data: bytes) -> str:
+    """A requirements file by its byte order mark, as pip decodes it (`pip freeze > requirements.txt` writes UTF-16 in
+    Windows PowerShell 5). Without one it is UTF-8, where pip takes the locale of its machine."""
+    from pip_requirements_parser import BOMS
+    mark, encoding = next((one for one in BOMS if data.startswith(one[0])), (b"", "utf-8"))
+    return _decoded(data[len(mark):], encoding)
 
 
 def read(text: str):
@@ -55,7 +64,7 @@ def read(text: str):
     from pip_requirements_parser import InvalidRequirementLine, RequirementsFile
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "requirements.txt"
-        path.write_text(text, encoding="utf-8-sig")
+        path.write_text(text.removeprefix("\ufeff"), encoding="utf-8-sig")
         found = RequirementsFile.from_file(str(path))
     kept = []
     for req in found.requirements:
@@ -270,7 +279,7 @@ def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
     ignores, or does not track in a dot folder), or when it is a link or cannot be read, which is a gap of its own."""
     from daodan.core import confinement
     try:
-        text = disk_text(context, rel)
+        data = disk_data(context, rel)
     except (OSError, confinement.ConfinementError) as error:
         # the error names the file's absolute path on this machine: the gap names it from the project's root
         gaps.append({"kind": "manifest_unreadable", "path": rel, "cause": type(error).__name__,
@@ -278,10 +287,10 @@ def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
                      "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
         return None
     inventory = context.inventory
-    if text is None or not (rel in inventory.headers or inventory.perimeter is None
+    if data is None or not (rel in inventory.headers or inventory.perimeter is None
                             or inventory.perimeter.covers(context.root / rel)):
         return None
-    return text.replace("\r\n", "\n")
+    return _text(data)
 
 
 def _in_files(context, gaps: list[dict]) -> dict[str, str]:
@@ -379,7 +388,7 @@ def run(context: FactContext) -> FactResult | None:
     files = sorted({rel for rel in inventory.files if is_requirements(rel)} | set(disk))
     if not files and not gaps:
         return None
-    text = lambda rel: disk[rel] if rel in disk else inventory.text(rel)  # noqa: E731
+    text = lambda rel: disk[rel] if rel in disk else _text(inventory.data(rel))  # noqa: E731
     from daodan.core.premap.module_graph import references
     ref = references(context.graph)
     known = {m["members"][0]["path"] for m in context.graph["modules"]

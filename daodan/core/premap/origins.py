@@ -8,6 +8,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from daodan.core import ecosystems, python_manifests
+from daodan.core.module_inventory import _decoded
 
 EVERY = "*"  # in `package_origins`, every package that no other key names: a registry a configuration sets
 LOCKED = "=="  # in `package_origins`, every package that no other key names: a lockfile takes it from the public registry
@@ -105,8 +106,8 @@ def requirement(text) -> tuple[str, str | None] | None:
     return (ecosystems.key("pypi", req.name), source(req.url)) if req and req.url else None
 
 
-def disk_text(context, rel: str) -> str | None:
-    """`rel`'s text, read from disk in a folder the snapshot holds: the snapshot can lack the file (a `.in` requirements
+def disk_data(context, rel: str) -> bytes | None:
+    """`rel`'s bytes, read from disk in a folder the snapshot holds: the snapshot can lack the file (a `.in` requirements
     file with a name of its own, which another one includes). None when there is no such file."""
     from daodan.core import confinement
     folder = rel.rsplit("/", 1)[0] if "/" in rel else "."
@@ -114,4 +115,10 @@ def disk_text(context, rel: str) -> str | None:
     if folder not in context.inventory.directories or not path.is_file():
         return None
     confinement.reject_link_chain(path)
-    return path.read_text(encoding="utf-8", errors="replace")
+    return path.read_bytes()
+
+
+def disk_text(context, rel: str) -> str | None:
+    """The text of `disk_data`."""
+    data = disk_data(context, rel)
+    return None if data is None else _decoded(data)

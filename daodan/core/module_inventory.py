@@ -51,6 +51,11 @@ def _is_address(path: str) -> bool:
     return ":/" in path
 
 
+def _decoded(data: bytes, encoding: str = "utf-8") -> str:
+    """`data` as text, each line ending with a line feed."""
+    return data.decode(encoding, errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+
+
 class StaleSource(ValueError):
     """A file on disk no longer matches the snapshot; nothing derived from it is evidence."""
 
@@ -90,22 +95,26 @@ class _Inventory:
         header = self.headers.get(rel)
         return header.get("raw_hash") if header else None
 
+    def data(self, rel: str) -> bytes:
+        """The bytes of `rel`, which the snapshot has seen."""
+        expected = self.hash(rel)
+        if not expected:
+            raise StaleSource(f"{rel} has no raw source hash in the inventory; refresh the manifest")
+        path = self.root / rel
+        try:
+            read = confinement.read_source(self.root, path, source_files.MAX_FILE_BYTES)
+        except OSError as error:
+            raise ValueError(f"cannot read {rel}; refresh the manifest") from error
+        if read is None:
+            raise ValueError(f"source exceeds the inventory size limit: {rel}; refresh the manifest")
+        _, data = read
+        if hashlib.sha256(data).hexdigest() != expected:
+            raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
+        return data
+
     def text(self, rel: str, *, cache: bool = True) -> str:
         if rel not in self._text:
-            expected = self.hash(rel)
-            if not expected:
-                raise StaleSource(f"{rel} has no raw source hash in the inventory; refresh the manifest")
-            path = self.root / rel
-            try:
-                read = confinement.read_source(self.root, path, source_files.MAX_FILE_BYTES)
-            except OSError as error:
-                raise ValueError(f"cannot read {rel}; refresh the manifest") from error
-            if read is None:
-                raise ValueError(f"source exceeds the inventory size limit: {rel}; refresh the manifest")
-            _, data = read
-            if hashlib.sha256(data).hexdigest() != expected:
-                raise StaleSource(f"source changed since the snapshot: {rel}; refresh the manifest")
-            text = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+            text = _decoded(self.data(rel))
             if not cache:
                 return text
             self._text[rel] = text

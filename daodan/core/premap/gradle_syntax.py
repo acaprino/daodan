@@ -239,16 +239,23 @@ def _groovy(block, said):
 def _held(stmt, found):
     """The calls by a bare name of a statement in a `dependencies` block: itself, or those in the body of a condition, a
     loop or a function and in a value (`listOf("g:a:v")`). Each has its method, its values and whether it is a statement,
-    as `found` gives them for a node, or None for one that holds none."""
-    calls = []
+    as `found` gives them for a node, or None for one that holds none. A name that takes only a closure gives it an object
+    of its own, as a plugin's extension does (`intellijPlatform { plugin("id:version") }`): a call there is a method of that
+    object and names no configuration, so it has none."""
+    calls, end = [], 0  # where the last of those closures ends: the nodes come in document order
 
     def look_inside(node):
+        nonlocal end
         call = found(node)
         if call is None or call[0].partition(".")[0] in NO_CONFIGURATION:
             return False
-        if call[1] and call[0].isidentifier():  # the closure of a dependency (`exclude`, `because`) declares none
-            calls.append((node, *call))
+        method, values, statement = call
+        if not method.isidentifier():
+            return True
+        if values:  # the closure of a dependency (`exclude`, `because`) declares none
+            calls.append((node, method if node.start_byte >= end else "", values, statement))
             return False
+        end = max(end, node.end_byte)
         return True
 
     for _ in descendants(stmt, named=True, descend=look_inside):
@@ -259,11 +266,15 @@ def _held(stmt, found):
 def packages(rel, text, accessors, left):
     """Literal packages and the longest catalog aliases used in either DSL, with the line of use. `left` takes the lines of a
     dependency declared in another form (a map, a group or name interpolated, another catalog, a helper such as
-    `kotlin("test")`) as `UNREAD`, and of one inside another statement as `CONDITIONAL`; an interpolated version is read
-    as no version."""
+    `kotlin("test")`, a method of a plugin) as `UNREAD`, and of one inside another statement as `CONDITIONAL`; an
+    interpolated version is read as no version."""
     kotlin = rel.endswith(".kts")
     root, said, picked = tree("kotlin" if kotlin else "groovy", text + "\n")
     read, call, held = (_kotlin, _kotlin_call, _kotlin_held) if kotlin else (_groovy, _groovy_call, _groovy_held)
+
+    def names(value):
+        return [said(part) for part in picked(value, ("simple_identifier" if kotlin else "identifier",))]
+
     for block in picked(root, ("call_expression" if kotlin else "block",)):
         parts = _children(block)
         scope = _name(parts[0], said) if parts else ""
@@ -285,10 +296,13 @@ def packages(rel, text, accessors, left):
                         wrapper, wrapped = call(value, said)
                     line = value.start_point[0] + 1
                     found = []
-                    if scope != "plugins" and (coord := _coordinate(_literal(value, said))):
+                    if method and scope != "plugins" and (coord := _coordinate(_literal(value, said))):
                         found = [(*coord, line, None)]
-                    path = [said(part) for part in picked(value, ("simple_identifier" if kotlin else "identifier",))]
-                    if not found and (wrapper in LOCAL or path[:1] == [PROJECTS]):
+                    path, inner = names(value), value
+                    while wrapper not in LOCAL and len(wrapped) == 1:  # `pluginModule(implementation(project(":x")))`
+                        inner = wrapped[0]
+                        wrapper, wrapped = call(inner, said)
+                    if not found and (wrapper in LOCAL or names(inner)[:1] == [PROJECTS]):
                         continue
                     while not found and accessors and path[:1] == ["libs"] and len(path) > 1:
                         key = ".".join(path[1:])
@@ -297,6 +311,21 @@ def packages(rel, text, accessors, left):
                     yield from found
                     if own and not (found and node == stmt):
                         left[CONDITIONAL if found or method in CONTROL else UNREAD].add(line)
+
+
+def can_declare(rel, text):
+    """Whether a script with an error of syntax can hold a dependency or a plugin, or apply another script: whether it
+    names what declares one, out of its comments. The error can leave a text open up to a later quote: a name there counts."""
+    kotlin = rel.endswith(".kts")
+    try:
+        root, said, picked = tree("kotlin" if kotlin else "groovy", text + "\n", strict=False)
+    except (ValueError, LookupError):  # no grammar
+        return True
+    named = [(said(node), node.prev_sibling) for node in picked(
+        root, ("simple_identifier", "string_literal") if kotlin else ("identifier", "string"))]
+    words = "\n".join(name for name, _ in named)
+    return "dependencies" in words or "apply" in words and "from" in words or any(
+        "plugins" in name and not (before and before.type == ".") for name, before in named)  # not `project.plugins`
 
 
 def applied(rel, text):

@@ -18,7 +18,8 @@ reactor writes (a parent's `dependencyManagement`), as the help plugin's `verbos
 at that pom and the line of its version, `used_in` each module's pom and the line of its dependency's artifactId. The
 effective pom leaves out a BOM that `dependencyManagement` imports and holds what it manages, each entry with the model
 that wrote it: the import is a package with `role` `bom` and the release in force, at its line in the pom, only where the
-model proves it (`jvm_files.imported`), and what the BOM manages is none. A pom.xml no reactor holds states nothing: Maven does not
+model proves it (`jvm_files.imported`), and what the BOM manages is none. A BOM that is in force only at another release
+than the pom writes is a `model_partial` gap with both. A pom.xml no reactor holds states nothing: Maven does not
 build it.
 
 A module whose effective pom's `build/plugins` holds a plugin of `STARTS` (the first one; a goal that needs a parameter,
@@ -50,7 +51,7 @@ CACHE_KEYS = (
     "maven-managed-versions-v2",
     "maven-starts-v2",
     "maven-direct-modules-v1",
-    "maven-imported-boms-v2",
+    "maven-imported-boms-v3",
 )
 MODEL_FACETS = ("units", "workspace", "packages", "starts")
 DOWNLOAD = (("https://repo.maven.apache.org/maven2/org/apache/maven/apache-maven/3.10.0/apache-maven-3.10.0-bin.zip",
@@ -249,11 +250,16 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 properties = {node.tag.removeprefix(NS): (node.text or "").strip()
                               for node in project.iterfind(f"{NS}properties/*") if isinstance(node.tag, str)}
                 parent = project.find(f"{NS}parent")
-                boms, whole = jvm_files.imported(context, manifest, jvm_files.values(
+                boms, whole, replaced = jvm_files.imported(context, manifest, jvm_files.values(
                     properties, model_id(project).split(":"), model_id(parent).split(":") if parent is not None else ()), models)
                 packages += [bom for bom in boms if f"{bom['name']}:{bom['version']}" not in built]
                 if boms and whole:
                     answered.append(manifest)
+                gaps += [{"kind": "model_partial", "path": manifest, "cause": "another release of an imported BOM",
+                          "detail": f"Maven takes the versions of {coord} from release {', '.join(sorted(models[coord]))}, "
+                                    f"not from {version}, which this POM writes.",
+                          "remedy": "Check the options in .mvn, the active profiles and the BOMs that other BOMs import."}
+                         for coord, version in replaced.items()]
             for artifact, goals, needs in STARTS:
                 plugin = plugins.get(artifact)
                 if plugin is None or (needs and not _parameter(plugin, needs)):
