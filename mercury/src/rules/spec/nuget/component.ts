@@ -145,19 +145,40 @@ function itemName(tag: string, part: string): string {
   return (tag === 'Reference' ? part.split(',')[0] : part).trim();
 }
 
+interface Stated {
+  target: string;
+  /** Undefined where the item asks for no version, '' where the version is left out with its condition. */
+  version: string | undefined;
+}
+
 /**
- * The version that an item states, or none where an element's own condition chooses it. MSBuild reads the attribute, then
- * the child elements, and the last one holds.
+ * The versions that an item states, each with its condition. MSBuild reads the attribute, then the child elements, and the
+ * last one whose condition holds wins. NuGet takes a `VersionOverride` before a `Version`. Each package of the item repeats
+ * the conditions, so together they are no longer than one can be. A version left without its condition would seem to hold
+ * everywhere: the package has none.
  */
-function itemVersion(item: Record<string, unknown>): string {
-  for (const field of ['VersionOverride', 'Version']) {
-    const stated = [item[`@_${field}`], item[field]].flat().filter((value) => value !== undefined);
-    if (stated.some((value) => isRecord(value) && !unguarded(value))) return '';
-    const last = stated.at(-1);
-    const text = isRecord(last) ? last['#text'] : last;
-    if (typeof text === 'string' && text.trim()) return text;
+function itemVersions(item: Record<string, unknown>, around: null | string): Stated[] {
+  const found = new Map<string, string>();
+  for (const field of ['Version', 'VersionOverride']) {
+    for (const value of [item[`@_${field}`], item[field]].flat()) {
+      const own = isRecord(value) ? condition(value) : '';
+      const text = isRecord(value) ? value['#text'] : value;
+      if (own === false || typeof text !== 'string' || !text.trim()) continue;
+      if (!own) found.clear();
+      found.set(own, text);
+    }
   }
-  return '';
+  const stated: Stated[] = [];
+  let length = 0;
+  for (const [own, version] of found.size > 0 ? found : [['', undefined] as const]) {
+    const target = both(around, own);
+    length += target?.length ?? 0;
+    // Daodan refuses a declaration with an address, which can hold a credential.
+    if (target === null || length > longestTarget || `${target} ${version}`.includes('://'))
+      return [{ target: '', version: '' }];
+    stated.push({ target, version });
+  }
+  return stated;
 }
 
 type Item = { version: string } & Pick<Declaration, 'name' | 'target'>;
@@ -188,9 +209,7 @@ function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
       const update = item['@_Include'] === undefined;
       const names = item[update ? '@_Update' : '@_Include'];
       if (typeof names !== 'string') continue;
-      // A version without its condition would seem to hold everywhere.
-      const version = whole === null ? '' : itemVersion(item);
-      const target = whole ?? '';
+      const stated = itemVersions(item, whole);
       for (const part of names.split(';')) {
         const name = itemName(tag, part);
         if (!/^[\w.-]+$/.test(name)) continue;
@@ -198,11 +217,14 @@ function packageItems(groups: Iterable<ItemGroup>, tag: string): Item[] {
         const found = held.get(key) ?? new Map<string, Row>();
         // An update of what another file includes declares nothing here, and a request without a version adds none.
         if (update && found.size === 0) continue;
-        if (!version && (update || found.has(''))) continue;
-        const same = found.get(target);
-        if (update && !target) updated.set(key, { version, at });
-        else if (!same) held.set(key, found.set(target, { name, version, at }));
-        else if (update) Object.assign(same, { version, at });
+        for (const { target, version } of stated) {
+          if (version === undefined && (update || found.has(''))) continue;
+          const said = { version: version ?? '', at };
+          const same = found.get(target);
+          if (update && !target) updated.set(key, said);
+          else if (!same) held.set(key, found.set(target, { name, ...said }));
+          else if (update) Object.assign(same, said);
+        }
       }
     }
   }
