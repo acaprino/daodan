@@ -839,6 +839,25 @@ def test_a_list_started_again_measures_only_what_has_no_complete_record(measured
     assert (out / "shop.log").read_bytes() == first and (out.parent / ("c" * 12) / "shop.log").is_file()
 
 
+def test_a_list_measures_again_a_pair_that_is_no_measure(tmp_path, monkeypatch):
+    """Both sides ended, and they did not read the same files."""
+    asked = []
+
+    def pair(self, case, order, folder, earlier):
+        asked.append([one["class"] for one in earlier])
+        kind = "comparable" if earlier else "invalid"
+        record = {"state": "complete", "class": kind, "cause": None, "earlier": earlier}
+        candidate._write(folder / f"{case}.log", record)
+        return record
+
+    monkeypatch.setattr(candidate, "CASES", ["shop"])
+    monkeypatch.setattr(candidate.Session, "open", lambda self: self)
+    monkeypatch.setattr(candidate.Session, "pair", pair)
+    start = ["--work", str(tmp_path / "work"), "--out", str(tmp_path / "out"), "ab-shop"]
+    assert [candidate.main(start) for _ in range(3)] == [1, 0, 0]
+    assert asked == [[], ["invalid"]]
+
+
 def test_a_folder_has_one_list_at_a_time(tmp_path, monkeypatch, capsys):
     """The second would remove the revisions and the project that the first is measuring."""
 
