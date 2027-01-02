@@ -131,8 +131,7 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
   proprietario: la stessa regola per questi pacchetti cambia ogni ecosistema.
 - **Arco da Maven a npm.** In `spring-boot-admin` frontend-maven-plugin lancia `npm ci` e mette il frontend nel jar. Daodan
   non scrive l'arco, quindi un avviso su una libreria del frontend non si collega al jar. Il modello Maven legge già i plugin.
-  Ne dipende la riga `esbuild` 0.28.2, su cui [due conti delle 82](../benchmarks/mercury-kiri/README.md#node-overrides) non
-  sono d'accordo.
+  Ne dipende l'unica delle 82 righe npm che resta [`missing`](../benchmarks/mercury-kiri/README.md#node-overrides), `esbuild` 0.28.2.
 - **BuildKit con un `.env` segnalato.** Se il controllo dei segreti trova qualcosa in un `.env` tracciato, Daodan nasconde
   ogni suo valore nella risposta di `daodan-dockerfile`, anche `0`. La cartella `results/0` diventa un percorso non sicuro
   e il progetto perde [tutti i Dockerfile](../benchmarks/mercury-kiri/README.md#the-eleven-pairs-with-a-source-that-did-not-end).

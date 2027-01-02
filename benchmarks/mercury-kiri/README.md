@@ -250,11 +250,10 @@ A row is `missing` when the build of the unit itself runs npm in that folder. In
 npm starts the Tauri command, which builds the Cargo workspace, and `cargo build` runs no npm. Its `@vitest/mocker` serves
 the tests of the JavaScript code.
 
-**Two counts of these 82 rows.** An earlier reading confirms 62 and calls the other 20 wrong. This table says 62, 19 wrong
-and one missing. They differ on one row alone, `esbuild` 0.28.2 under the Maven unit of `spring-boot-admin`. npm's rule
-belongs to the npm unit of the same folder, and the `pom.xml` of the Maven unit runs npm there. Whether that makes the
-package one of the Maven unit's own is [still to be decided](../../docs/backlog.md#5-scelte-aperte-non-bloccanti), so the
-two counts stand side by side.
+**The row that was counted twice.** An earlier reading called 20 rows wrong, `esbuild` 0.28.2 among them, because npm's rule
+belongs to the npm unit of the same folder. Read again on its own, the row is `missing`: the `pom.xml` of
+`spring-boot-admin-server-ui` runs `npm ci` there. Whether that makes the package one of the Maven unit's own is
+[still to be decided](../../docs/backlog.md#5-scelte-aperte-non-bloccanti).
 
 The pnpm rules were compared with the files that declare them. All 8 of `react-email` and 31 of `umami` keep their
 selector and target, and so do those of 9 other projects. In `beekeeper-studio` and `heroui` one rule each has no row: its
