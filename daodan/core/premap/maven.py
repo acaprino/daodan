@@ -47,7 +47,7 @@ NAME, VERSION, RANK = "maven", "3.10.0", "model"  # `indexers/jvm.py` MAVEN
 CACHE_KEYS = (
     "jvm-model-display-and-wrapper-v2",
     "maven-model-description-v2",
-    "maven-managed-versions-v1",
+    "maven-managed-versions-v2",
     "maven-starts-v2",
     "maven-direct-modules-v1",
     "maven-imported-boms-v2",
@@ -219,8 +219,12 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                 gid, aid = _text(dep, f"{NS}groupId"), _text(dep, f"{NS}artifactId")
                 if gid and aid:
                     dep_nodes.setdefault(f"{gid}:{aid}", dep)
-            all_deps = set(dep_nodes)
-            for coord in sorted(all_deps - set(found)):
+            inner = set()  # what Maven takes from the reactor: at the release of that project, or for a range (`ProjectSorter`)
+            for coord in set(dep_nodes) & set(found):
+                release = _text(dep_nodes[coord], f"{NS}version")
+                if not release or release[0] in "[(" or f"{coord}:{release}" in built:
+                    inner.add(coord)
+            for coord in sorted(set(dep_nodes) - inner):
                 node = dep_nodes[coord]
                 model, line = _location(node, "version")
                 coordinate, _, release = (model or "").rpartition(":")
@@ -270,7 +274,7 @@ def read(context: FactContext, commands: list[NativeCommand], results: list[Comm
                           "manifest": manifest,
                           **jvm_files.wrapper(context, NAME, folder, gaps),
                           "source_roots": sorted({s for s in sources if s and s in context.inventory.directories}),
-                          "depends_on": sorted(all_deps & set(found) - {key}),
+                          "depends_on": sorted(inner - {key}),
                           **({"registries": sorted(registries)} if registries else {}),
                           **({"compile_excludes": {compiled: sorted(patterns) for compiled, patterns in sorted(
                               excludes.items())}} if excludes else {})})

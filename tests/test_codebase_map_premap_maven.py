@@ -448,6 +448,23 @@ def test_a_module_can_import_a_published_release_of_a_bom_of_the_project(tmp_pat
         {("org.invented:core", "shop-bom/pom.xml#L4")} if own else {bom, asked})
 
 
+@pytest.mark.parametrize("release, own", [("1", True), ("[1,2)", True), ("0.9", False)],
+                         ids=["the one of the sources", "a range", "a published one"])
+def test_a_module_depends_on_another_only_at_the_release_of_its_sources(tmp_path, release, own):
+    """Maven takes a dependency from the reactor at the release of that project, or for a range (`ProjectSorter`), and
+    another release from a registry: that one is a package, and no edge to the module."""
+    modules = "<modules><module>core</module><module>compat</module></modules>"
+    files = {"pom.xml": pom("shop", f"<packaging>pom</packaging>{modules}"), "core/pom.xml": pom("core", ""),
+             "compat/pom.xml": pom("compat", "<dependencies>\n" + entry("com.acme", "core", release, "") + "</dependencies>\n")}
+    record = read(tmp_path, files, "<projects>" + effective("shop", "/work", modules) + effective("core", "/work/core", "")
+                  + effective("compat", "/work/compat", "<dependencies>" + library(
+                      "com.acme:core", release, "com.acme:compat:1", 4) + "</dependencies>") + "</projects>")
+    assert {u["name"]: u["depends_on"] for u in record["units"]} == {
+        "com.acme:shop": [], "com.acme:core": [], "com.acme:compat": ["com.acme:core"] if own else []}
+    assert [(p["name"], p["version"], p["declared_in"], LABEL in p["sources"]) for p in record.get("packages", ())] == (
+        [] if own else [("com.acme:core", "0.9", "compat/pom.xml#L4", True)])
+
+
 def test_the_model_states_the_release_in_force_over_the_one_the_pom_writes(tmp_path):
     """An active profile gives the property another value, in the effective pom too: the release Maven imported stays and
     the one this pom writes is the conflict. Where the model shows only another release of the BOM (a `-D` of
