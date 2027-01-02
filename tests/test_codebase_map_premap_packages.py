@@ -428,20 +428,18 @@ def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_pat
     from test_mercury import recognize
     _, facts = recognize(tmp_path, {
         "pnpm-workspace.yaml": "catalog:\n  react: ^18.3.1\ncatalogs:\n  legacy:\n    react: ^17.0.2\n",
-        "apps/web/package.json": {"peerDependencies": {"react": "catalog:", "zod": "catalog:"}},
-        "apps/old/package.json": {"dependencies": {"react": "catalog:legacy"}},
+        "apps/web/package.json": '{"peerDependencies": {\n  "react": "catalog:",\n  "zod": "catalog:"}}\n',
+        "apps/old/package.json": '{"dependencies": {\n  "react": "catalog:legacy"}}\n',
         "tools/pnpm-workspace.yaml": "catalog:\n  react: ^19.0.0\n",
         "tools/cli/package.json": {"dependencies": {"react": "catalog:"}},
         "Cargo.toml": '[workspace]\nmembers = ["crates/core"]\n[workspace.dependencies]\nserde = "1.0.210"\n',
         "crates/core/Cargo.toml": '[package]\nname = "core"\n[dependencies]\nserde.workspace = true\n'})
-    rows = facts["packages"]
-    assert sorted((p["name"], p["declared_in"].split("#")[0], p.get("version"),
-                   [site.split("#")[0] for site in p.get("used_in", [])]) for p in rows) == [
-        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json"]),
-        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json"]),
-        ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json"]),
-        ("serde", "Cargo.toml", "1.0.210", ["crates/core/Cargo.toml"]),
-        ("zod", "apps/web/package.json", None, [])]
+    assert sorted((p["name"], p["declared_in"], p.get("version"), p.get("used_in", [])) for p in facts["packages"]) == [
+        ("react", "pnpm-workspace.yaml", "^17.0.2", ["apps/old/package.json#L2"]),
+        ("react", "pnpm-workspace.yaml", "^18.3.1", ["apps/web/package.json#L2"]),
+        ("react", "tools/pnpm-workspace.yaml", "^19.0.0", ["tools/cli/package.json#L1"]),
+        ("serde", "Cargo.toml#L4", "1.0.210", ["crates/core/Cargo.toml#L4"]),
+        ("zod", "apps/web/package.json#L3", None, [])]
     sites = service_registry.package_sites(Path("unused"), facts)
     assert {(path, p["version"], p.get("group")) for _, name, path, _, p in sites
             if name == "react" and path.startswith("apps/")} == {
