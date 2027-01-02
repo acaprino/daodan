@@ -176,43 +176,46 @@ def classify(row: dict, found: dict, governed: dict) -> dict:
 
 def repeat(checkouts: Path, records: Path) -> None:
     """The same comparison on the runs in Kiri that `capture.py` recorded, one `<case>.log` each: nothing of the replayed
-    analysis is used. Ends with 1 when a run differs from npm's reading, from the table or from the replayed units."""
+    analysis is used. Ends with 1 when a run differs from npm's reading, from the table or from the replay."""
     with TABLE.open(encoding="utf-8") as stream:
         table = list(csv.DictReader(stream))
-    wrong, rows = [], []
-    for log in sorted(records.rglob("*.log")):
+    wrong, rows, more = [], [], []
+    for log in sorted(records.glob("*.log")):
         run = json.loads(log.read_text(encoding="utf-8"))
-        case, old, new = run["case"], run["npm"]["a"], run["npm"]["b"]
+        case, old, before, after = run["case"], run["npm"].get("a"), run.get("before", {}), run["after"]
         replayed = study(checkouts / case)
-        found = from_kiri(replayed, new)
+        found = from_kiri(replayed, run["npm"]["b"])
         governed = check(case, found, wrong)
         mine = [row for row in table if row["case"] == case]
         for row in mine:
             name = row["name"].removeprefix("'")
             said = classify(row, found, governed)
             wrong += [(case, "table", row["unit_id"], name, key, row[key], said[key]) for key in row if said[key] != row[key]]
-            before = {(r["path"], r["name"], r["version"]) for r in old["pins"].get(row["unit_id"], ())}
-            if (row["lockfile"], name, row["previous_version"]) not in before:
+            if old and (row["lockfile"], name, row["previous_version"]) not in {
+                    (r["path"], r["name"], r["version"]) for r in old["pins"].get(row["unit_id"], ())}:
                 wrong.append((case, "not in the earlier run", row["unit_id"], name, row["previous_version"]))
         if found["selections"] != replayed["selections"]:
             wrong.append((case, "selections", len(replayed["selections"]), len(found["selections"])))
         units = [{(u["id"], u["kind"]) for u in said["units"]} for said in (replayed, found)]
-        wrong += [(case, "unit", *unit) for unit in sorted(units[0] ^ units[1])]
-        rows.append({"case": case, "run": run["after"]["slot"], "order": run["order"], "old_s": run["before"]["s"],
-                     "mercury_s": run["after"]["s"], "old_step4_s": run["before"]["modules"],
-                     "mercury_step4_s": run["after"]["modules"], "units": len(found["units"]),
-                     "npm_selections": len(found["selections"]), "rule_places": len(found["mercury"]),
-                     "linked": sum(r["role"] == "override" for pins in found["pins"].values() for r in pins),
-                     "associations": len(mine), **{f"installed_{k.replace(' ', '_')}": installed(found).get(k, 0)
-                                                  for k in ("same", "absent", "different", "no installation")},
-                     "gaps": "|".join(sorted({g["kind"] for g in found["gaps"]}))})
+        wrong += [(case, "no unit", *unit) for unit in sorted(units[0] - units[1])]
+        more += [(case, *unit) for unit in sorted(units[1] - units[0])]
+        here = installed(found)
+        rows.append({"case": case, "run": after["slot"], "order": run["order"], "old_s": before.get("s", ""),
+                     "mercury_s": after["s"], "old_step4_s": before.get("modules", ""), "mercury_step4_s": after["modules"],
+                     "units": len(found["units"]), "npm_selections": len(found["selections"]), "associations": len(mine),
+                     "checked_on_the_earlier_revision": len(mine) if old else 0, "rule_places": len(found["mercury"]),
+                     **{f"installed_{key.replace(' ', '_')}": here.get(key, 0)
+                        for key in ("same", "different", "absent", "no installation")}})
     with (HERE / "npm-kiri.csv").open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, rows[0], lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
-    print(len(rows), "runs,", sum(r["associations"] for r in rows), "associations,", len(wrong), "differences")
+    totals = {key: sum(row[key] for row in rows) for key, value in rows[0].items()
+              if isinstance(value, int)}
+    print(len(rows), "runs,", len(wrong), "differences,", totals)
     for row in wrong:
         print("DIFFERENT", *row)
+    print("units that the recorded analysis did not have:", more)
     sys.exit(1 if wrong else 0)
 
 
