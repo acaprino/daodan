@@ -99,3 +99,45 @@ test('declares an image that a build only copies from or mounts, never a stage, 
     await fs.rm(cwd, { recursive: true, force: true });
   }
 }, 20_000);
+
+test('resolves a base image with the default of its build argument, as a plain build does', async () => {
+  const cwd = await fs.mkdtemp(path.join(os.tmpdir(), 'specfy-dockerfile-'));
+  try {
+    await fs.writeFile(
+      path.join(cwd, 'Dockerfile'),
+      [
+        'ARG GO_VERSION="1.27"',
+        'ARG RUNTIME=registry.internal:5000/acme/run:nonroot',
+        'ARG TAG',
+        'FROM golang:${GO_VERSION}-alpine AS build',
+        'ARG LATE=9',
+        'FROM mysql:${LATE} AS late',
+        'FROM redis:${TAG} AS unset',
+        'FROM nginx:${GO_VERSION:+stable} AS other',
+        'FROM ${MISSING} AS missing',
+        'FROM ${RUNTIME}',
+      ].join('\n')
+    );
+    const cli = path.join(import.meta.dirname, '../../../cli.ts');
+    await promisify(execFile)(process.execPath, ['--import', tsxImport, cli, '.', '--flat'], {
+      cwd,
+    });
+    const result = JSON.parse(
+      await fs.readFile(path.join(cwd, 'output.json'), 'utf8')
+    ) as AnalyserJson;
+
+    // An argument below the first FROM is not one of its bases' (docs.docker.com/reference/dockerfile, ARG and FROM).
+    expect(result.dependencies).toHaveLength(5);
+    expect(result.dependencies).toStrictEqual(
+      expect.arrayContaining([
+        ['docker', 'golang', '1.27-alpine'],
+        ['docker', 'registry.internal:5000/acme/run', 'nonroot'],
+        ['docker', 'mysql', '${LATE}'],
+        ['docker', 'redis', '${TAG}'],
+        ['docker', 'nginx', '${GO_VERSION:+stable}'],
+      ])
+    );
+  } finally {
+    await fs.rm(cwd, { recursive: true, force: true });
+  }
+}, 20_000);

@@ -5,10 +5,18 @@ import { Payload } from '../../../payload/index.js';
 import { shellInstalls } from '../shellInstalls.js';
 
 import type { ComponentMatcher } from '../../../types/rule.js';
-import type { Instruction } from 'dockerfile-ast';
+import type { From, Instruction } from 'dockerfile-ast';
 
 export const dockerfile =
   /^(?!.*\.dockerignore$)(?:(?:Dockerfile|Containerfile)(?:\.[\w.-]+)?|[\w.-]+\.(?:Dockerfile|Containerfile))$/i;
+
+/** The image a plain build starts from: the defaults of the arguments above the first FROM give its variables. */
+function base(from: From): null | string | undefined {
+  // The parser writes the value also where `${NAME:+word}` asks for the word. That reference stays as written.
+  return from.getVariables().some((variable) => variable.getModifier() === '+')
+    ? from.getImage()
+    : from.getExpandedArguments()[0]?.getValue();
+}
 
 /** What a COPY and each mount of a RUN read from. The parser's getFromFlag ignores a COPY with another flag. */
 function origins(step: Instruction): string[] {
@@ -32,7 +40,7 @@ export const detectDockerfile: ComponentMatcher = async (files, provider) => {
     const stages = new Set<string>();
     const images = new Set<string>();
     for (const from of instructions) {
-      const reference = from.getImage();
+      const reference = base(from);
       if (reference && !stages.has(reference.toLowerCase())) images.add(reference);
       const alias = from.getBuildStage();
       if (alias) stages.add(alias.toLowerCase());
