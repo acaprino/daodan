@@ -258,17 +258,21 @@ The lockfiles of a Git submodule belong to another project. Their releases are l
 |---|---|
 | `runtime` | The dependencies of a manifest, or the group `prod` of a lockfile |
 | `dev` | The development dependencies of a manifest, the group `dev` of a lockfile, or any group of `[dependency-groups]` or of Poetry but `main`. In `pubspec.lock` that group is of the direct packages of `dev_dependencies`, and does not exclude production |
-| `build` | What the build asks for, such as `[build-dependencies]` or `[build-system]` |
+| `build` | What the build asks for, such as `[build-dependencies]`, `[build-system]` or a project SDK of MSBuild |
 | `optional` | An extra or an optional dependency |
 | `unknown` | Beside the others: something selects the release without saying who needs it, so production can need it too |
 
 A component has no `scope` when no site says what it is for. Neither the verdict nor the buckets depend on it: an advisory
 on a development package is reported as the others are, with its `scope`. The sections are read in the manifests of npm,
-Python, Cargo and Bundler. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
+Python, Cargo and Bundler. In .NET only a project SDK has one. A dependency marked as optional inside `[dependencies]`, `[tool.poetry.dependencies]` or
 `peerDependencies` counts as `runtime`.
 
 **Example.** `pdm.lock` puts `requests` in `default` and in `dev`. Its scope is `runtime` and `dev`: a flaw there is a
 flaw in production. `pytest`, only in `dev`, never reaches the customers of the shop.
+
+**Example.** `Till.csproj` starts with `<Project Sdk="Shop.Testing/4.0.2">`. The inventory has `Shop.Testing` with the
+request 4.0.2 and the scope `build`: NuGet downloads it to build the project, and no code of the project uses it. The state
+is `unsupported_ecosystem`, because no advisory source covers NuGet.
 
 **Example.** The shop's test crate and the web service select two versions of `api` in `Cargo.lock`.
 Both use the same release of `common`. Its advisory shows both production and development.

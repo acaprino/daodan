@@ -64,6 +64,9 @@ opaque, walk both paths and report the unsupported Git identity separately.
   The independent check in `preparation/node.py` reads the effective lock again before restoration.
   A catalog entry can have many consumers with different scopes. Exercise the security report with
   `tests/test_security_sources.py` and keep the origin of each consumer.
+- A limit has to count the same things where it is set and where it is checked. Mercury's room for lockfiles counted
+  packages, the launcher counted edges too, so ordinary lockfiles together lost the whole scan. Try a change to either
+  with files whose packages depend on each other: lockfiles without dependencies hide the difference.
 - Ship only the archive that the `package` job of `mercury.yml` uploads. `npm pack` takes the bundled packages
   from `node_modules/.package-lock.json` while no folder is newer, and that file has no `files` list, so files the
   packages exclude go in ([register](../upstream-gaps.md#register-of-forks-and-gaps)). `verify-package.mjs` removes
@@ -685,6 +688,12 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   JVM 24 and Java for 27, and the plugin stops with «Inconsistent JVM-target compatibility». Ask it for a warning in the
   `gradle.properties` of the run's Gradle home (`kotlin.jvm.target.validation.mode`). Do not use the variable
   `ORG_GRADLE_PROJECT_<name>`: a shell drops a variable whose name has dots.
+- **Maven's effective POM never shows an import (2 January 2027).** `DefaultModelBuilder` interpolates the POM, takes each
+  entry of type `pom` and scope `import` out of `dependencyManagement` and puts the BOM's entries in. The `verbose`
+  comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
+  leaves no mark of its own. The site comes from the POM, its values from the effective `<properties>`, and the marks
+  only refuse a release they contradict. The eight POMs of `quarkus-super-heroes` had lost their platform because the
+  static reader dropped every coordinate written as a property.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -696,7 +705,8 @@ host, the App pauses and asks.
 `tests/fixtures/premap/maven/record.py`, and `tests/fixtures/premap/sbt/record.py` in a container. Verify pinned Maven
 plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release.
 
-**Reference tests.** `tests/test_codebase_map_premap_maven.py`, `tests/test_codebase_map_premap_versions.py`,
+**Reference tests.** `tests/test_codebase_map_premap_maven.py`, `benchmarks/mercury-kiri/native/test_04_maven.py` (gate
+`BUILD_TOOLS`), `tests/test_codebase_map_premap_versions.py`,
 `tests/test_codebase_map_premap_sbt.py`, `tests/test_codebase_map_dynamic_jvm.py`,
 `tests/test_codebase_map_indexers_jvm.py` (gate `JVM`), `tests/test_tool_progress.py` (with a Gradle on the `PATH`, with
 `DAODAN_TRY_JVM=1` for Maven and the JUnit Platform, and gate `CONTAINER`), `tests/test_real_jvm_build_tools.py`,
@@ -787,6 +797,17 @@ Cards: [Cargo](build-tools/cargo.md) · [Go](build-tools/go.md) · [.NET](build-
 - **An SDK of .NET brings one runtime (27 December 2026).** Without a `global.json` Daodan installs the latest SDK, 11, and
   a program for `net10.0` ended with code 150, «The following frameworks were found». Every run has
   `DOTNET_ROLL_FORWARD=Major`, which takes the next major version only where the one asked for is missing.
+- **A project SDK is a package only with a version (2 January 2027).** `<Project Sdk="Microsoft.NET.Sdk">` is carried by the
+  .NET SDK. `<Project Sdk="Shop.Testing/4.0.2">`, or the same name pinned under `msbuild-sdks`, is downloaded by NuGet. Tell
+  them apart by the version, never by a list of names.
+- **What MSBuild adds is defined outside the project.** NuGet's targets make a `PackageReference` and a `PackageVersion` of each
+  `GlobalPackageReference`. Their `DefiningProjectFullPath` is NuGet.targets, so a reader that keeps the project's files alone
+  drops them. Ask for the item that the project writes.
+- **A reference without a version is not always central (2 January 2027).** `PackageReference Update` in a file that every
+  project imports gives the version to the project's own item. The item's `DefiningProjectFullPath` stays the project file, and
+  nothing names the other file.
+- **A command with recorded answers is a contract.** `tests/fixtures/premap/dotnet/` finds an answer by the whole command.
+  An item is added to `ITEMS` together with new recordings, or asked only where a file needs it.
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).
 
@@ -802,7 +823,8 @@ For Zig, check whether `--maxrss` now reads cgroup memory.
 `tests/test_codebase_map_dynamic_rust.py` (gate `CARGO_RUNNER`),
 `tests/test_callgrind_run.py`, `tests/test_recording_time.py` (gate `RECORDING_TIME`),
 `tests/test_codebase_map_indexers_rust.py`, `tests/test_codebase_map_indexers_go.py`,
-`tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`,
+`tests/test_codebase_map_dynamic_go.py`, `tests/test_codebase_map_premap_dotnet.py`, `tests/test_nuget_project_sdks.py`,
+`benchmarks/mercury-kiri/native/test_05_nuget.py` (gate `NUGET_SDKS`), `benchmarks/mercury-kiri/native/test_go_cargo.py` (gate `GO_CARGO`),
 `tests/test_codebase_map_indexers_csharp.py`, `tests/test_codebase_map_dynamic_dotnet.py`,
 `tests/test_preparation_pkgconfig.py`, `tests/test_preparation_native_libraries.py`, `tests/test_zig_build_steps.py` (gates `BUILD_TOOLS` and `ZIG`),
 `tests/test_toolchain_defaults.py`, `tests/test_tool_progress.py` (gate `CONTAINER`) and
@@ -936,6 +958,12 @@ Cards: [BuildKit](build-tools/buildkit.md) · [Docker Compose](build-tools/docke
   segments (`paths.is_template_path`, e.g. `fastapi_forge/template/{{cookiecutter.project_name}}/Dockerfile` and
   `docker-compose.yaml`) are skipped by `premap/dockerfile.py`, `premap/compose.py` and `premap/module_graph.py` so
   template repositories do not emit failing image builds or Compose parse errors.
+- **One Dockerfile, two readers on the host (2 January 2027).** Mercury read the images with `dockerfile-ast`, step 4 read
+  the same file with the tree-sitter grammar and refused it whole at the first construct the grammar lacks (`ARG A B` on one
+  line, `COPY --link`). In the corpus it refused 30 valid files and lost 18 runtime versions. Accepting the partial tree is
+  not a fix: the stages after the error disappear. Take the images from Mercury's facts. Check with
+  `tests/test_mercury_manifests.py`. A Dockerfile that BuildKit itself refuses, such as `FROM node:22 AS` with no name, is
+  a `model_failed` gap of the full analysis, which asks BuildKit.
 - **The container engine socket is never mounted,** not even for Testcontainers (#227).
 - **Still open** for these tools: the
   [priorities of the full run](../../benchmarks/module-runtime/priorities.md#open-after-later-runs).

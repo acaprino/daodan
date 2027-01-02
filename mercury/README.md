@@ -108,7 +108,10 @@ declared version constraint and Python environment marker. Cargo declarations al
 own declaration and its line from the TOML grammar. An inherited package is named from the workspace root's shared
 table (the one `package.workspace` names, or the nearest ancestor); where that table is out of reach it keeps its key
 as the name, with no version. Composer platform packages (`php`, `ext-*`, `lib-*`,
-`composer-*-api`) are not declared, as Composer installs none of them. Flattening keeps the original manifest paths.
+`composer-*-api`) are not declared, as Composer installs none of them. A Maven POM also declares the BOMs it
+imports, each with `role` `bom`: a list of versions, with no technology and no entry in `dependencies`. What a BOM
+manages is not declared. The extensions of `build/extensions` are declared as the plugins are. An MSBuild project SDK
+has the group `msbuild-sdks`, its `Condition` as `target` and `inherited` when `global.json` gives the version. Flattening keeps the original manifest paths.
 The lockfile pins that this module's own readers know stay in `dependencies`. The library exposes the same output through `payload.toJson(root, true)`.
 
 ### Declarations read by other tools

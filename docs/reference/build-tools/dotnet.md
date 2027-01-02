@@ -25,8 +25,8 @@ Every `dotnet` command runs in Daodan's container: evaluating a project runs its
 
 | Step | Where it runs | What Daodan uses it for | What it produces |
 | --- | --- | --- | --- |
-| [3 `recognize_stack`](../../architecture/steps/03-recognize-stack.md) | Host | Reads the releases of `packages.lock.json`, `packages.config` and `paket.lock`. They come out without the framework or the group that needs them | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
-| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference`, `OutputType` and `TargetPlatformIdentifier` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe` or `WinExe` ([programs with a window](#programs-with-a-window)), a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
+| [3 `recognize_stack`](../../architecture/steps/03-recognize-stack.md) | Host | Reads the releases of `packages.lock.json`, `packages.config` and `paket.lock`. They come out without the framework or the group that needs them. Stack Analyzer also declares the [project SDKs](#project-sdks) that NuGet downloads and the `GlobalPackageReference` items of `Directory.Packages.props` | [`lockfiles`](../../architecture/steps/03-recognize-stack.md#lockfiles) |
+| [4 `find_modules`](../../architecture/steps/04-find-modules.md) | Host (XML declarations), then container (`dotnet msbuild`, `dotnet sln <solution> list`, `dotnet nuget list source`) | One evaluation per project file, with no restore and no build: the imports and the SDK expanded, `ProjectReference`, `Compile`, `PackageReference`, central package versions and `FrameworkReference`, with each inner build's `FrameworkReference`, `OutputType` and `TargetPlatformIdentifier` for a project that sets `TargetFrameworks`; the enabled package sources NuGet lists in each project folder | `units` (`dotnet-project`), `packages` (ecosystem `nuget`, for centrally managed versions, for the version MSBuild gives to a reference that writes an expression or takes it from another file, and for the shared frameworks a project references, itself or through its SDK, each used in the projects whose evaluation holds it where a file they import, a `Directory.Build.props`, references it), a `starts` entry (`dotnet run --project <file>`) for each project whose `OutputType` is `Exe` or `WinExe` ([programs with a window](#programs-with-a-window)), a `tests` entry (`dotnet test`) for the test projects (those that reference `Microsoft.NET.Test.Sdk`), in the nearest folder at or above each that holds one solution file, else in the project's folder |
 | [5 `link_calls`](../../architecture/steps/05-link-calls.md) | Container (analyzer `scip-dotnet`, `NEEDS_CONTAINER = True`) | scip-dotnet is built in the preparation from the fork's source, the project is restored, then one run indexes each solution file and each `.csproj` or `.vbproj` no solution lists | One SCIP index per run |
 | [7 `run_and_observe`](../../architecture/steps/07-run-and-observe.md) | Container (observer `dynamic-record-dotnet`; `dynamic/runner.py` for starts) | The preparation builds Daodan's recorder and each C# test project; the execution rewrites the built assemblies with Mono.Cecil and runs `dotnet test --no-build` with the recorder as a startup hook; `dotnet run` for a start | One record file per process, read as observed call sites; the start of an executable project |
 
@@ -87,6 +87,31 @@ with WPF. Daodan builds `Till`, starts it on a private screen and waits for its 
 `net10.0-desktop`: Daodan starts the second. `Stock` is an `Exe` that references `GirCore.Gtk-4.0`: Daodan installs GTK 4 and
 waits for its window.
 
+## Project SDKs
+
+**Example.** `Till.csproj` starts with `<Project Sdk="Shop.Testing">`, and `global.json` has `"Shop.Testing": "4.0.2"` under
+`msbuild-sdks`. Daodan lists `Shop.Testing` 4.0.2 among the packages of `Till`, needed for the build alone. `Api.csproj` starts
+with `<Project Sdk="Microsoft.NET.Sdk.Web">`: the .NET SDK carries that one, so it is no package.
+
+MSBuild names an SDK in three forms: `<Project Sdk="Name/Version">` (several split by `;`), `<Sdk Name Version>` and
+`<Import Sdk Version>`. An SDK is a NuGet package only with a version: NuGet's resolver takes the one written, else that of
+the nearest `global.json` (`msbuild-sdks`), and resolves none without it
+([`NuGetSdkResolver`](https://github.com/NuGet/NuGet.Client/blob/dev/src/NuGet.Core/Microsoft.Build.NuGetSdkResolver/NuGetSdkResolver.cs)).
+A minimum version (`min=`, `MinimumVersion`) is none: that resolver ignores it.
+
+Neither the name nor nuget.org's package type tells them apart: `PublishWithSatoriGC` has the type `MSBuildSdk`,
+`Aspire.AppHost.Sdk` has `DotnetPlatform` and `MSTest.Sdk` 4.0.2 has none.
+
+| In the project | What Daodan records |
+| --- | --- |
+| An SDK with a version | A `nuget` package of the group `msbuild-sdks` at that line, scope `build` in step 9 |
+| An SDK whose version is in the nearest `global.json` | One package at the line of `global.json`, with the projects in `used_in` |
+| An entry of `msbuild-sdks` that no project names | The package with its version, a library of no module |
+| An SDK without a version anywhere | A technology sign alone: the .NET SDK or a workload carries it |
+| `<Import Sdk>` with a `Condition` that only MSBuild can evaluate | The package, with the condition in `target` |
+| `<Sdk>` with a `Condition` | The package: MSBuild gives no condition to the imports that the element stands for |
+| A `PackageReference` with the name of the SDK | Two requests, each with its version |
+
 ## Commands Daodan runs
 
 Step 4, in the execution, in the folder of each project file, with `DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
@@ -106,6 +131,10 @@ dotnet msbuild <project file> -nologo -property:TargetFramework=<framework> \
 dotnet sln <solution> list                    # in the folder of each solution
 dotnet nuget list source --format short       # once per project folder
 ```
+
+Where a `Directory.Packages.props` writes a `GlobalPackageReference`, the evaluation also has
+`-getItem:GlobalPackageReference`: NuGet's targets make a reference and a version of each in every project, and only the item
+says which file defines it.
 
 Restore, in the preparation, in each folder that holds a solution or a project file: the first solution of the
 folder, and where that fails each project the solution lists:
@@ -231,6 +260,17 @@ says «4 test finora», with no percentage.
   compare. No advisory source covers NuGet, so every NuGet component stays visible as `unsupported_ecosystem`. Stack
   Analyzer names `Microsoft.AspNetCore.App` ASP.NET Core; `Microsoft.NETCore.App` is a library of each module with no
   technology.
+- MSBuild's items do not name the SDKs a project imports. Step 4 has them from the files, so an SDK that an imported
+  `.props` or `.targets` names (`<Sdk>` in a `Directory.Build.targets`) is not listed, nor is one of a `.wixproj`,
+  `.sqlproj`, `.esproj` or `.proj` file.
+- An SDK can add packages to its project by itself: `MSTest.Sdk` references `MSTest.TestFramework`, and `Aspire.AppHost.Sdk`
+  references `Aspire.Hosting.AppHost`. The evaluation holds them, defined in a file outside the project. Step 4 lists one
+  only where the project's `Directory.Packages.props` gives its version.
+- With `Microsoft.Build.CentralPackageVersions`, the versions of `Packages.props` come from the evaluation. A
+  `GlobalPackageReference` that this file writes is not read: NuGet's own file is `Directory.Packages.props`.
+- NuGet reads the `global.json` above the solution when a solution is built, and the one above the project otherwise. Daodan
+  takes the second.
+- An SDK that NuGet cannot download stops the evaluation of its project (`model_failed`, MSB4236). The declaration stays.
 - A test project that is an Aspire app host, or tests one with `Aspire.Hosting.Testing`, does not run:
   `tests_need_container_engine`. The execution gives the tests no container engine.
 - A test framework that only a `Directory.Build.props` adds is not seen by the observer's plan.
@@ -252,6 +292,9 @@ says «4 test finora», with no percentage.
 ## Tests
 
 - [`tests/test_codebase_map_premap_dotnet.py`](../../../tests/test_codebase_map_premap_dotnet.py)
+- [`tests/test_nuget_project_sdks.py`](../../../tests/test_nuget_project_sdks.py): an SDK from its declaration to step 9.
+- [`benchmarks/mercury-kiri/native/test_05_nuget.py`](../../../benchmarks/mercury-kiri/native/test_05_nuget.py), with the real
+  tools: which SDKs MSBuild imports, and what a restore selects.
 - [`tests/test_codebase_map_indexers_csharp.py`](../../../tests/test_codebase_map_indexers_csharp.py)
 - [`tests/test_codebase_map_dynamic_dotnet.py`](../../../tests/test_codebase_map_dynamic_dotnet.py)
 - [`tests/test_tool_progress.py`](../../../tests/test_tool_progress.py) (`dotnet`), with the SDK of the machine.

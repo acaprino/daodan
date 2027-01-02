@@ -49,6 +49,10 @@ counts of major errors per source and the same roots with partial Node installat
 Major errors cover models, restores, toolchain availability, unreadable manifests,
 unsupported locks and unresolved dependencies. Equivalent failures may still exist.
 [Gap counts](gaps.csv) include partial results and routine limitations on both sides.
+[What each pair failed on](outcomes.csv) has one row for each source without a result, major error and partial Node
+installation, with the count on both sides. [The rule](kiri_evidence.py) applied to it gives the published subset
+again: 205 comparable pairs, 38 with different outcomes and 11 with a missing source
+(`python -B -m pytest benchmarks/mercury-kiri/test_kiri_evidence.py -q`).
 
 Eleven pairs have a failed, unavailable or unrun source. For example, Gradle
 failed twice on `nowinandroid`. In `gin-vue-admin`, Compose could not resolve the

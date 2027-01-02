@@ -175,7 +175,7 @@ The [ownership tests](../../../tests/test_premap_ownership.py) cover recovery, p
    Any other write of the graph (`modules.write_graph`: a proposal, a forced build, a stale graph) applies the
    pre-map beside the manifest in the same way when it is bound to the same snapshot.
 8. **Technologies.** `technologies.ensure` gives each module the technologies with a `declared` sign in its files; a
-   package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`) does not make that file's
+   package sign in a version-only catalog (`*.versions.toml`, `Directory.Packages.props`, the `msbuild-sdks` of `global.json`) does not make that file's
    module the owner. Entries with only `mentioned` signs stay under `mentioned`. Each sign carries `scan`, the
    pre-map `inputs_digest` of the scan that made it. For build modules, `technologies._resolved_libraries`
    follows each member's graph to give the direct and transitive packages in `resolved_libraries`. The original
