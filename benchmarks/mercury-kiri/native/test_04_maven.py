@@ -118,7 +118,7 @@ def reduce(record: dict, text: str, profiles: str = "", versions: str = "") -> d
                 "name": name, "profiles": active.get(name),
                 "properties": {key: value for key in sorted(named) if (value := maven._text(project, f"{NS}properties/{NS}{key}"))},
                 "managed": dict(Counter(maven._location(node, "version")[0] or "?" for node in project.iterfind(MANAGED))),
-                "used": sorted(used)}
+                "used": sorted(used, key=str)}
     gaps = Counter(f"{gap['kind']} {gap.get('path')}" for gap in record["gaps"]
                    if gap.get("source", "").partition("@")[0] in (jvm_files.NAME, maven.NAME))
     return {"analyzer": stack_analyser.VERSION, "kiri": container.KIRI_VERSION,
@@ -146,9 +146,13 @@ def measure(project: Path, work: Path, runner=None) -> tuple[dict, dict]:
         [(commands, toolchains, results)] = seen
         asked = [{**command, "argv": argv} for command in commands
                  for argv in (["sh", "-c", maven.SCRIPT.replace(maven.HELP, PROFILES)], ["mvn", "-B", "-version"])]
-        more = run(asked, toolchains=toolchains, refused=())
-    answer = "".join(result["stdout"] or "" for result in results if result["returncode"] == 0)
-    return record, reduce(record, answer if len(results) == 1 else "", more[0]["stdout"] or "", more[1]["stdout"] or "")
+        try:
+            more = [result["stdout"] or "" for result in run(asked, toolchains=toolchains, refused=())]
+        except container.Gap as gap:  # the effective pom is there all the same: the log keeps it, and says what is missing
+            more = []
+            record["gaps"].append({"kind": "profiles_not_read", "path": gap.cause, "source": maven.NAME})
+    [result] = results  # one reactor: every case has its pom at the root
+    return record, reduce(record, (result["stdout"] or "") if result["returncode"] == 0 else "", *more)
 
 
 def write(project: Path, files: dict[str, str]) -> Path:
@@ -178,7 +182,7 @@ def test_effective_pom(tmp_path, case):
     project = tmp_path / "project"
     checkout_source(project, json.loads((REPO / "examples" / case / "source.json").read_text(encoding="utf-8")))
     record, data = measure(project, tmp_path / "map")
-    units = {unit["name"].rpartition(":")[2] for unit in record["units"]}
+    units = {(unit.get("name") or "").rpartition(":")[2] for unit in record["units"]}
     data["written"] = {}
     for rel in data["modules"]:
         root = ET.parse(project / rel).getroot()
