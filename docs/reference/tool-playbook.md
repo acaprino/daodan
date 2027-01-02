@@ -65,8 +65,17 @@ opaque, walk both paths and report the unsupported Git identity separately.
   A catalog entry can have many consumers with different scopes. Exercise the security report with
   `tests/test_security_sources.py` and keep the origin of each consumer.
 - A limit has to count the same things where it is set and where it is checked. Mercury's room for lockfiles counted
-  packages, the launcher counted edges too, so ordinary lockfiles together lost the whole scan. Try a change to either
-  with files whose packages depend on each other: lockfiles without dependencies hide the difference.
+  packages, the launcher counted edges too, so ordinary lockfiles together lost the whole scan. Both now count every row.
+  Try a change to either with files whose packages depend on each other: lockfiles without dependencies hide the difference.
+- Give a list that a file of the project decides to `append` of `mercury/src/common/helpers.ts`, never to `push(...list)`.
+  V8 throws at about 120,000 arguments, and a `RangeError` outside a file's own `try` ends the whole scan.
+  **Example.** One `package.json` of the shop has 130,000 rules in `overrides`. Its rules are a gap, and everything else is
+  read. Before, the shop lost every technology and package.
+- Add a version of a lockfile's format to `mercury/src/lockfileFormats.ts` only once a reader reads it, with the line of the
+  tool's source that accepts it. Then count the gaps on the lockfiles of the corpus before and after: a new one on a file
+  that its tool accepts is an error of the table.
+- Test a limit by what it bounds. The test of the memory limit asked for ten seconds on the clock, and failed at 10.3 on
+  GitHub while the reader stopped where it should. It now asks how much memory the module took.
 - Ship only the archive that the `package` job of `mercury.yml` uploads. `npm pack` takes the bundled packages
   from `node_modules/.package-lock.json` while no folder is newer, and that file has no `files` list, so files the
   packages exclude go in ([register](../upstream-gaps.md#register-of-forks-and-gaps)). `verify-package.mjs` removes

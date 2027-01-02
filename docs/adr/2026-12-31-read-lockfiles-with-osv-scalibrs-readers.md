@@ -48,6 +48,12 @@ Mercury takes the releases of a lockfile that it has no reader for from SCALIBR'
 - **A damaged file.** A file that its reader cannot read whole keeps the packages it gave and is a `lockfile_unreadable`
   gap. So is a file with the marks of an unfinished merge, which the readers of plain text would take for packages. Other
   damage does not show in plain text (`Gemfile.lock`, `mix.lock`, `gradle.lockfile`): its lines are left out in silence.
+- **A version that nobody knows.** SCALIBR reads a file of any version as if it were of one that it knows, and does not say
+  so. [`lockfileFormats.ts`](../../mercury/src/lockfileFormats.ts) holds the versions of each format in one table, with the
+  rule that its own tool follows and where that rule is written. A file of another version keeps its releases and has a
+  `model_partial` gap. Its groups and the links between its packages are dropped. A file without a version is what its tool
+  takes it for: an older file for Cargo, Conan, Julia, npm and Rebar, an error for the others. `yarn.lock` and
+  `Pipfile.lock` are not in the table, because Yarn 2 and later and Pipenv refuse no version.
 - **Groups.** Where a format marks what production does not need, a package without a mark has the group `prod`. Two
   files mark only some packages, and there one without a mark has no group: `pubspec.lock`, which marks the direct ones,
   and `poetry.lock` from Poetry 1.5 to 1.8, which marks the optional ones. A package that production and development
@@ -101,6 +107,9 @@ packages keep their own evidence.
 - Trust every group SCALIBR gives: of a package with two groups it keeps one, `dev` for PDM and `prod` for Poetry and
   Pipenv, and it gives the extras of one `uv.lock` package to the project. `main.go` reads these groups beside it, with
   the parser that SCALIBR uses, and drops uv's.
+- Refuse a file of an unknown version whole: it would lose the releases that a person can check today.
+- Keep the groups of such a file: SCALIBR says `prod` of whatever it finds no mark on, also of what a new format writes for
+  development.
 - Make `osv-scanner` the engine of the dependency check: a separate question, answered in the
   [analysis of the engine](../plans/analisi-motore-sca/08-architettura-e-servizio.md).
 
@@ -108,10 +117,13 @@ packages keep their own evidence.
 
 - The archive grows by about 4 MB. A scan with a lockfile costs about 0.1 s more, and 0.05 to 0.3 s for each
   usual file.
-- A lockfile over 4 MiB is a gap, and so is one that would bring a project over 100,000 releases or 8 MiB of answer: it is
-  left out whole, and the next ones are read. An ordinary file of 4 MiB takes from half a second to about 45 seconds. The
-  slowest are those where SCALIBR looks for the line of each package from the top: `bun.lock` and npm 6, then `pubspec.lock`.
-  `Pipfile.lock` would take two minutes, so its limit is 1 MiB.
+- A lockfile over 4 MiB is a gap. All the lockfiles of a project, whoever reads them, share 200,000 rows and 8 MiB of the
+  answer. A row is a package, a link between two packages, a root or another element of their lists. One that does not fit
+  is left out whole, and the next ones are read. The rules of `overrides`, `pnpm.overrides` and `resolutions` take their
+  rows there too: a manifest whose rules do not fit gives none.
+- An ordinary file of 4 MiB takes from half a second to about 45 seconds. The slowest are those where SCALIBR looks for the
+  line of each package from the top: npm 6 and a `bun.lock` of an unknown version, then `pubspec.lock`. `Pipfile.lock` would
+  take two minutes, so its limit is 1 MiB.
 - A reader that takes more than 512 MiB stops, and so does one of a file nested deeply enough. The gap has the reason
   `parser`, and the next lockfile gets a new module.
 - Only npm, PyPI and crates.io have advisories. The releases of the other ecosystems are in the inventory as

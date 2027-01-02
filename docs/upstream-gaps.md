@@ -562,16 +562,17 @@ the dependency check compares it with the advisories of PyPI. The map still says
 **Read the releases of a lockfile · 1 January 2027 · Mercury `1.27.6-daodan.41`, Node `22.23.4`, OSV-SCALIBR
 [`51620443f66a`](https://github.com/google/osv-scalibr/tree/51620443f66a4a5d7fba18d97c7e513e10586fec).** The operation
 gives the name and the version of each package, the groups that the file writes, and where the package comes from.
-[Mercury's own readers](#mercury) come first: npm 2 and 3, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
+[Mercury's own readers](#mercury) come first: npm 2 to 4, pnpm 9, Yarn and Bun. SCALIBR's take what those refuse and
 every other file of the table. A test holds one written sample of each file. The release of the package manager that wrote
-a project's file is **unverified**, and so is a format version that the table does not name.
+a project's file is **unverified**. The versions of each format are in a table of their own,
+[below](#versions-of-each-format).
 
 | Lockfile | Format in the sample | Groups it gives | Known limits |
 | --- | --- | --- | --- |
-| `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2 and 3, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
-| `pnpm-lock.yaml` | 5.0–5.4, 6.0 (pnpm 8), 9.0, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.0 directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
+| `package-lock.json`, `npm-shrinkwrap.json` | 1 | `prod`, `dev`, `optional` | Mercury's own reader reads formats 2 to 4, and [step 4](../daodan/core/premap/npm_lock.py) their groups |
+| `pnpm-lock.yaml` | 5.0–5.4, 6.0 and 6.1 (pnpm 8), 9.0 and 9.1, and the two documents of pnpm 11 | `prod`, `dev` | An optional package comes out as `prod`. Mercury reads 9.x directly. Step 4 joins the importers of formats 5 and 6 to SCALIBR releases |
 | `yarn.lock` | 1 and 8 | `prod`, `dev` | Exact descriptors and corresponding package.json sections. Classic workspace members absent from the lock remain unverified |
-| `bun.lock` | 1 | `prod`, `dev` | Workspace roots and nested package slots. `bun.lockb` is not read |
+| `bun.lock` | 0 to 3 | `prod`, `dev` | Workspace roots and nested package slots. The overrides of one package (3) are not read, nor is `bun.lockb` |
 | `uv.lock` | 1 | `prod`, `dev` | Dependency markers for the recorded Python index target, including explicit extras. Ambiguous forks, separate deployment and test targets, and extras selected only at invocation remain unverified |
 | `poetry.lock` | With `groups`, as Poetry 2 writes it, and with `category`, as before 1.5 | `prod`, `optional`, or the name of the group | A file of Poetry 1.5 to 1.8 says only `optional`. A package of an extra that another group needs too comes out as `prod` |
 | `pdm.lock` | With `groups` | `prod`, `dev` | Another group has no meaning without `pyproject.toml`, and is not given |
@@ -667,7 +668,7 @@ seconds of a whole scan with one ordinary file, in a cloud session on 31 Decembe
 | Lockfile | 1 MiB | 2 MiB | 4 MiB |
 | --- | --- | --- | --- |
 | `Pipfile.lock` | 7.1 | 27.8, over the limit | 116.7, over the limit |
-| `bun.lock` | 3.8 | 12.0 | 46.1 (17,035 packages) |
+| `bun.lock`, of a version that Mercury does not read | 3.8 | 12.0 | 46.1 (17,035 packages) |
 | `package-lock.json`, format 1 | 2.6 | 6.9 | 27.2 (10,503 packages) |
 | `pubspec.lock` | 1.5 | 3.6 | 10.3 |
 | `pnpm-lock.yaml` | 0.7 at 0.86 MiB | not measured | 4.7 at 3.43 MiB |
@@ -675,11 +676,66 @@ seconds of a whole scan with one ordinary file, in a cloud session on 31 Decembe
 | The others | | | up to 2.9 |
 
 One MiB of the shortest rows that a reader accepts takes from 35 to 137 seconds. A whole scan has 300 seconds, so
-a project built to slow it, or with several `bun.lock` near the limit, can lose the scan (`checker_failed`).
+a project built to slow it, or with several `bun.lock` of such a version near the limit, can lose the scan
+(`checker_failed`). Mercury's own reader takes 0.5 s of CPU for a `bun.lock` of 4.1 MiB with 15,577 packages (2 January
+2027, formats 1 and 3).
 
 The module takes at most 200 MiB for an ordinary file. A file of 40 KB with one key of 20,000 parts would take 3 GB: over
 512 MiB the reader stops, in about two seconds. A file nested deeply enough ends the module too. The gap of both says
 `parser`, and the next lockfile gets a new module.
+
+**Many lockfiles together.** All the lockfiles of a project share 200,000 rows and 8 MiB
+([what a row is, with an example](architecture/steps/03-recognize-stack.md#the-scanner)). The table was measured on 2 January 2027
+in a cloud session, with Node 22.24.0. The projects are written for the test, and each `Cargo.lock` and `uv.lock` has 1,200
+packages and 3,600 links. «Refused» means that Daodan had no technology and no package of the project.
+
+| Lockfiles in the project | Before `a4c4734cd` | Now | CPU and memory of the scan |
+| --- | --- | --- | --- |
+| 30 `Cargo.lock` | Refused | All read | 5.6 s, 223 MiB |
+| 60 `Cargo.lock` | Refused | 41 read, 19 `too-large` | 10.1 s, 231 MiB |
+| 30 `uv.lock` | Refused | All read | 7.4 s, 218 MiB |
+| 22 `pnpm-lock.yaml` | Refused | All read | 3.8 s, 173 MiB |
+| The 344 of 167 public projects, as one project | Refused, at 39 MiB | 84 read, 260 `too-large` | 23 s, 396 MiB |
+
+None of the 167 projects reaches the limit by itself.
+
+#### Versions of each format
+
+**Example.** The shop's `pnpm-lock.yaml` says `lockfileVersion: '10.0'`, which no reader here knows. Daodan lists the
+releases that it could read and names the file in a gap. Nothing says which packages are only for development. At `'9.1'`
+nothing is missing: pnpm compares the major version alone, and so does Daodan.
+
+**Source + unit test · 2 January 2027 · Daodan `defaefd27`, Mercury `1.27.6-daodan.44`.** The table is
+[`lockfileFormats.ts`](../mercury/src/lockfileFormats.ts). Each row follows the published source of the tool. No tool was
+run.
+
+| Lockfile | Versions read | Without a version | Another version, in its own tool | Source |
+| --- | --- | --- | --- | --- |
+| `package-lock.json`, `npm-shrinkwrap.json` | 1 to 4 | Read, as older | npm refuses a later one | `maxLockfileVersion` and its check, `lib/shrinkwrap.js`, `@npmcli/arborist` 10.0.5 |
+| `pnpm-lock.yaml` | 5.x, 6.x, 9.x | Gap | pnpm compares the major version, and refuses the file or ignores it | `isCompatibleLockfileVersion`, `lib/read.js`, `@pnpm/lockfile.fs` 1100.2.20 |
+| `bun.lock` | 0 to 3 | Gap | Bun refuses it | `Version`, `src/install/lockfile/bun.lock.rs`, Bun 1.5.0 |
+| `uv.lock` | 1, at any `revision` | Gap | uv refuses it | `VERSION`, `crates/uv-lock/src/lock/mod.rs`, uv 0.14.0 |
+| `poetry.lock` | 1.x, 2.x | Gap | Poetry refuses it | `_READ_VERSION_RANGE`, `poetry/packages/locker.py`, Poetry 2.5.4 |
+| `pdm.lock` | 4.0 to 4.6 | Gap | PDM does not use one of another major version, or of a later minor one | `PDMLock.compatibility`, `pdm/project/lockfile/pdmlock.py`, PDM 2.30.1 |
+| `pylock.toml`, `pylock.*.toml` | 1.x | Gap | «If a tool doesn't support a major version, it MUST raise an error» | The [specification](https://packaging.python.org/en/latest/specifications/pylock-toml/), and `_from_dict`, `packaging/pylock.py`, packaging 26.4 |
+| `Cargo.lock` | 3, 4 | Read, as 1 or 2 | Cargo refuses it. 5 needs the nightly `-Znext-lockfile-bump` | `into_resolve`, `src/resolver/encode.rs`, `cargo` 0.102.0 |
+| `packages.lock.json` | 1, 2 | Gap | NuGet also reads 3, where each framework is at the top | `ReadLockFile`, `PackagesLockFileFormat.cs`, NuGet.Client `c818110d3e29` |
+| `Package.resolved` | 2, 3 | Gap | SwiftPM also reads 1, and refuses any other | `load`, `Sources/PackageGraph/ResolvedPackagesStore.swift`, SwiftPM `899df27cf122` |
+| `Manifest.toml` | 2.x | Gap, if it lists packages | Julia also reads 1. It warns of any other and goes on | `parse_manifest`, `src/manifest.jl`, Pkg.jl `ef0e2036e00f` |
+| `conan.lock` | 0.4, 0.5 | Read | Conan 1 refuses what is not 0.4, Conan 2 what is not 0.5 | `GraphLockFile._loads`, Conan 1.66, and `Lockfile.deserialize`, Conan 2.36.0 |
+| `rebar.lock` | 1.1.0, 1.2.0 | Read, as older | Rebar warns that something can be lost, and goes on | `SUPPORTED_CONFIG_VERSIONS`, `apps/rebar/src/rebar.hrl`, Rebar3 `db3bb9f63e67` |
+| `yarn.lock` | Any | Read | Yarn 2 and later compares no version. Yarn 1 has one alone | `Project.ts` of `@yarnpkg/core` |
+| `Pipfile.lock` | Any | Read | Pipenv writes `pipfile-spec` 6 and never checks it | Pipenv 2027.0.7 |
+
+The other lockfiles say no version. What a version adds and Daodan does not say: the packages that npm patched (4), the
+hashes and the overrides of one package in Bun (2 and 3).
+
+**Evidence.** Two known and one or two unknown versions for each format in
+[`lockfiles.test.ts`](../mercury/src/lockfiles.test.ts) and [`inventory.test.ts`](../mercury/src/inventory.test.ts), and uv
+and pnpm up to the gap in [`test_mercury.py`](../tests/test_mercury.py). Repeat with
+`gh workflow run mercury.yml --ref develop`. On the 344 lockfiles of 167 public projects no gap is new, and none is
+missing. No project of the corpus has a lockfile of Conan, Rebar, Julia or Pipenv. Next check: with the
+[monthly review](#updating-the-lockfile-readers-from-osv-scalibr).
 
 ## Register of forks and gaps
 
@@ -709,6 +765,10 @@ of the tool and at least once a month; whoever checks updates the date.
 | OSV-SCALIBR `51620443f66a` | In the formats of Composer, Bundler, Pub, CocoaPods, Hex, Paket and Julia, a package of a folder, a repository or a private server is not told from the others ([list](#lockfile-readers)) | They are listed without an origin. These ecosystems have no advisories, so no alert is wrong. It must be solved before they have some | The readers of each format | 31 December 2026 | The packages carry their source |
 | OSV-SCALIBR `51620443f66a` | Yarn, Bun, uv, Cargo, Bundler, NuGet, Gradle and others get no group, and an optional package of pnpm looks like one of production | The [bridge](../daodan/core/mercury.py) follows the graphs of Yarn, Bun, uv, Cargo and Bundler. NuGet and Gradle transitive groups remain unknown | The readers of each format | 31 December 2026 | The readers walk the graph that these files hold, as pnpm's does |
 | OSV-SCALIBR `51620443f66a` | A TOML file nested deeply enough takes much more memory than its size: 10 KB of `a.a.a… = 1` in `pdm.lock` take over 500 MiB. A WebAssembly module never gives back what it took | `lockfiles.ts` ends the module over 512 MiB, with the reason `parser`, and starts a new one after a lockfile that took more than 64 MiB. The scan of the other files goes on | The TOML parser that the readers use, [`BurntSushi/toml`](https://github.com/BurntSushi/toml) | 31 December 2026 | The parser bounds the depth of a key |
+| OSV-SCALIBR `51620443f66a` | No reader says that a file has a version that it does not know: it reads the file as if it were of one that it knows | [`lockfileFormats.ts`](../mercury/src/lockfileFormats.ts) asks the file itself ([table](#versions-of-each-format)) | The readers of every format with a version | 2 January 2027 | The readers refuse an unknown version, or pass it on |
+| OSV-SCALIBR `51620443f66a` | It finds no package in a `Package.resolved` of version 1, which SwiftPM still reads: they are under `object` | The file is a `model_partial` gap. SwiftLint 0.47.0 has one | The reader `swift/packageresolved` | 2 January 2027 | The reader lists them |
+| OSV-SCALIBR `51620443f66a` | It finds no package in a `packages.lock.json` of version 3, which NuGet writes when a framework has an alias: each framework is at the top | The file is a `model_partial` gap | The reader `dotnet/packageslockjson` | 2 January 2027 | The reader lists them |
+| OSV-SCALIBR `51620443f66a` | It finds no package in a `Manifest.toml` of version 1, which Julia still reads: each package is at the top | The file is a `model_partial` gap | The reader `julia/manifesttoml` | 2 January 2027 | The reader lists them |
 | OSV-SCALIBR `51620443f66a` | Built for a browser or Node (`GOOS=js`), `github.com/diskfs/go-diskfs`, which every reader brings in, does not compile | [`build.sh`](../mercury/scalibr/build.sh) builds for WASI (`GOOS=wasip1`), which Node runs with `node:wasi` | The readers' shared packages | 31 December 2026 | Not needed while WASI works |
 | Node 22.23.4 (`node:wasi`) | A WebAssembly module that calls Node's own WASI functions can end the process with SIGSEGV. V8 makes such a call directly, and when the memory outside its heap is over the limit it collects the garbage inside the call, where it cannot walk the stack. Step 3 then loses its whole answer. It is rare: it takes a full memory at that moment | `lockfiles.ts` gives the module functions of its own, which call Node's | [`node-wasi-crash.mjs`](../mercury/benchmarks/node-wasi-crash.mjs) shows both ways: `node benchmarks/node-wasi-crash.mjs` in `mercury/` | 31 December 2026: Node 22.23.4 crashes, 24.24.0 does not | Daodan's pinned Node ends the direct way well: the functions stay, since they also bound the memory |
 | [scip-clang v0.4.1](#scip-clang) | Symbols declared in an `extern "C"` block | Declared gap (`EXTERN_C` in `daodan/core/indexers/clang.py`) | Issue [#544](https://github.com/sourcegraph/scip-clang/issues/544); PR [#548](https://github.com/sourcegraph/scip-clang/pull/548) by a third party, open, with a comment of ours | 9 December 2026: not merged, absent from v0.4.3 | A release contains #548 |
@@ -722,6 +782,7 @@ of the tool and at least once a month; whoever checks updates the date.
 | MSBuild `vs18.0` | `-getItem` and `-getProperty` do not name the SDKs that a project imports. Only `-preprocess` and a binary log do | Step 4 takes them from the project files ([project SDKs](reference/build-tools/dotnet.md#project-sdks)). One that an imported file names is missing | MSBuild | 2 January 2027 | MSBuild names the resolved SDKs in an item or a property |
 | [Noir 1.5.0](#noir) | The prefix of an Express router mounted with `app.use("/api", apiRouter)`, when the routes are registered by a function in another file that receives the router as an argument: 312 routes of `anything-llm` without `/api` | Nothing: the route keeps Noir's path. No patch and no gap in the product ([ADR](adr/2026-12-09-leave-noirs-lost-express-mount-prefixes-to-an-upstream-release.md)) | No issue of ours. On `main`, after v1.5.0, unreleased fixes near this case (among them PR [#3587](https://github.com/owasp-noir/noir/pull/3587) and [#3612](https://github.com/owasp-noir/noir/pull/3612)); not tested whether they cover it | 9 December 2026: v1.5.0 is the latest release | A Noir release gives the prefix on `anything-llm`; if it still does not, the issue is opened upstream |
 | pnpm 11.5.3 to 11.28.0 | Before `pnpm run`, `verifyDepsBeforeRun` takes the `enableGlobalVirtualStore` that `CI` turns off for a changed setting when the install ran without `CI`, and installs again. In Daodan's container that second install ends with EPERM on the lockfile. Measured on Paperless-ngx (11.15.1), whose start and two test scripts never ran | The restore runs with the `CI=true` of the commands that follow ([pnpm](reference/build-tools/pnpm.md#commands-daodan-runs)), at every version | [Issue 12337](https://github.com/pnpm/pnpm/issues/12337), fixed in [11.28.1](https://github.com/pnpm/pnpm/releases/tag/v11.28.1) | 22 December 2026, on 11.0.0 to 12.30.1 | No project of the corpus pins a version of the range |
+| pnpm 13 | It writes the format 13.0, a JSON document with `projects` in place of `importers` (read on 2 January 2027 in the lockfile of pnpm's own repository, at `13.0.0-alpha.1`). No reader here knows it. OSV-SCALIBR takes it for 9.0 and says `prod` of every package | The releases stay without their groups, beside a `model_partial` gap | Not out yet | 2 January 2027 | pnpm 13 is released and Mercury's reader of `pnpm-lock.yaml` knows the format |
 | pnpm 10 and later | A lockfile in format 6.0, which pnpm 8 wrote by default: the restore ends with `ERR_PNPM_BROKEN_LOCKFILE`. Measured on Next Subscriptions with 12.31.0, whose Next.js was not installed | A folder that declares no pnpm gets pnpm 9, the last that installs the format, and its lockfile is not written (`PNPM_LINES` in `daodan/core/preparation/node.py`, [ADR](adr/2026-12-26-let-the-lockfile-format-bound-an-undeclared-pnpm.md)). Formats 5.x and 6.1 stay a restore gap | The [changelog of 10.0.0](https://github.com/pnpm/pnpm/blob/v10.0.0/pnpm/CHANGELOG.md) removes the conversion on purpose and names pnpm 9 for it. pnpm [no longer supports](https://github.com/pnpm/pnpm/security/policy) the 9 line, whose last release is 9.15.9, of March 2025 | 26 December 2026: 12.31.0 is the latest release | Never expected. Check each major release for a format it drops: format 9.0 would be the next line |
 | py-tree-sitter 0.26.0 | `Point.row` and `Point.column` give back the number that the tuple holds without a reference of its own (`PyTuple_GetItem`). Each read frees a number above 256, and the process ends later with a segmentation fault | Daodan reads the point by index (`node.start_point[0]`). Three benchmarks still read the attribute: `benchmarks/box-context/score.py`, `benchmarks/stack-coverage/audit.py` and `benchmarks/start-discovery/trees.py` | [`point_get_row` in 0.26.1](https://github.com/tree-sitter/py-tree-sitter/blob/v0.26.1/tree_sitter/binding/point.c), released on 9 November 2026 | 2 January 2027 | The pin is 0.26.1 or later in `pyproject.toml`, `daodan/core/requirements.txt` and `uv.lock`. The [test](../tests/test_findings_ci.py) stays |
 | dockerfile-ast 0.7.1 | `Copy.getFromFlag()` gives nothing when the `COPY` has a second flag, such as `--link`. `getExpandedArguments()` leaves `${NAME:-word}` as written, does not expand a default that names another argument, and writes the value where `${NAME:+word}` asks for the word | [`dockerfile.ts`](../mercury/src/rules/spec/docker/dockerfile.ts) reads every flag itself and keeps a reference with `:+` as written. The other two give an image without a version on a fast scan, and BuildKit gives the version in the container | [`copy.ts`](https://github.com/rcjsuen/dockerfile-ast/blob/v0.7.1/src/instructions/copy.ts) and [`instruction.ts`](https://github.com/rcjsuen/dockerfile-ast/blob/v0.7.1/src/instruction.ts) | 2 January 2027 | The library expands the arguments as BuildKit does |
@@ -880,6 +941,10 @@ Building `scalibr/` again with Go 1.27.5 gives the shipped bytes. Nothing was ta
    git fetch https://github.com/google/osv-scalibr main
    git log --oneline <last reviewed commit>..FETCH_HEAD -- extractor/filesystem/language
    ```
+
+   Read again the source that [`lockfileFormats.ts`](../mercury/src/lockfileFormats.ts) names beside each format
+   ([table](#versions-of-each-format)). Add a version when a reader here reads it, with a sample of it in
+   `lockfiles.test.ts`.
 2. **Take the revision.** Change it in `go.mod` and `go.sum` (`go get github.com/google/osv-scalibr@<tag>`, then
    `go mod tidy`). Write the same revision, with the digest of its archive, in
    [`sources.json`](../mercury/upstream/sources.json), and record the new fingerprints with
