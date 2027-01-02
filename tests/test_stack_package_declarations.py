@@ -307,6 +307,38 @@ source = { registry = "https://pypi.org/simple" }
         ("pytest", "8.4.2", None): None, ("pytest", ">=9", None): ["dev"]}  # the lockfile is older than the request
 
 
+def test_lockfiles_that_do_not_fit_together_are_gaps_and_the_scan_stays(real_stack, tmp_path, monkeypatch):
+    """Each of these is an ordinary file. Mercury and Daodan count them in the same way, up to the last row."""
+    def crates(count):
+        names = [f"part-{number}" for number in range(count)]
+        return "\n".join(f'[[package]]\nname = "{name}"\nversion = "1.0.0"\n'
+                         'source = "registry+https://github.com/rust-lang/crates.io-index"\ndependencies = ['
+                         + "".join(f'\n "{other}",' for other in names if other != name) + "\n]\n" for name in names)
+
+    def gems(count):
+        return "GEM\n  remote: https://rubygems.org/\n  specs:\n" + "".join(
+            f"    gem-{number} (1.0)\n" for number in range(count))
+
+    npm = {"lockfileVersion": 3, "packages": {"node_modules/ms": {"version": "2.1.3"}}}
+    manifest = snapshot_of(tmp_path, {
+        "a/Cargo.lock": crates(447),  # 447 packages and 199,362 links
+        "b/Gemfile.lock": gems(192), "c/Gemfile.lock": gems(190), "d/package-lock.json": json.dumps(npm),
+        "e/package-lock.json": json.dumps(npm), "pyproject.toml": '[project]\nname = "shop"\ndependencies = ["flask>=3"]\n'})
+    answers = []
+    scan = stack_analyser.run
+    monkeypatch.setattr(stack_analyser, "run", lambda *a, **kw: answers.append(scan(*a, **kw)) or answers[0])
+    stack = stack_recognition.ensure(manifest)
+
+    assert stack["ran"] == ["stack-analyser"] and [row["name"] for row in stack["packages"]] == ["flask"]
+    assert [(row["path"], len(row["packages"])) for row in stack["lockfiles"]] == [("a/Cargo.lock", 447), ("c/Gemfile.lock", 190)]
+    assert [row["path"] for row in stack["npm_selections"]] == ["d/package-lock.json"]
+    assert [gap for gap in stack["gaps"] if gap["kind"] != "host_contract_missing"] == [
+        {"kind": "lockfile_unreadable", "path": path, "reason": "too-large"} for path in ("b/Gemfile.lock", "e/package-lock.json")]
+    monkeypatch.setattr(stack_analyser, "MAX_LOCK_ROWS", stack_analyser.MAX_LOCK_ROWS - 1)
+    with pytest.raises(stack_analyser.Gap, match="exceeds 199999 lockfile rows"):
+        stack_analyser._check_size(answers[0])
+
+
 def test_the_lockfiles_of_a_folder_say_together_where_its_packages_come_from():
     """A package of the public registry needs no name, and what the lockfile does not say is left to the settings."""
     rows = [{"path": "api/Pipfile.lock", "ecosystem": "pypi", "packages": [["requests", "2.32.5"]],

@@ -997,7 +997,7 @@ test('writes the releases of the lockfiles with the evidence only, and a gap for
     packages: [['aeson', '2.2.3.0']],
   };
   const [many, long, whole] = await Promise.all([
-    runCli({ 'api/cabal.project.freeze': aeson, 'web/Gemfile.lock': gems(100_000, 6) }, [
+    runCli({ 'api/cabal.project.freeze': aeson, 'web/Gemfile.lock': gems(200_000, 6) }, [
       '--evidence-only',
     ]),
     runCli(

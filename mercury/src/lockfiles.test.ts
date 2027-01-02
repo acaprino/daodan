@@ -776,13 +776,27 @@ test("takes what Mercury's own readers refuse, and nothing that they read", asyn
   }
 });
 
+/** The inventory of an analysis, as the command line makes it. A name with a slash is a file of a folder. */
+async function analyse(files: Record<string, string>): Promise<Inventory> {
+  const folders = new Map<string, string[]>([['/', []]]);
+  for (const file of Object.keys(files)) {
+    const [folder, name] = file.includes('/') ? file.split('/') : ['', file];
+    if (folder && !folders.has(`/${folder}`)) folders.get('/')?.push(`${folder}/`);
+    folders.set(`/${folder}`, [...(folders.get(`/${folder}`) ?? []), name]);
+  }
+  const provider = new FakeProvider({
+    paths: Object.fromEntries(folders),
+    files: Object.fromEntries(Object.entries(files).map(([name, text]) => [`/${name}`, text])),
+  });
+  const inventory = new Inventory();
+  await analyser({ inventory, provider, onLockfile: (lockfile) => inventory.add(lockfile) });
+  return inventory;
+}
+
 /** What an analysis says of one lockfile: what OSV-SCALIBR gives, and the reasons of the gaps. */
 async function analysed(name: string, text: string): Promise<[Omit<Lockfile, 'path'>[], string[]]> {
-  const inventory = new Inventory();
-  const found: Lockfile[] = [];
-  const provider = fixture({ [name]: text });
-  await analyser({ inventory, provider, onLockfile: (lockfile) => found.push(lockfile) });
-  return [found.map(({ path: _, ...rest }) => rest), inventory.readerGaps.map((gap) => gap.reason)];
+  const { lockfiles: found, readerGaps } = await analyse({ [name]: text });
+  return [found.map(({ path: _, ...rest }) => rest), readerGaps.map((gap) => gap.reason)];
 }
 
 const npmSix = (dependencies?: object): string =>
@@ -853,6 +867,96 @@ test.each([
     [{ type: 'npm', packages: [['ms', '2.1.3']] }],
     ['invalid-or-unsupported'],
   ]);
+});
+
+/** A Cargo.lock of this many crates, each of which needs all the others: far more links than packages. */
+function wovenCargo(count: number): string {
+  const names = Array.from({ length: count }, (_, i) => `part-${i}`);
+  return names
+    .map((name) => {
+      const needs = names.filter((other) => other !== name).map((other) => ` "${other}",\n`);
+      return `[[package]]
+name = "${name}"
+version = "1.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+dependencies = [
+${needs.join('')}]
+`;
+    })
+    .join('\n');
+}
+
+const yarnClassic = (names: string[]): string => {
+  const registry = 'https://registry.yarnpkg.com';
+  const entries = names.map(
+    (name) => `${name}@^1.0.0:\n  version "1.0.0"\n  resolved "${registry}/${name}.tgz"\n`
+  );
+  return ['# yarn lockfile v1\n', ...entries].join('\n');
+};
+
+const tooLarge = (file: string): Lockfile => ({ path: file, packages: [], reason: 'too-large' });
+
+test('counts the links of a lockfile as its packages, and a smaller one still fits', async () => {
+  // Each has 300 packages and 89,700 links. Two take 180,000 of the 200,000 rows.
+  const { lockfiles: found } = await analyse({
+    'one/Cargo.lock': wovenCargo(300),
+    'three/Cargo.lock': wovenCargo(300),
+    'two/Cargo.lock': wovenCargo(300),
+    'web/Gemfile.lock': 'GEM\n  remote: https://rubygems.org/\n  specs:\n    rake (13.3.0)\n',
+  });
+
+  expect(found.map(({ packages, edges }) => [packages.length, edges?.length])).toStrictEqual([
+    [300, 89_700],
+    [300, 89_700],
+    [0, undefined],
+    [1, undefined],
+  ]);
+  expect(found[2]).toStrictEqual(tooLarge('two/Cargo.lock'));
+});
+
+test('gives one room to what every reader says, and reads once what has no place in it', async () => {
+  // 3 MB each in the answer: the third is over 8 MiB.
+  const names = Array.from({ length: 1500 }, (_, i) => String(i).padStart(1000, 'n'));
+  const listed = (entry: (name: string) => string): string =>
+    names.map((name) => entry(name)).join('');
+  const inventory = await analyse({
+    'a/package-lock.json': JSON.stringify({
+      lockfileVersion: 3,
+      packages: Object.fromEntries(
+        names.map((name) => [`node_modules/${name}`, { version: '1.0.0' }])
+      ),
+    }),
+    'b/pnpm-lock.yaml': `lockfileVersion: '9.0'
+importers: {}
+packages:
+${listed((name) => `  ${name}@1.0.0: { resolution: { integrity: sha512-AAAA } }\n`)}
+snapshots:
+${listed((name) => `  ${name}@1.0.0: {}\n`)}`,
+    'c/bun.lock': JSON.stringify({
+      lockfileVersion: 1,
+      workspaces: {},
+      packages: Object.fromEntries(
+        names.map((name) => [name, [`${name}@1.0.0`, '', {}, 'sha512-AAAA']])
+      ),
+    }),
+    'd/yarn.lock': yarnClassic(names),
+    'e/cabal.project.freeze': 'constraints: any.aeson ==2.2.3.0\n',
+    'f/yarn.lock': yarnClassic(['ms']),
+  });
+
+  expect(inventory.npmLocks.map((lock) => [lock.path, lock.nodes.length])).toStrictEqual([
+    ['a/package-lock.json', 1500],
+  ]);
+  expect(inventory.nodeLocks.map((lock) => [lock.path, lock.nodes.length])).toStrictEqual([
+    ['b/pnpm-lock.yaml', 1500],
+    ['f/yarn.lock', 1],
+  ]);
+  expect(inventory.lockfiles).toStrictEqual([
+    tooLarge('c/bun.lock'),
+    { path: 'e/cabal.project.freeze', type: 'hackage', packages: [['aeson', '2.2.3.0']] },
+    tooLarge('d/yarn.lock'),
+  ]);
+  expect(inventory.readerGaps).toStrictEqual([]);
 });
 
 test('says which files it could not read, without their text, and reads the others', async () => {

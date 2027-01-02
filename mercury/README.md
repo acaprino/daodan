@@ -157,8 +157,8 @@ completion only. It never enters `mentions`, technologies or evidence.
 ### Lockfiles
 
 Mercury's own readers give the releases of npm 7 and later (`npmLocks`), `pnpm-lock.yaml` 9, `yarn.lock` and `bun.lock`
-(`nodeLocks`). `--evidence-only` also writes `lockfiles` on the root, one row for each other lockfile the scan meets and
-for each one that those readers refuse:
+(`nodeLocks`). `--evidence-only` also writes `lockfiles` on the root, one row for each other lockfile the scan meets, for
+each one that those readers refuse and for each one that does not fit:
 
 ```json
 {
@@ -180,9 +180,15 @@ for each one that those readers refuse:
   The project's own packages are neither listed nor counted, and nothing counts what the reader passes over.
 - `reason` says why packages are missing. `invalid` is a file that its reader refuses, or with the marks of an unfinished
   merge. `parser` is one that ends the reader, or takes more than 512 MiB of memory. `too-large` is one over 4 MiB (1 MiB
-  for `Pipfile.lock`), or one that would bring the scan over 100,000 packages or 8 MiB of output. It is left out whole,
-  and the next ones are read. `unreadable` is one that cannot be opened. A file that no reader can read and that
-  Mercury's own refused has no row: its gap is in `readerGaps`.
+  for `Pipfile.lock`), or one that does not fit. `unreadable` is one that cannot be opened. A file that no reader can
+  read and that Mercury's own refused has no row: its gap is in `readerGaps`.
+
+All the lockfiles of a scan, `npmLocks` and `nodeLocks` included, share 200,000 rows and 8 MiB of the output. Every
+element of their lists is a row: a package, a link between two packages, a root. One that does not fit is left out whole,
+and a smaller one after it still can. Daodan counts the rows again in the same way.
+
+**Example.** Each of the shop's 60 services has a `Cargo.lock` of 1,200 packages and 3,600 links. The first 41 are in the
+answer, and the other 19 are `too-large`. Without the limit, Daodan would refuse the whole answer.
 
 The readers are those of [OSV-SCALIBR](https://github.com/google/osv-scalibr) (Apache-2.0), compiled to WebAssembly from
 [`scalibr/`](./scalibr/main.go). They get the name and the text of one file and nothing else. The licences of the Go

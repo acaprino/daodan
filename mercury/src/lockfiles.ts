@@ -214,7 +214,7 @@ export async function readLockfiles(
     if (type !== 'file' || !(names.has(name) || pylock.test(name))) continue;
     if (shrinkwrap && name === 'package-lock.json') continue; // npm ignores it.
     const file = portablePath(path.relative(provider.basePath, fp));
-    if (inventory?.nodeLocks.some((lock) => lock.path === file)) continue;
+    if (inventory?.has(file)) continue;
     const stat = await provider.stat(fp);
     const limit = name === 'Pipfile.lock' ? MAX_PIPFILE_BYTES : MAX_LOCKFILE_BYTES;
     const large = (stat?.size ?? 0) > limit;
