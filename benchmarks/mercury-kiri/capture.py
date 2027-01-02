@@ -11,125 +11,32 @@ import os
 import subprocess
 import sys
 import tempfile
-import time
-from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+
+from side import analyse, checkout, describe, read, read_arm  # noqa: E402
+
 PINS = {"a": "22ec9e842f4d2cc70a8eaa97b824e7ce779dd5fb", "b": "c13de38e55565b183f27598d615e9c4711e316aa"}
 
 
-def checkout(folder, commit):
-    """Fetch only the measured application, bundled readers, corpus records and their benchmark helpers."""
-    folder.mkdir()
-
-    def git(*args):
-        return subprocess.check_output(["git", *args], cwd=folder, timeout=240, text=True).strip()
-
-    git("init", "-q")
-    git("remote", "add", "origin", "https://github.com/acaprino/daodan.git")
-    git("config", "remote.origin.promisor", "true")
-    git("config", "remote.origin.partialclonefilter", "blob:none")
-    git("fetch", "-q", "--depth=1", "--filter=blob:none", "origin", commit)
-    git(
-        "sparse-checkout",
-        "set",
-        "--no-cone",
-        "/daodan/",
-        "/benchmarks/module-discovery/*.py",
-        "/benchmarks/step4-baseline/*.py",
-        "/tests/references/*.py",
-        "/tests/real_build_tools.py",
-        "/examples/*/source.json",
-        "/pyproject.toml",
-    )
-    git("-c", "core.hooksPath=/dev/null", "checkout", "-q", "--detach", "FETCH_HEAD")
-    assert git("rev-parse", "HEAD") == commit
-
-
 def measure(root, case, arm):
-    """In a fresh interpreter, use just this revision's Daodan modules and packaged data."""
-    src = root / arm
-    sys.path[:0] = [str(src), str(src / "benchmarks/step4-baseline"), str(src / "benchmarks/module-discovery")]
-    import baseline as base
-    import discovery
-
-    from daodan.core import container, stack_analyser
-    from daodan.core.snapshot_store import inventory_digest, open_snapshot
-
-    project = root / case / "project"
-    out = root / case / arm
-    out.mkdir()
-    snap = out / "snapshot"
-    (out / "state.json").write_text(
-        json.dumps(
-            {
-                "run_id": "no-ai",
-                "snapshot": {"format": "sqlite", "path": "snapshot/manifest.sqlite", "storage_version": 1},
-            }
-        )
-    )
-    with base.no_model():
-        base.require_kiri()
-        start = time.monotonic()
-        result = discovery.measure(project, snap, fast_scan=False)
-        seconds = round(time.monotonic() - start, 3)
-        base.verify_stubs(snap)
+    """In a fresh interpreter, one side of the historical pair."""
+    src, out = root / arm, root / case / arm
+    result, seconds = analyse(src, root / case / "project", out)
     assert result["state"] == "ran"
-    starts, steps = {}, {}
-    for line in (snap / "pipeline-events.jsonl").read_text(encoding="utf-8").splitlines():
-        event = json.loads(line)
-        step = event.get("step")
-        if event["kind"] == "step.started":
-            starts[step] = datetime.fromisoformat(event["at"])
-        elif event["kind"] == "step.finished" and step in starts:
-            steps[step] = round((datetime.fromisoformat(event["at"]) - starts[step]).total_seconds(), 3)
-    sources = {k.partition("@")[0]: v for k, v in result["premap"]["sources"].items()}
-    assert ("renovate" in sources) == (arm == "a")
-    stack = base.read(snap / "stack.json")
+    meta, inventory, digest = describe(src, case, out / "snapshot", result, seconds)
+    assert ("renovate" in meta["sources"]) == (arm == "a")
+    stack = read(out / "snapshot/stack.json")
     assert "stack-analyser" in stack["ran"]
-    with open_snapshot(snap / "manifest.sqlite") as store:
-        assert stack["inventory_digest"] == inventory_digest(store)
-        inventory = {
-            "header": [store.get(k) for k in ("schema", "root", "target", "scope")],
-            "files": {path: [v.get("raw_hash"), v.get("language")] for path, v in store.iter_listed()},
-        }
-    meta = {
-        "mode": "github",
-        "slot": os.environ["GITHUB_RUN_ID"],
-        "seconds": seconds,
-        "steps": steps,
-        "started": min(starts.values()).isoformat(),
-        "network": result["network"],
-        "sources": sources,
-        "commit": base.read(src / "examples" / case / "source.json")["commit"],
-        "kiri": container.KIRI_VERSION,
-        "analyzer": stack_analyser.VERSION,
-    }
+    assert stack["inventory_digest"] == digest
+    meta = {"mode": "github", "slot": os.environ["GITHUB_RUN_ID"], **meta}
     (out / "measurement.json").write_text(json.dumps({"meta": meta, "inventory": inventory}), encoding="utf-8")
 
 
-def read_arm(directory):
-    def read(path):
-        return json.loads(path.read_bytes())
-
-    record = read(directory / "measurement.json")
-    snapshot = directory / "snapshot"
-    stack = read(snapshot / "stack.json")
-    record["stack"] = {"found": [i["id"] for i in stack["found"]], "digest": stack["inventory_digest"]}
-    record["modules"] = {
-        "modules": [
-            m for m in read(snapshot / "modules.json")["modules"] if m.get("provenance") in ("build", "virtual")
-        ]
-    }
-    record["premap"] = read(snapshot / "premap.json")
-    record["technologies"] = read(snapshot / "technologies.json")
-    return record
-
-
 def pair(root, case, order):
-    sys.path.insert(0, str(HERE))
     import kiri_evidence as evidence
 
     sys.path.insert(0, str(root / "b/tests"))

@@ -1,0 +1,80 @@
+"""The rows of stack.json, premap.json, modules.json and technologies.json under their identity, with who states each.
+
+`kiri_evidence.facts` counts what a project has. These rows add what the counts cannot show: an entry that one side
+lost while it gained another, a library no longer given to its module, and the source behind a fact that stayed.
+"""
+
+import collections
+
+from kiri_evidence import clean, digest, val
+
+
+def _source(name):
+    """A source without its version: `mercury-manifests@daodan/premap/v1` and the next release of it are one source."""
+    return clean(str(name).partition("@")[0])
+
+
+def _part(value):
+    """One field of an identity. A list is an argument vector or a group of tests: its digest stands for it. The line of
+    a declaration is left out, because two readers can point at different lines of one entry."""
+    if isinstance(value, (list, dict)):
+        return digest(value)
+    path, mark, line = str(value or "").rpartition("#L")
+    return clean(path if mark and line.isdigit() else value)
+
+
+def rows(stack, premap, modules, technologies, identity):
+    """`{kind: {key: sources}}`. `identity` is the pre-map's own table of the fields that make two entries one fact."""
+    found = collections.defaultdict(dict)
+
+    def add(kind, key, sources=()):
+        found[kind].setdefault(tuple(key), set()).update(sources)
+
+    for entry in stack.get("found", ()):
+        for sign in entry.get("signs", ()):
+            key = (entry["id"], *val(sign, "sign", "path", "value", "strength"))
+            add("stack.signs", key, [_source(sign.get("source"))])
+    for kind, fields in identity.items():
+        for row in premap.get(kind, ()):
+            add(f"premap.{kind}", [_part(row.get(name)) for name in fields[0]], map(_source, row.get("sources") or ()))
+    for gap in premap.get("gaps", ()):
+        add(
+            "premap.gaps",
+            (clean(gap.get("kind")), _source(gap.get("source") or ""), _part(gap.get("path") or gap.get("unit"))),
+        )
+    for module in modules.get("modules", ()):
+        add("modules.modules", val(module, "id", "provenance", "kind", "name"))
+        for manifest in module.get("manifests") or ():
+            add("modules.manifests", (clean(module["id"]), clean(manifest)))
+    for edge in modules.get("edges", ()):
+        add("modules.edges", val(edge, "kind", "source", "target"))
+    for module in technologies.get("modules", ()):
+        unit = clean(module["id"])
+        for technology, site in module.get("technology_evidence", {}).items():
+            add("technologies.technologies", (unit, technology), [clean(site.get("path"))])
+        for library in module.get("libraries", ()):
+            key = (unit, *val(library, "ecosystem", "name", "path"))
+            add("technologies.libraries", key, map(_source, library.get("sources") or ()))
+        for service in module.get("configured_services", ()):
+            add("technologies.configured_services", (unit, *val(service, "name", "path")))
+    return {kind: {key: sorted(sources) for key, sources in keys.items()} for kind, keys in found.items()}
+
+
+def traced(old, new):
+    """For each kind: the rows of each side, the keys only one side has, with who states them, and what moved.
+
+    `moved` counts the keys both sides have whose sources differ, by the two sets of sources. `unattributed` names the
+    keys that had a source and have none."""
+    result = {}
+    for kind in sorted(old.keys() | new.keys()):
+        left, right = old.get(kind, {}), new.get(kind, {})
+        both = left.keys() & right.keys()
+        moved = collections.Counter(f"{'+'.join(left[k])} > {'+'.join(right[k])}" for k in both if left[k] != right[k])
+        result[kind] = {
+            "rows": [len(left), len(right)],
+            "lost": [[*key, left[key]] for key in sorted(left.keys() - right.keys())],
+            "added": [[*key, right[key]] for key in sorted(right.keys() - left.keys())],
+            "moved": dict(sorted(moved.items())),
+            "unattributed": [list(key) for key in sorted(both) if left[key] and not right[key]],
+        }
+    return result
