@@ -237,6 +237,9 @@ A record of `modules.json` carries these fields. How the envelope shows a module
 | `description`, `responsibility` | What the manifest says of the unit; what a declared or proposed module is responsible for. |
 | `evidence`, `gaps`, `conflicts`, `coverage` | The lines that prove the module; what could not be established for it; members shared with another module; counts of members and files. |
 
+**Example.** `orders` imports the BOM `junit-bom` and uses `junit-jupiter-api`. Its module depends on `junit-jupiter-api`
+alone. The dependency check lists both.
+
 ### Declared and proposed modules
 
 `codebase-modules.json` has the form `{"schema": "daodan/declared-modules/v1", "modules": [...]}`, with at most 500

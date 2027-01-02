@@ -127,12 +127,16 @@ Mercury write it in the same words, because the join compares the text. Elements
 | No condition, or `Condition="true"` | The version, without a condition |
 | `Condition="false"` | Nothing |
 | A condition on the group and one on the item | `(group) and (item)` |
+| A condition on a `<Version>` inside an item | One more row, as for a condition on the item |
 | `<When>` in a `<Choose>` | The condition that the branch writes |
 | `<Otherwise>` | The negation of the conditions of the other branches |
 | `Update` | Its version goes to the items before it. With a condition it is one more row |
 | `Remove` | The items before it go away. With a condition they stay |
 | Two `Include` of one package under the same condition | The first, as NuGet keeps it |
-| A `Version` attribute and `<Version>` elements in one item | The last one, as MSBuild reads them |
+| A `Version` attribute and a `<Version>` in one item, both without a condition | The last one, as MSBuild reads them |
+
+**Example.** `Till.csproj` asks for `Shop.Printer` with `<Version>2.1.0</Version>` and, for `net9.0` alone, a second
+`<Version>` at 3.0.0. Daodan lists 2.1.0 without a condition and 3.0.0 with that of `net9.0`.
 
 Where MSBuild answers, its version replaces the expression of the row that gave it. MSBuild evaluates a project with several
 target frameworks outside them, where a version can be one that NuGet restores for none: Daodan keeps what the files write.
@@ -301,15 +305,14 @@ says «4 test finora», with no percentage.
 - In a project with several target frameworks, a version written as an expression stays missing. Step 4 asks the inner builds
   for their shared frameworks, not for their packages. **Example.** `Till` targets `net8.0` and `net9.0` and asks for
   `Shop.Printer` at `$(PrinterVersion)`: Daodan lists it without a version.
-- MSBuild takes the first `<When>` whose condition holds. Daodan gives each branch its own condition alone, so where two of them
-  can hold together both rows seem to apply.
-- A condition longer than 512 characters leaves its package without the condition and the version. 512 is the longest version
-  that Daodan reads (`MAX_LENGTH` in `daodan/core/versions.py`). An `<Otherwise>` after many branches can have one.
+- Where two conditions can hold together both rows seem to apply. MSBuild takes the first `<When>`, and the last `<Version>` of
+  an item. Daodan gives each its own condition alone.
+- A condition longer than 512 characters leaves its package without the condition and the version, and so do the conditions
+  of the `<Version>` elements of one item when they are longer together. 512 is the longest version that Daodan reads
+  (`MAX_LENGTH` in `daodan/core/versions.py`). An `<Otherwise>` after many branches can have such a condition.
 - Each project repeats the versions that the central file gives to its packages. Where their conditions are together longer
   than 512 characters, or where the project and the central file have more than one condition each, the project has the
   package without a version. The versions stay with `Directory.Packages.props`.
-- A condition on a `<Version>` element inside an item leaves the package without a version. **Example.** `Shop.Printer` has
-  `<Version>2.1.0</Version>`, and 3.0.0 in a second `<Version>` for `net9.0` alone: Daodan lists it without a version.
 - A condition or a version that holds an address (`://`) is left out with the version: an address can hold a credential.
 - NuGet stops reading `global.json` after `msbuild-sdks`. Daodan reads it whole, and takes no version where there is a syntax
   error anywhere in the file.
