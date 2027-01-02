@@ -7,7 +7,11 @@ One rule, owned here, for every script that walks a tree:
 - what Git ignores, when the target is inside a work tree that does not
   ignore it and git answers;
 - every directory whose name starts with a dot, but those the register of
-  step 1 has a criterion for (`daodan.formats.register.READ_DOT_DIRECTORIES`);
+  step 1 has a criterion for (`daodan.formats.register.READ_DOT_DIRECTORIES`).
+  Of one it has none for, only pip's requirements files are read, directly in
+  it or in its `requirements/`, and only those Git tracks: pip fixes neither
+  their name nor their place, a command gives the path, so no criterion can
+  name the folder. tqdm keeps those of its build and tests in `.meta/`;
 - dependency and build directories, by name, but those Git tracks a file in and
   Linguist does not call vendored: pypa/build keeps its own code in `src/build/`,
   a Go project its packaging in `build/package/`, and the name is no reason to
@@ -35,8 +39,8 @@ could not have its snapshot written.
 A script may read less than the perimeter. None reads more: a usage found in a
 file the snapshot never recorded is a citation no phase file can carry.
 
-Standard library only, the register of the files step 1 collects (`daodan.formats.register`) and Linguist's expressions
-of vendored paths (`daodan.formats.detection.linguist_expressions`).
+Standard library only, the register of the files step 1 collects (`daodan.formats.register`), Linguist's expressions
+of vendored paths (`daodan.formats.detection.linguist_expressions`) and what a requirements file is (`python_manifests`).
 """
 
 from __future__ import annotations
@@ -126,6 +130,13 @@ def _key(relative: str) -> str:
     return os.path.normcase(relative.replace("\\", "/").rstrip("/"))
 
 
+def _dot_folder(folder: str) -> str | None:
+    """The outermost dot folder on the way to `folder`, itself included, that the register has no criterion for."""
+    parts = folder.split("/")
+    return next(("/".join(parts[:depth]) for depth, part in enumerate(parts, 1)
+                 if part.startswith(".") and part != "." and part not in READ_DOT_DIRECTORIES), None)
+
+
 def _held(git: str, base: Path) -> bool:
     """
     True when the base is inside a work tree that does not ignore it.
@@ -189,7 +200,9 @@ class Perimeter:
         self._links: set[Path] = set()
         self._ignored_seen: set[Path] = set()
         self._unlisted: set[Path] = set()
+        self._listed: list[bytes] | None = None
         self._tracked_dirs: frozenset[str] | None = None
+        self._dot_requirements: frozenset[str] | None = None
         self._prefix: str | None = None  # the base's path from the work tree's top, asked once
 
     def _ask_git(self) -> tuple[frozenset[str], frozenset[str], str]:
@@ -226,10 +239,11 @@ class Perimeter:
 
     def _skips_directory(self, path: Path, relative: str, record: bool) -> bool:
         name = path.name
-        if name.startswith(".") and name not in READ_DOT_DIRECTORIES:
-            if record and name not in _UNREPORTED:
+        dot = _dot_folder(relative)
+        if dot is not None:
+            if record and dot == relative and name not in _UNREPORTED:
                 self._dot.add(path)
-            return True
+            return name in _UNREPORTED or _key(relative) not in self._requirements()
         if name in _PRUNABLE_DIRS and not self._committed(relative):
             if record and _key(relative) not in self._ignored_dirs:
                 self._dependency.add(path)
@@ -257,12 +271,33 @@ class Perimeter:
             return None
         return proc.stdout if proc is not None and proc.returncode == 0 else None
 
+    def _index(self) -> list[bytes]:
+        """The paths Git tracks below the base, asked once and only when a walk meets a directory they decide on.
+        Empty when Git does not answer: the name prunes then."""
+        if self._listed is None:
+            self._listed = (self._git("ls-files", "-z") or b"").split(b"\0") if self.git_ignore == "applied" else []
+        return self._listed
+
+    def _requirements(self) -> frozenset[str]:
+        """pip's requirements files that Git tracks in a dot folder the register has no criterion for, directly or in
+        its `requirements/`, and the folders that lead to them."""
+        if self._dot_requirements is None:
+            from daodan.core.python_manifests import is_requirements, requirements_home
+            found: set[str] = set()
+            for raw in self._index():
+                if b"/." not in b"/" + raw:
+                    continue
+                relative = raw.decode("utf-8", errors="surrogateescape")
+                if is_requirements(relative) and _dot_folder(home := requirements_home(relative)) == home:
+                    found.update(map(_key, (relative, relative.rpartition("/")[0], home)))
+            self._dot_requirements = frozenset(found)
+        return self._dot_requirements
+
     def _tracked(self) -> frozenset[str]:
-        """The directories below the base that hold a file Git tracks, asked once and only when a walk meets a
-        dependency or build directory Git does not ignore. Empty when Git does not answer: the name prunes then."""
+        """The directories below the base that hold a file Git tracks."""
         if self._tracked_dirs is None:
             dirs: set[str] = set()
-            for raw in (self._git("ls-files", "-z") or b"").split(b"\0"):
+            for raw in self._index():
                 parts = raw.decode("utf-8", errors="surrogateescape").split("/")[:-1]
                 dirs.update(_key("/".join(parts[:depth])) for depth in range(1, len(parts) + 1))
             self._tracked_dirs = frozenset(dirs)
@@ -283,6 +318,8 @@ class Perimeter:
         return detection.linguist_expressions()["vendor"].search(self._prefix + relative + "/") is not None
 
     def _ignores_file(self, path: Path, relative: str, record: bool) -> bool:
+        if _dot_folder(relative.rpartition("/")[0]) is not None:
+            return _key(relative) not in self._requirements()
         if _key(relative) not in self._ignored_files:
             return False
         if record:
@@ -346,7 +383,8 @@ class Perimeter:
 
     @property
     def dot_directories(self) -> list[Path]:
-        """The dot directories the walk pruned, outermost only, in a stable order."""
+        """The dot directories the walk left out, all but the requirements files it read there, outermost only, in a
+        stable order."""
         return sorted(self._dot)
 
     @property

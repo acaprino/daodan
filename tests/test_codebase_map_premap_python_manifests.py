@@ -1,6 +1,8 @@
 """Declared Python packages and the boundary between the host and uv's frozen model."""
 from __future__ import annotations
 
+import subprocess
+
 import pytest
 
 from daodan.core import build_units, premap, python_manifests, snapshot
@@ -267,6 +269,40 @@ def test_a_url_that_pip_names_is_a_package_of_its_origin_and_its_ref_is_no_versi
     assert {name: stated[name] for name in ("widget", "gizmo", "bolt", "nut", "gear")} == {
         "widget": "https://git.example.com", "gizmo": "ssh://git.example.com", "bolt": "https://files.example.com",
         "nut": "https://files.example.com", "gear": "https://git.example.com"}
+
+
+def test_the_requirements_of_a_dot_folder_are_declared_in_their_own_file_for_the_project_that_holds_it(tmp_path):
+    """The shop keeps the requirements of its build and of its tests in `.ops/`, which no criterion names. Each file Git
+    tracks there keeps its own lines: a library the shop also asks for elsewhere stays two requests, a file another one
+    includes is read once, and a constraint installs nothing. What Git does not track there is not the shop's, as what
+    Git ignores elsewhere is not, also when a tracked file includes it: the include is a gap."""
+    project = tmp_path / "project"
+    for rel, text in {
+            "pyproject.toml": "[project]\nname = 'shop'\nversion = '1'\n"
+                              "[project.optional-dependencies]\nnotebook = ['widgets>=6']\n",
+            ".ops/requirements-build.txt": "maker>=0.1\nuploader\n",
+            ".ops/requirements-test.txt": "-r requirements-common.txt\n-c requirements-limits.txt\n-r local.in\n"
+                                          "checker ; python_version < '3.13'\n"
+                                          "git+https://git.example.com/shop/notes.git@main#egg=notes\nwidgets\n",
+            ".ops/requirements-common.txt": "-r requirements-test.txt\ncommon\n",
+            ".ops/requirements-limits.txt": "widgets<9\nnever-installed==1\n"}.items():
+        (project / rel).parent.mkdir(parents=True, exist_ok=True)
+        (project / rel).write_text(text, encoding="utf-8")
+    for argv in (["init", "-q"], ["add", "-A"]):
+        subprocess.run(["git", *argv], cwd=project, check=True, timeout=60)
+    record = _scan(tmp_path, {".ops/local.in": "beside\n", ".ops/requirements-mine.in": "mine\n",
+                              ".gitignore": "requirements-own.in\n", "requirements-own.in": "own\n"})
+    assert sorted((p["declared_in"], p["name"], p.get("version"), p.get("marker")) for p in record["packages"]) == [
+        (".ops/requirements-build.txt#L1", "maker", ">=0.1", None), (".ops/requirements-build.txt#L2", "uploader", None, None),
+        (".ops/requirements-common.txt#L2", "common", None, None),
+        (".ops/requirements-test.txt#L4", "checker", None, 'python_version < "3.13"'),
+        (".ops/requirements-test.txt#L5", "notes", None, None), (".ops/requirements-test.txt#L6", "widgets", None, None),
+        ("pyproject.toml#L5", "widgets", ">=6", None)]
+    [unit] = record["units"]
+    assert (unit["root"], unit["manifest"], unit["config"]["requirements"]) == (".", "pyproject.toml", [
+        ".ops/requirements-build.txt", ".ops/requirements-common.txt", ".ops/requirements-test.txt"])
+    assert [(gap["path"], gap["cause"]) for gap in record["gaps"] if gap["kind"] == "manifest_partial"] == [
+        (".ops/requirements-test.txt", "include not read")]
 
 
 def test_an_invalid_pip_requirement_has_a_line_and_action(tmp_path):

@@ -13,6 +13,7 @@ import pytest
 from daodan.core import module_inventory, retrieval, scope_planner, snapshot, usage_finder
 from daodan.core.delegated_tasks import commands
 from daodan.core.snapshot_store import open_snapshot
+from daodan.core.tree_scope import Perimeter
 
 APP = {"app.py": "def main():\n    return 1\n"}
 OVER_THE_LIMIT = 21_000_000  # bytes: over `source_files.MAX_FILE_BYTES`, a `file_too_large` gap of the inventory
@@ -75,6 +76,39 @@ def test_hidden_build_configuration_is_inventoried_without_admitting_other_hidde
     manifest, _ = read(tmp_path, {**inputs, ".private/pipeline.yml": "steps: []"})
     with open_snapshot(manifest) as store:
         assert {path for path, _ in store.iter_listed()} == set(inputs)
+
+
+def test_a_dot_folder_nobody_names_gives_only_the_requirements_files_git_tracks(tmp_path):
+    """pip fixes neither the name nor the place of a requirements file: the command gives its path. A project can keep
+    its own in a dot folder no criterion names, where tools write too, and Git alone tells the two apart. The tracked
+    ones directly in the folder or in its `requirements/` are inventoried; nothing else of it is, and the scope still
+    names the folder. `covers` answers as the walk does."""
+    own = {"app.py": "x = 1\n", ".ops/requirements-build.txt": "build\n", ".ops/requirements/test.in": "pytest\n",
+           "api/.ops/requirements.txt": "httpx\n"}
+    project = files(tmp_path / "proj", {
+        **own, ".ops/release.py": "x = 1\n", ".ops/notes.txt": "x\n", ".ops/pyproject.toml": "[project]\n",
+        ".ops/.cache/requirements.txt": "x\n", ".skills/pdf/requirements.txt": "x\n", ".daodan/requirements.txt": "x\n"})
+    (project / ".ops/requirements-link.txt").symlink_to(tmp_path / "outside.txt")
+    git(project)
+    (project / ".git/info/exclude").write_text(".env/\n", encoding="utf-8")
+    files(project, {".ops/requirements-local.txt": "x\n", ".venv/requirements.txt": "x\n", ".env/requirements.txt": "x\n"})
+    manifest = tmp_path / "out" / "manifest.sqlite"
+    paths, _ = walked(project, manifest)
+    with open_snapshot(manifest) as store:
+        skipped = store.get("scope")["skipped"]
+    assert set(paths) == set(own)
+    assert skipped["dot_directories"] == [".env", ".ops", ".skills", ".venv", "api/.ops"]
+    assert skipped["links"] == [".ops/requirements-link.txt"]
+    perimeter = Perimeter(project)
+    present = (path.relative_to(project) for path in project.rglob("*") if path.is_file())
+    assert {rel.as_posix() for rel in present if rel.parts[0] != ".git" and perimeter.covers(project / rel)} == set(own)
+
+
+def test_without_git_a_dot_folder_nobody_names_stays_out_whole(tmp_path):
+    """Nothing says which files of the folder are the project's."""
+    paths, _ = walked(files(tmp_path / "proj", {"app.py": "x = 1\n", ".ops/requirements.txt": "build\n"}),
+                      tmp_path / "out" / "manifest.sqlite")
+    assert paths == ["app.py"]
 
 
 def test_the_index_of_a_project_without_a_large_file_is_fresh(tmp_path):

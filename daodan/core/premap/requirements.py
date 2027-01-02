@@ -237,8 +237,8 @@ def _parse(text: str) -> dict:
 
 def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
     """A `.in` file's text, read from disk in a folder the snapshot holds (the snapshot does not hold every
-    `.in` an include or a header names); None when there is no such file, or when it is a link or cannot be read,
-    which is a gap of its own."""
+    `.in` an include or a header names); None when there is no such file or the walk of step 1 leaves it out (one Git
+    ignores, or does not track in a dot folder), or when it is a link or cannot be read, which is a gap of its own."""
     from daodan.core import confinement
     try:
         text = disk_text(context, rel)
@@ -248,7 +248,11 @@ def _read_in(context, rel: str, gaps: list[dict]) -> str | None:
                      "detail": f"{rel} is a link or cannot be read, so the requirements it lists are not in the map",
                      "remedy": "Keep the file itself in the project, not a link, readable, and scan again."})
         return None
-    return None if text is None else text.replace("\r\n", "\n")
+    inventory = context.inventory
+    if text is None or not (rel in inventory.headers or inventory.perimeter is None
+                            or inventory.perimeter.covers(context.root / rel)):
+        return None
+    return text.replace("\r\n", "\n")
 
 
 def _in_files(context, gaps: list[dict]) -> dict[str, str]:
