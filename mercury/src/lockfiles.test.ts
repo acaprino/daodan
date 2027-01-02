@@ -776,6 +776,85 @@ test("takes what Mercury's own readers refuse, and nothing that they read", asyn
   }
 });
 
+/** What an analysis says of one lockfile: what OSV-SCALIBR gives, and the reasons of the gaps. */
+async function analysed(name: string, text: string): Promise<[Omit<Lockfile, 'path'>[], string[]]> {
+  const inventory = new Inventory();
+  const found: Lockfile[] = [];
+  const provider = fixture({ [name]: text });
+  await analyser({ inventory, provider, onLockfile: (lockfile) => found.push(lockfile) });
+  return [found.map(({ path: _, ...rest }) => rest), inventory.readerGaps.map((gap) => gap.reason)];
+}
+
+const npmSix = (dependencies?: object): string =>
+  JSON.stringify({ name: 'shop', lockfileVersion: 1, dependencies });
+
+test.each([
+  {
+    about: 'npm 6, with a package of a repository alone',
+    name: 'package-lock.json',
+    text: npmSix({
+      forked: { version: `git+${repository}#${commit}`, from: `git+${repository}` },
+    }),
+    lockfile: { packages: [], ignored: 1 },
+  },
+  {
+    about: 'npm 6, without dependencies',
+    name: 'package-lock.json',
+    text: npmSix(),
+    lockfile: { packages: [] },
+  },
+  {
+    about: 'pnpm 8, without dependencies',
+    name: 'pnpm-lock.yaml',
+    text: "lockfileVersion: '6.0'\n",
+    lockfile: { packages: [] },
+  },
+  {
+    about: 'npm 6, when it cannot be read',
+    name: 'package-lock.json',
+    text: npmSix(['forked']),
+    lockfile: { packages: [], reason: 'invalid' },
+  },
+])('has no gap of Mercury for a lockfile of $about', async ({ name, text, lockfile }) => {
+  expect(await analysed(name, text)).toStrictEqual([[lockfile], []]);
+});
+
+const nine = `importers:
+  .:
+    dependencies:
+      ms: { specifier: ^2.1.3, version: 2.1.3 }
+packages:
+  ms@2.1.3: { resolution: { integrity: sha512-AAAA } }
+snapshots:
+  ms@2.1.3: {}
+`;
+
+// OSV-SCALIBR reads a format after 9.0 as if it were that one, and would say `prod` of what pnpm 13 writes for development.
+test.each([
+  { about: 'pnpm 9.1', name: 'pnpm-lock.yaml', text: `lockfileVersion: '9.1'\n${nine}` },
+  { about: 'pnpm 10.0', name: 'pnpm-lock.yaml', text: `lockfileVersion: '10.0'\n${nine}` },
+  {
+    about: 'pnpm 13.0',
+    name: 'pnpm-lock.yaml',
+    text: `{
+\t"lockfileVersion": "13.0",
+\t"projects": { ".": { "devDependencies": { "ms": "^2.1.3" } } },
+\t"packages": { "ms@2.1.3": { "integrity": "sha512-AAAA" } },
+}
+`,
+  },
+  {
+    about: 'bun.lock 4',
+    name: 'bun.lock',
+    text: '{"lockfileVersion":4,"packages":{"ms":["ms@2.1.3","",{},"sha512-AAAA"]}}',
+  },
+])('gives the releases of an unknown format ($about) beside its gap', async ({ name, text }) => {
+  expect(await analysed(name, text)).toStrictEqual([
+    [{ type: 'npm', packages: [['ms', '2.1.3']] }],
+    ['invalid-or-unsupported'],
+  ]);
+});
+
 test('says which files it could not read, without their text, and reads the others', async () => {
   const depth = 100_000;
   const provider = fixture({

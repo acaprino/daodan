@@ -227,10 +227,11 @@ export async function readLockfiles(
       large || text === undefined
         ? { packages: [], reason: large ? 'too-large' : 'unreadable' }
         : await extract(name, text);
-    // A file that Mercury refused has its gap already. It stays, alone, unless the releases are here.
-    const gap = inventory?.readerGaps.find((one) => one.path === file);
-    if (gap && found.packages.length === 0) continue;
-    if (inventory && gap) inventory.readerGaps = inventory.readerGaps.filter((one) => one !== gap);
+    // A file that Mercury refused has its gap already, and keeps it: no reader knows its format.
+    const refused = inventory?.readerGaps.some((gap) => gap.path === file);
+    if (refused && found.reason) continue;
+    // Of such a file only the releases: SCALIBR says `prod` of whatever it finds no mark on.
+    if (refused) found.packages = found.packages.map(([release, version]) => [release, version]);
     onLockfile({ path: file, ...found });
   }
 }

@@ -198,6 +198,26 @@ snapshots:
   ).toThrow('unsupported lock');
 });
 
+test('a pnpm lockfile that holds only what pnpm installs for itself is the one of no dependency', () => {
+  const itself = `---
+lockfileVersion: '9.0'
+importers:
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm: { specifier: 11.29.2, version: 11.29.2 }
+packages:
+  pnpm@11.29.2: { resolution: { integrity: sha512-AAAA } }
+snapshots:
+  pnpm@11.29.2: {}
+`;
+  const none = { manager: 'pnpm', nodes: [], edges: [], roots: [], skipped: 0 };
+
+  expect(readLock('pnpm-lock.yaml', itself)).toStrictEqual({ ...none, path: 'pnpm-lock.yaml' });
+  expect(readLock('pnpm-lock.yaml', '')).toStrictEqual({ ...none, path: 'pnpm-lock.yaml' });
+  expect(() => readLock('pnpm-lock.yaml', `${itself}---\nx: bad\n`)).toThrow('unsupported lock');
+});
+
 test('yarn Classic and Berry omit local sources and keep the registry identity', () => {
   const classic = readLock(
     'yarn.lock',

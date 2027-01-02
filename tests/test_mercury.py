@@ -197,11 +197,31 @@ snapshots:
 
 def test_toolchain_survives_without_packages_and_invalid_lock_is_a_gap(real_stack, tmp_path):
     stack, facts = recognize(tmp_path, {".node-version": "22.1.0", "Chart.yaml": "name: example",
-                                       "pnpm-lock.yaml": "lockfileVersion: '6.0'\nimporters: {}"})
+                                       "pnpm-lock.yaml": "lockfileVersion: '10.0'\nimporters: {}"})
     assert not facts.get("node_lockfiles")
     assert any(row["tool"] == "node" and row["version"] == "22.1.0" for row in facts["toolchains"])
     assert {"path": "Chart.yaml", "managers": ["helmv3"]} in stack["manager_files"]
     assert any(gap["kind"] == "model_partial" and gap["path"] == "pnpm-lock.yaml" for gap in stack["gaps"])
+
+
+@pytest.mark.parametrize("files, lockfile, gaps", [
+    ({"package.json": '{"dependencies": {"cart": "git+ssh://git@example.org/shop/cart.git"}}',
+      "package-lock.json": json.dumps({"name": "shop", "lockfileVersion": 1, "dependencies": {
+          "cart": {"version": f"git+ssh://git@example.org/shop/cart.git#{'0' * 40}"}}})},
+     {"path": "package-lock.json", "ignored": 1}, []),
+    ({"package.json": '{"devDependencies": {"ms": "^2.1.3"}}', "pnpm-lock.yaml": """{
+\t"lockfileVersion": "13.0",
+\t"projects": {".": {"devDependencies": {"ms": "^2.1.3"}}},
+\t"packages": {"ms@2.1.3": {"integrity": "sha512-AAAA"}},
+}
+"""}, {"path": "pnpm-lock.yaml", "ecosystem": "npm", "packages": [["ms", "2.1.3"]]},
+     [("model_partial", "pnpm-lock.yaml")]),
+], ids=["npm 6", "pnpm 13"])
+def test_a_format_older_than_mercury_is_read_and_a_newer_one_is_a_gap_beside_its_releases(
+        real_stack, tmp_path, files, lockfile, gaps):
+    stack, facts = recognize(tmp_path, files)
+    assert stack["lockfiles"] == [lockfile]
+    assert [(gap["kind"], gap["path"]) for gap in stack["gaps"] + facts["gaps"]] == gaps
 
 
 def test_invalid_sites_do_not_invalidate_other_locks():
