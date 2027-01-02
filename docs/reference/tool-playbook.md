@@ -784,9 +784,14 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   the line below is two commands. The reader joins them where the first one ends with a comma.
 - **The project's own POMs among the external packages (2 January 2027).** Mercury gives every `dependency` and `parent` of
   a POM. A module that asks for a sibling, or names the parent beside it, became an external package: 156 rows in four
-  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of the project
+  projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of its reactor
   builds, in that version or without a version that can be read. A parent that someone else publishes stays, with the
   role `parent`. Run `tests/test_codebase_map_premap_packages.py -k maven_modules`.
+- **A POM that nothing ties to the one that asks is another project (2 January 2027).** The rule above compared the
+  requests with every `pom.xml` of the snapshot. With a POM that a test reads, `src/test/resources/fixture/pom.xml`, named
+  `com.google.guava:guava`, the `guava` that the program asks for was not on the map and the dependency check did not see
+  it. `jvm_files.projects` now groups the POMs by `<module>` and by the parent's `relativePath`. On the 11 Maven projects
+  of the corpus the same 168 requests leave. Run `tests/test_codebase_map_premap_packages.py -k neither_a_module`.
 - **One Gradle plugin, two names (2 January 2027).** The step 4 reader named a plugin by its id and Mercury by the artifact
   that Gradle publishes for it, `<id>:<id>.gradle.plugin`
   ([Plugin Marker Artifacts](https://docs.gradle.org/current/userguide/plugins.html#sec:plugin_markers)), so each plugin was

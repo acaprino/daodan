@@ -78,12 +78,17 @@ release only with a proof:
   writes: no `-D` of `.mvn/maven.config` or `.mvn/jvm.config` names its property, and the POM imports it once, its
   profiles included.
 
-In every other case the release is the one that the POM writes, stated by the readers of the file alone, and a gap on the
-name of the BOM stays open. An import of a profile has a row at its own line, beside the one it replaces: the map does not
-call the two releases a conflict.
+In every other case the release is the one that the POM writes, stated by the readers of the file alone. Where the marks
+show the BOM only at another release, a `model_partial` gap names the BOM with both. Where the POM does not give the name
+of the BOM, the gap on that name stays open. An import of a profile has a row at its own line, beside the one it replaces:
+the map does not call the two releases a conflict.
 
 **Example.** The `next` profile of the shop's `orders` imports `platform-bom` 8.0 in place of 7.2.1. Daodan shows two rows,
 one for each line. In a build that leaves `next` off, Maven is a source of 7.2.1 only.
+
+**Example.** `.mvn/maven.config` of the shop has `-Dplatform.version=8.0`, and the POM of `orders` gives that property
+7.2.1. Daodan shows 7.2.1 without Maven among its sources, and a gap: "Maven takes the versions of
+org.invented:platform-bom from release 8.0, not from 7.2.1, which this POM writes."
 
 **Example.** The shop's `orders` imports `${platform.group}:platform-bom:${platform.version}` and asks for `core`
 without a version. Daodan shows `org.invented:platform-bom` 7.2.1 with the role `bom` at the line of the import, and
@@ -94,15 +99,21 @@ answers it.
 ## Modules and parents of the project
 
 A POM can ask for another POM of the same project, as a dependency or as its parent. That one is a unit of the project
-and no external package. Daodan reads the coordinate and the version of every POM of the snapshot and compares them with
-what the other POMs ask for. Without a version, or with one that only Maven can evaluate, the POM of the project is
-meant, as in Maven's reactor. A version that no POM of the project builds is a published release and stays a package. So
-does a parent from a repository, with the role `parent`: what it manages reaches the module through Maven.
+and no external package. Daodan compares what a POM asks for with the coordinates and the versions of the POMs of its
+reactor: those that a `<module>`, of a profile too, or the `relativePath` of a parent ties to it, directly or through
+others. A parent counts only where the POM there has its coordinates, as Maven checks. Without a version, or with one that
+only Maven can evaluate, the POM of the reactor is meant. A version that no POM of the reactor builds is a published
+release and stays a package. So does a parent from a repository, with the role `parent`: what it manages reaches the
+module through Maven.
 
 **Example.** `till/pom.xml` has the parent `org.invented:shop` 1.0, which is the root of the project, and asks for
 `org.invented:catalogue` with `${project.version}`, its sibling. Neither is a package. The root's own parent,
 `spring-boot-starter-parent` 3.4.1, is one with the role `parent`. If `till` asked for `catalogue` 0.9, that would be a
 published release, and the fast scan would show it.
+
+**Example.** `till` asks for `com.google.guava:guava`, and one of its tests reads a small POM with that same name,
+`src/test/resources/fixture/pom.xml`. The map shows `guava` and the dependency check covers it, because no module and no
+parent ties the POM of the test to the shop.
 
 The background run draws an edge to another module at the release of its sources, or for a range, as Maven joins the
 projects of a reactor. Another release of it is an external package. **Example.** `compat` asks for the published
@@ -208,7 +219,8 @@ Surefire, it would say «14 test finora».
   `jvm-files` at the dependency or in the same pom's `dependencyManagement` or `pluginManagement`; one an imported
   BOM or a parent outside the reactor manages stays unknown.
 - Where the effective POM does not prove the release of an import, the package keeps the version that the POM writes and
-  Maven is not among its sources.
+  Maven is not among its sources. A gap says so only where the marks show another release. A BOM without a mark, because it
+  only imports others or its parent writes the versions, has none.
 - An import is stated at the POM that writes it, with the release in force there. A child that gives another value to
   the property has another release in force, because Maven inherits the import before it reads the property. The map
   does not say it. **Example.** The shop's parent imports `platform-bom` at `${platform.version}`, which is 2, and `till`
