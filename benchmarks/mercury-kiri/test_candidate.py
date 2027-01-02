@@ -21,10 +21,13 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import candidate  # noqa: E402
 import kiri_evidence  # noqa: E402
+import records  # noqa: E402
 import revisions  # noqa: E402
 import side  # noqa: E402
 
 from daodan.core.engine_pass import _process_alive  # noqa: E402
+from daodan.core.premap import IDENTITY  # noqa: E402
+from daodan.core.service_registry import package_key  # noqa: E402
 
 REPO = candidate.REPO
 SHOP = {
@@ -270,6 +273,15 @@ def test_a_complete_pair_holds_what_the_comparison_needs(measured):
     assert record["totals"]["identity"][2:] == [0, 0]
 
 
+def test_the_programs_of_a_side_are_those_that_had_commands_with_their_release(measured):
+    """The others read files. Two sides with another release of a program did not do the same work."""
+    change = 'edit("premap.json", lambda d: d["sources"].append(dict(source="tsc@9.9.9", tools=["tsc"], state="ran")))'
+    arms = measured(b=change)["arms"]
+    old, new = arms["a"]["programs"], arms["b"]["programs"]
+    assert new.pop("tsc") == ["9.9.9", ["tsc"]] and old == new
+    assert old["compose"][1] == ["compose"] and "npm-files" not in old
+
+
 @pytest.mark.parametrize("order", ["ab", "ba"])
 def test_the_order_is_the_one_asked_for_and_a_is_always_the_reference(measured, order):
     record = measured(order=order, b='edit("premap.json", lambda d: d["packages"].pop())')
@@ -287,6 +299,48 @@ def test_an_entry_lost_while_another_arrives_is_seen_at_the_same_count(measured)
     packages = record["traced"]["premap.packages"]
     assert packages["rows"] == [4, 4]
     assert packages["lost"][0][:3] == ["npm", "zod", "package.json"] and "stack-analyser" in packages["lost"][0][3]
+
+
+def test_a_package_that_left_the_declarations_says_which_lockfile_still_holds_it(measured):
+    lock = 'dict(path="package-lock.json", ecosystem="npm", packages=[["zod", "3.1.0", "prod"]], sources=["lock@1"])'
+    moved = f'edit("premap.json", lambda d: (d["packages"].pop(), d.setdefault("lockfiles", []).append({lock})))'
+    lost = measured(b=moved)["traced"]["premap.packages"]["lost"]
+    assert [[*row[:3], row[4:]] for row in lost] == [["npm", "zod", "package.json", ["package-lock.json"]]]
+
+
+@pytest.mark.parametrize(
+    "premap, where",
+    [
+        ({"node_lockfiles": [{"path": "pnpm-lock.yaml", "nodes": [{"name": "zod", "key": "zod@3.1.0"}]}]}, "npm"),
+        ({"node_declarations": [{"locked": [{"name": "zod", "path": "pnpm-lock.yaml"}, {"path": "x"}]}]}, "npm"),
+        ({"package_graphs": [{"path": "pnpm-lock.yaml", "ecosystem": "npm", "nodes": [{"name": "Zod"}]}]}, "npm"),
+        ({"lockfiles": [{"path": "uv.lock", "ecosystem": "pypi", "packages": [["typing_extensions", "4"]]}]}, "pypi"),
+        ({"lockfiles": [{"path": "Cargo.lock", "ecosystem": "crates", "packages": [["zod", "3.1.0"]]}]}, None),
+        ({"packages": [{"name": "zod", "ecosystem": "npm", "declared_in": "web/package.json"}]}, None),
+    ],
+)
+def test_a_lost_package_is_looked_for_in_every_table_of_its_own_ecosystem(premap, where):
+    """The file it was declared in comes first: there only the table changed."""
+    rows = [["npm", "zod", "pnpm-lock.yaml", ["r"]], ["pypi", "Typing.Extensions", "a.txt", ["r"]], ["go", "zod", "", []]]
+    records.place(rows, premap, package_key)
+    told = {"npm": [["pnpm-lock.yaml"], [], []], "pypi": [[], ["uv.lock"], []], None: [[], [], []]}
+    assert [row[4:] for row in rows] == told[where]
+
+
+def test_an_origin_lost_and_an_origin_added_are_told_apart():
+    """A folder that no longer takes packages from a private registry, and one that now does."""
+
+    def origins(*hosts):
+        row = {"ecosystem": "npm", "path": ".", "sources": ["npm-files@1"]}
+        row["origins"] = dict(zip(("==", "@shop/cart", "@shop/till"), hosts, strict=False))
+        return records.rows({}, {"package_origins": [row]}, {}, {}, IDENTITY)
+
+    public, private = "https://registry.npmjs.org", "https://npm.shop.invalid"
+    both, one = origins(public, private, private), origins(public)
+    less, more = (records.traced(*pair)["premap.package_origins"] for pair in ((both, one), (one, both)))
+    assert (less["rows"], len(less["lost"]), len(less["added"])) == ([2, 1], 1, 0)
+    assert (more["rows"], len(more["lost"]), len(more["added"])) == ([1, 2], 0, 1)
+    assert less["lost"] == more["added"] and "shop" not in json.dumps([less, more])
 
 
 def test_a_library_no_longer_given_to_its_module_is_a_loss_with_the_same_packages(measured):
@@ -320,7 +374,7 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
     """Same module, same packages: the files, the languages, the tools and the technologies it lost each have a row."""
     tools = 'edit("modules.json", lambda d: [m.update(toolchains=[dict(tool="node", version={})]) for m in d["modules"]])\n'
     lose = (
-        'edit("modules.json", lambda d: [m.update(files=m["files"][1:], languages={}, status="proposed") '
+        'edit("modules.json", lambda d: [m.update(files=m["files"][1:], languages={}, members=[], status="proposed") '
         'for m in d["modules"]])\n'
         'edit("technologies.json", lambda d: [m.update(frameworks=[], services=[], tools=[]) for m in d["modules"]])'
     )
@@ -333,6 +387,7 @@ def test_what_a_module_is_made_of_is_compared_when_the_module_stays(measured):
 
     files = [["api/main.py", "api/pyproject.toml"], ["api/pyproject.toml"]]
     assert api("modules.files") == [[[len(one), kiri_evidence.digest(one)]] for one in files]
+    assert [rows[0][0] for rows in api("modules.members")] == [1, 0]
     assert api("modules.languages") == [[["python"]], []]
     assert api("modules.toolchains") == [[["node", ">=20"]], [["node", ""]]]
     assert [rows[0][-1] for rows in api("modules.roles")] == ["confirmed", "proposed"]

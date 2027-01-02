@@ -25,13 +25,17 @@ def _part(value):
 
 
 ROLES = ("frameworks", "services", "tools")  # the lists that technologies.json sorts a module's technologies into
+# Where a pre-map holds a package beside `packages`: what a lockfile records and the graph a package manager states.
+TABLES = {"lockfiles": "packages", "node_lockfiles": "nodes", "node_declarations": "locked", "package_graphs": "nodes"}
 
 
 def rows(stack, premap, modules, technologies, identity):
     """`{kind: {key: sources}}`. `identity` is the pre-map's own table of the fields that make two entries one fact.
 
-    An exclusion adds why, and the files of a module are their number and the digest of their paths."""
-    identity = {**identity, "excluded": (("path", "why"),)}
+    An exclusion adds why, a folder that takes packages from several origins has a row for each, and the files and the
+    members of a module are their number and the digest of their paths."""
+    identity = {kind: fields for kind, fields in identity.items() if kind != "package_origins"}
+    identity["excluded"] = (("path", "why"),)
     found = collections.defaultdict(dict)
 
     def add(kind, key, sources=()):
@@ -44,15 +48,22 @@ def rows(stack, premap, modules, technologies, identity):
     for kind, fields in identity.items():
         for row in premap.get(kind, ()):
             add(f"premap.{kind}", [_part(row.get(name)) for name in fields[0]], map(_source, row.get("sources") or ()))
+    for row in premap.get("package_origins", ()):
+        origins = row["origins"]
+        for origin in set(origins.values() if isinstance(origins, dict) else origins):
+            key = (*val(row, "ecosystem", "path"), digest(origin))
+            add("premap.package_origins", key, map(_source, row.get("sources") or ()))
     for name, record in (("stack", stack), ("premap", premap), ("technologies", technologies)):
         for gap in record.get("gaps", ()):
             key = [_part(gap.get(field)) for field in ("kind", "language")] + [_part(gap.get("path") or gap.get("unit"))]
             add(f"{name}.gaps", key, [_source(gap.get("source") or "")])
     for module in modules.get("modules", ()):
         unit, files = clean(module["id"]), sorted(module.get("files") or ())
+        members = sorted(str(one.get("path")) for one in module.get("members") or ())
         add("modules.modules", val(module, "id", "provenance", "kind", "name"))
         add("modules.roles", val(module, "id", "nature", "location", "status"))
         add("modules.files", (unit, len(files), digest(files)))
+        add("modules.members", (unit, len(members), digest(members)))
         for language in module.get("languages") or ():
             add("modules.languages", (unit, clean(language)))
         for tool in module.get("toolchains") or ():
@@ -92,3 +103,21 @@ def traced(old, new):
             "unattributed": [list(key) for key in sorted(both) if left[key] and not right[key]],
         }
     return result
+
+
+def place(lost, premap, same):
+    """Add to each row of `lost` packages the file whose lockfile or graph still holds the package for the other side:
+    two readers can put one entry in two tables, and then nothing is lost but the declaration. `same` is Daodan's own
+    form of a name in an ecosystem."""
+    held = collections.defaultdict(lambda: collections.defaultdict(set))
+    for kind, entries in TABLES.items():
+        for table in premap.get(kind, ()):
+            ecosystem = table.get("ecosystem", "npm")  # the two tables of Node name none
+            for one in table.get(entries, ()):
+                one = one if isinstance(one, dict) else {"name": one[0]}  # a lockfile's package is a list
+                if one.get("name"):
+                    held[ecosystem][same(ecosystem, one["name"])].add(clean(one.get("path") or table["path"]))
+    for row in lost:
+        ecosystem, name, declared = row[:3]
+        if ecosystem in held and (files := held[ecosystem].get(same(ecosystem, name))):
+            row.append(declared if declared in files else min(files))

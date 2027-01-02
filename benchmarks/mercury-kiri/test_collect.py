@@ -60,7 +60,7 @@ def record(case, order="ab", a=100.0, b=70.0, **changes):
         "traced": {
             "premap.packages": {
                 "rows": [4, 4],
-                "lost": [["npm", "zod", "package.json", ["renovate"]]],
+                "lost": [["npm", "zod", "package.json", ["renovate"], "package-lock.json"]],
                 "added": [["npm", "yup", "package.json", ["mercury-manifests"]]],
                 "moved": {"renovate > mercury-manifests": 2},
                 "unattributed": [["npm", "react", "package.json"]],
@@ -203,19 +203,20 @@ def test_other_logs_are_counted_and_never_read_as_pairs(campaign):
 
 
 def test_every_difference_has_its_key_and_who_states_it(campaign):
-    """A program that the two sides ran at another release is one too: their facts and times are of another work."""
+    """A program that the two sides ran at another release is one too: their facts and times are of another work. A
+    lost package says which file still holds it for the candidate."""
     campaign()
     with (campaign.out / "differences.csv").open(encoding="utf-8", newline="") as handle:
-        rows = [tuple(row.values()) for row in csv.DictReader(handle) if row["case"] == "a-shop-0"]
+        rows = [tuple(row.values())[1:] for row in csv.DictReader(handle) if row["case"] == "a-shop-0"]
     assert rows == [
-        ("a-shop-0", "facts.identity", "lost", '["npm", "zod"]', "", "1"),
-        ("a-shop-0", "facts.identity", "added", '["npm", "yup"]', "", "1"),
-        ("a-shop-0", "premap.packages", "lost", '["npm", "zod", "package.json"]', "renovate", "1"),
-        ("a-shop-0", "premap.packages", "added", '["npm", "yup", "package.json"]', "mercury-manifests", "1"),
-        ("a-shop-0", "premap.packages", "unattributed", '["npm", "react", "package.json"]', "", "1"),
-        ("a-shop-0", "premap.packages", "moved", "", "renovate > mercury-manifests", "2"),
-        ("a-shop-0", "installed", "lost", '["tsc", "node@20.19.5"]', "", "1"),
-        ("a-shop-0", "installed", "added", '["tsc", "node@18.20.8"]', "", "1"),
+        ("facts.identity", "lost", '["npm", "zod"]', "", "1", ""),
+        ("facts.identity", "added", '["npm", "yup"]', "", "1", ""),
+        ("premap.packages", "lost", '["npm", "zod", "package.json"]', "renovate", "1", "package-lock.json"),
+        ("premap.packages", "added", '["npm", "yup", "package.json"]', "mercury-manifests", "1", ""),
+        ("premap.packages", "unattributed", '["npm", "react", "package.json"]', "", "1", ""),
+        ("premap.packages", "moved", "", "renovate > mercury-manifests", "2", ""),
+        ("installed", "lost", '["tsc", "node@20.19.5"]', "", "1", ""),
+        ("installed", "added", '["tsc", "node@18.20.8"]', "", "1", ""),
     ]
 
 

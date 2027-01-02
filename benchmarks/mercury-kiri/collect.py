@@ -260,27 +260,28 @@ def installed(arm):
 
 def differences(rows, chosen):
     """One row per key or installed release that one side alone has, or key that changed its sources, over the finished
-    pairs."""
+    pairs. The last column is the file that still holds a lost package for the candidate (`records.place`)."""
     for row in rows:
         case = row["caso"]
         record = chosen[case][1] if case in chosen else {}
         for name, change in record.get("changes", {}).items():
             for side in ("lost", "added"):
                 for key in change[side]:
-                    yield case, f"facts.{name}", side, json.dumps(key, ensure_ascii=False), "", 1
+                    yield case, f"facts.{name}", side, json.dumps(key, ensure_ascii=False), "", 1, ""
         for name, change in record.get("traced", {}).items():
             for side in ("lost", "added"):
-                for *key, sources in change[side]:
-                    yield case, name, side, json.dumps(key, ensure_ascii=False), " ".join(sources), 1
+                for entry in change[side]:
+                    *key, sources, place = entry if isinstance(entry[-1], str) else [*entry, ""]
+                    yield case, name, side, json.dumps(key, ensure_ascii=False), " ".join(sources), 1, place
             for key in change["unattributed"]:
-                yield case, name, "unattributed", json.dumps(key, ensure_ascii=False), "", 1
+                yield case, name, "unattributed", json.dumps(key, ensure_ascii=False), "", 1, ""
             for move, count in change["moved"].items():
-                yield case, name, "moved", "", move, count
+                yield case, name, "moved", "", move, count, ""
         if record.get("state") == "complete":
             a, b = (installed(record["arms"][key]) for key in "ab")
             for side, only in (("lost", a - b), ("added", b - a)):
                 for one in sorted(only):
-                    yield case, "installed", side, json.dumps(one), "", 1
+                    yield case, "installed", side, json.dumps(one), "", 1, ""
 
 
 def coverage(rows, chosen):
@@ -327,7 +328,7 @@ def main(argv=None):
     table(given.out / "timing.csv", TIMING, (row.values() for row in timing(rows, chosen)))
     header = ("case", "metric", "old", "mercury", "only_old", "only_mercury")
     table(given.out / "coverage.csv", header, coverage(rows, chosen))
-    header = ("case", "kind", "change", "key", "sources", "count")
+    header = ("case", "kind", "change", "key", "sources", "count", "elsewhere")
     table(given.out / "differences.csv", header, differences(rows, chosen))
     (given.out / "summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{result['complete']} of {result['cases']} cases have a complete pair, {len(rejected)} records rejected")

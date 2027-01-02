@@ -349,6 +349,13 @@ class Session:
         arm["recogniser"] = read(out / "snapshot/stack.json")["checkers"]
         arm["sources"] = {name: [source["state"], source["seconds"]] for name, source in one["meta"]["sources"].items()}
         arm["causes"] = self._causes(key, arm["sources"], one["premap"].get("gaps", ()))
+        # The sources that had commands for the engine, by the release that answered and their tools. The others read files.
+        arm["programs"] = {
+            name: [evidence.clean(release), row["tools"]]
+            for row in one["premap"]["sources"]
+            if row.get("tools")
+            for name, _, release in [row["source"].partition("@")]
+        }
         arm.update({name: one["meta"][name] for name in ("kiri", "analyzer")})
         return evidence.outline(one)
 
@@ -371,6 +378,8 @@ class Session:
 
     def _compare(self, record, work):
         """The evidence of two finished sides, and the class their times belong to."""
+        from daodan.core.service_registry import package_key
+
         a, b = (self._read(work / key) for key in "ab")
         found = evidence.comparison(record["case"], a, b)
         kind, reasons = evidence.outcome(found["before"], found["after"])
@@ -378,6 +387,7 @@ class Session:
         if broken:
             kind, reasons = broken[0][0], [text for _, text in broken] + reasons
         traced = records.traced(*(self._rows(work / key) for key in "ab"))
+        records.place(traced.get("premap.packages", {}).get("lost", ()), b["premap"], package_key)
         return {**found, "class": kind, "reasons": reasons, "traced": traced}
 
     @staticmethod
