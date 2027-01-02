@@ -428,6 +428,44 @@ def test_an_msbuild_expression_is_no_version_beside_the_one_it_evaluates_to(firs
     assert conflicts == ([c["value"] for c in joined["conflicts"]] if "conflicts" in joined else None)
 
 
+NET8, NET9 = "'$(TargetFramework)' == 'net8.0'", "'$(TargetFramework)' == 'net9.0'"
+
+
+def _joined(*parts):
+    """The rows of one reference to Kit, as (version, condition, sources, conflicts). Each part: (source, rank, [(version, condition)])."""
+    package = {"ecosystem": "nuget", "name": "Kit", "declared_in": "App.csproj"}
+    joined = premap.join([{"source": source, "rank": rank, "facts": {"packages": [
+        {**package, **{key: value for key, value in (("version", version), ("target", target)) if value}}
+        for version, target in rows]}} for source, rank, rows in parts])["packages"]
+    return [(row.get("version"), row.get("target"), row["sources"], [c["value"] for c in row.get("conflicts", ())]) for row in joined]
+
+
+def test_two_conditions_of_an_msbuild_file_are_two_requests_in_every_source():
+    """The row that MSBuild evaluated joins the one with its condition. The other alternative is no conflict with it."""
+    written = [("8.0.1", NET8), ("9.0.0", NET9)]
+    assert _joined(("dotnet@1", "model", [("9.0.0", NET9)]), ("project-files@1", "reader", written),
+                   ("stack-analyser@1", "scanner", written[::-1])) == [
+        ("9.0.0", NET9, ["dotnet@1", "project-files@1", "stack-analyser@1"], []),
+        ("8.0.1", NET8, ["project-files@1", "stack-analyser@1"], [])]
+
+
+@pytest.mark.parametrize("evaluated,rows", [
+    ("1.8.0", [("1.8.0", None, ["dotnet@1"], []), ("$(Kit8)", NET8, ["project-files@1", "stack-analyser@1"], []),
+               ("9.0.0", NET9, ["project-files@1", "stack-analyser@1"], [])]),
+    ("9.0.0", [("9.0.0", NET9, ["dotnet@1", "project-files@1", "stack-analyser@1"], []),
+               ("$(Kit8)", NET8, ["project-files@1", "stack-analyser@1"], [])])], ids=["of neither row", "of one row"])
+def test_a_version_that_msbuild_evaluated_without_its_condition_is_not_given_one_by_chance(evaluated, rows):
+    assert _joined(("dotnet@1", "model", [(evaluated, None)]), ("project-files@1", "reader", [(None, NET8), ("9.0.0", NET9)]),
+                   ("stack-analyser@1", "scanner", [("$(Kit8)", NET8), ("9.0.0", NET9)])) == rows
+
+
+def test_a_reference_whose_versions_another_file_gives_is_no_request_of_its_own():
+    """The scanner reads the project alone. The reader has one row for each version that the central file gives it."""
+    assert _joined(("project-files@1", "reader", [("8.0.1", NET8), ("9.0.0", NET9)]),
+                   ("stack-analyser@1", "scanner", [(None, None)])) == [
+        ("8.0.1", NET8, ["project-files@1", "stack-analyser@1"], []), ("9.0.0", NET9, ["project-files@1"], [])]
+
+
 def test_a_catalog_or_workspace_entry_is_one_package_used_by_each_member(tmp_path, real_stack):
     from test_mercury import recognize
     _, facts = recognize(tmp_path, {

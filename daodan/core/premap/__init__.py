@@ -279,10 +279,11 @@ def _sdk(item: dict) -> str | None:
 
 
 def package_variant(item: dict):
-    """A workflow can use several refs, and two npm groups can give one alias distinct targets."""
+    """A workflow can use several refs, two npm groups can give one alias distinct targets, and two conditions of an
+    MSBuild file two versions."""
     if item.get("ecosystem") == "npm" and item.get("package_name"):
         return item.get("group"), item["package_name"]
-    return item.get("version") if item.get("ecosystem") == "github-actions" else item.get("marker")
+    return item.get({"github-actions": "version", "nuget": "target"}.get(item.get("ecosystem"), "marker"))
 
 
 def _package_matcher(entries: list[dict], source: str):
@@ -318,9 +319,12 @@ def _package_matcher(entries: list[dict], source: str):
         else:
             # Only an unmarked declaration can corroborate a different condition.
             fallback = None if variant else ...
-            found = index.get((base, fallback, version or ...))
+            # The version that MSBuild evaluated can be that of another condition of the file.
+            found = index.get((base, fallback, version if variant and item["ecosystem"] == "nuget" else version or ...))
             if not found and version:
                 found = index.get((base, fallback, None))
+            if found and not version and not variant and item["ecosystem"] == "nuget":
+                found = {min(found)}  # the reference alone, whose versions another file gives: each of its rows says it
         if not found or len(found) != 1:
             return None
         i = next(iter(found))
