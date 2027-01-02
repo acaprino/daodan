@@ -369,10 +369,18 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     graph = {"modules": [
         {"name": kind, "id": kind, "kind": kind, "paths": ["."], "provenance": "build",
          "manifests": [path], "files": ["package.json", "package-lock.json"]}
-        for kind, path in [("npm-package", "package.json"), ("python-project", "pyproject.toml")]]}
-    result = technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
-                                 inputs=("digest", str(tmp_path), {}, graph))
-    app, sibling = result["modules"]
+        for kind, path in [("npm-package", "package.json"), ("python-project", "pyproject.toml"),
+                           ("nx-project", "package.json")]]}
+
+    def derive(facts):
+        return technologies.derive(manifest, {"entries": []}, facts, recognized=stack,
+                                   inputs=("digest", str(tmp_path), {}, graph))
+
+    def ruled(unit):
+        return {row["name"] for row in unit.get("resolved_libraries", ()) if row.get("role") == "override"}
+
+    result = derive(facts)
+    app, sibling, built = result["modules"]
     pins = {row["name"]: row for row in app["resolved_libraries"]}
     assert set(pins) == {"parent", "@shop/fork", "unchanged"}
     assert len(app["resolved_libraries"]) == len(pins)
@@ -380,10 +388,14 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     assert not pins["@shop/fork"]["direct"] and pins["@shop/fork"]["alias"] == "leaf"
     assert pins["@shop/fork"]["location"] == "node_modules/leaf"
     assert pins["unchanged"]["role"] == "override"
-    assert not any(row.get("role") == "override" for row in sibling.get("resolved_libraries", ()))
+    # The folder is the same. Only the units built from the manifest have a part in its rules, whatever their kind.
+    assert not ruled(sibling) and {row["name"] for row in built["resolved_libraries"]} == set(pins)
+    assert not any(map(ruled, derive({**facts, "excluded": [{"path": "package.json", "why": "generated"}]})["modules"]))
     report = scan.report(None, result, facts)
     evidence = [e for row in report["components"] if row["name"] == "@shop/fork" for e in row["evidence"]]
     assert {e["kind"] for e in evidence} == {"locked"}
+    del graph["modules"][2], graph["modules"][0]["manifests"]  # no model says who builds from the manifest
+    assert all(map(ruled, derive(facts)["modules"]))
 
 
 @pytest.mark.parametrize("request_text, parent_rule, applies", [("*", {}, True), ("*", {".": "2"}, True), ("2", {}, False)])

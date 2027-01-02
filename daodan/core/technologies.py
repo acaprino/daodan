@@ -445,6 +445,10 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
 
     physical = [m for m in graph["modules"] if m["provenance"] in modules.PHYSICAL]
     physical_owners = _physical_owners(physical)
+    builders: dict[str, set[str]] = {}  # a manifest -> the units built from it
+    for owner in physical:
+        for rel in owner.get("manifests") or ():
+            builders.setdefault(rel, set()).add(owner["id"])
     scoped = package_scopes(physical, facts.get("packages") or ())
     scoped_packages_by_unit: dict[str, list[tuple]] = {}
     unscoped_packages_by_path: dict[str | None, list[tuple]] = {}
@@ -538,13 +542,14 @@ def derive(manifest: Path, registry: dict, facts: dict, *, recognized=None, inpu
         }
         if unit["provenance"] in modules.PHYSICAL:
             paths = set(unit.get("manifests", ()))
-            # A tree policy belongs to its npm project. Sharing a folder with it gives no other build
-            # unit ownership of the lock. A direct declaration at the same slot retains precedence.
-            if unit["kind"] == "npm-package":
-                for site in sorted(paths & overridden.keys()):
-                    if not service_registry._is_excluded(site, left_out):
-                        for key, pin in overridden[site].items():
-                            pins.setdefault(key, pin)
+            # An override belongs to the units built from its manifest, whatever their kind (an Nx or Angular project is
+            # one). Sharing the folder gives no other unit a part in it, unless no model supplied its owner. A direct
+            # declaration at the same slot retains precedence.
+            for site in sorted(owned & overridden.keys()):
+                if (unit["id"] in builders.get(site, (unit["id"],))
+                        and not service_registry._is_excluded(site, left_out)):
+                    for key, pin in overridden[site].items():
+                        pins.setdefault(key, pin)
             manifests = paths | {lib["path"] for lib in libs if lib["ecosystem"] == "npm"}
             installed = [{"ecosystem": "npm", "source": "npm-installed", "root": tree["root"],
                           "path": rel, "observed_at": tree["observed_at"], **package}
