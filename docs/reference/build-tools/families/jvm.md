@@ -64,22 +64,22 @@ Each tool has a model source in `daodan/core/premap/` that asks the tool itself 
 `daodan/core/container_runner.py`: the tool's setup first, then each command with `-Duser.home=$HOME` added to
 `JAVA_TOOL_OPTIONS` (`JAVA_USER_HOME`), with a time limit of 1,800 s.
 
-`premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven
-build declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
+`premap/jvm_files.py` (source `jvm-files`) reads, without running anything, what the files of a Gradle or Maven build
+declare: the wrapper and its version, the Java levels and the `kotlin-maven-plugin` version of a pom, the JDK of
 `gradle/gradle-daemon-jvm.properties`, and the packages a pom, a Gradle script or `gradle/libs.versions.toml` names.
 The properties grammar identifies each wrapper and daemon setting, including its line; a line it does not read is a
-`manifest_unreadable` gap, and the settings it read stand. Wrapper configuration
-belongs to the unit that the corresponding model supplies. The fast scan can report the tool version on its own.
-A toolchain value it cannot resolve is a `toolchain_undeclared` gap; so is the Java version of a Gradle build with
-settings and no daemon JVM file, at the build's folder, until Gradle's model configures the build and answers for it
-(`covers`). A pom dependency or plugin with no version
-takes the one its `dependencyManagement` or `pluginManagement` section writes. In a Gradle script a call by a bare name in
-a `dependencies` or `constraints` block names a configuration, except DependencyHandler's own methods (`create`,
-`module`, `components`, `registerTransform` and the like) and `print`; a dependency that is no literal coordinate,
-no use of the `libs` catalog and no project or file dependency (a map, an interpolated group or name, another
-catalog, a helper such as `kotlin("test")`) is one `manifest_partial` gap per script, with its lines, in both scans:
-Gradle's model states only the platforms among a project's dependencies. An interpolated version is read as no
-version.
+`manifest_unreadable` gap, and the settings it read stand. Wrapper configuration belongs to the unit that the
+corresponding model supplies. The fast scan can report the tool version on its own. A toolchain value it cannot resolve
+is a `toolchain_undeclared` gap; so is the Java version of a Gradle build with settings and no daemon JVM file, at the
+build's folder, until Gradle's model configures the build and answers for it (`covers`). A pom dependency or plugin
+with no version takes the one its `dependencyManagement` or `pluginManagement` section writes. In a Gradle script a
+call by a bare name in a `dependencies` or `constraints` block names a configuration, except DependencyHandler's own
+methods (`create`, `module`, `components`, `registerTransform` and the like) and `print`; a dependency that is no
+literal coordinate, no use of the `libs` catalog and no project or file dependency (a map, an interpolated group or
+name, another catalog, a helper such as `kotlin("test")`) is one `manifest_partial` gap per script, with its lines, in
+both scans, and so is one inside a condition, a loop or a function, whose literal coordinates are packages all the same
+([cases](../gradle.md#fast-scan)): Gradle's model states only the platforms among a project's dependencies. An
+interpolated version is read as no version.
 
 ## Restore and network
 

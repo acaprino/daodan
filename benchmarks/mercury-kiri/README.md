@@ -116,15 +116,14 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
   loses `@rollup/wasm-node 4.60.1` in one unit. Both selections survive in their locks.
   Navidrome's `tsc` and `npm-installed` sources failed on both sides. Check pnpm override
   selectors separately in `react-email` and `umami`.
-- **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks),
-  and nine PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported
-  Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line, with the role `bom` and the release
-  that the properties of each POM give: 3.40.1 in six and 3.40.1.2 in two. Which release Maven imports there is not
-  proven. In [the run in Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228) of 2 January 2027, on the trial build
-  `61c6e5a4`, the effective POM marks none of the 2,176 entries of that BOM. Seven of the eight modules use libraries of
-  the platform without a version, and Maven gives them that same release, but
-  [the test](native/test_04_maven.py) does not compare them. Of the 13 imports of that project and of
-  `spring-boot-admin`, the marks confirm four.
+- **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks), and nine
+  PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported Quarkus BOM is back
+  in the eight POMs of `quarkus-super-heroes`, at its line and with the role `bom`: 3.40.1 in six and 3.40.1.2 in two.
+  [The test](native/test_04_maven.py) wants Maven's own answer to prove the release of the 13 imports of that project
+  and of `spring-boot-admin`: @@MAVEN_RUN@@. The first [run in
+  Kiri](https://github.com/acaprino/daodan/actions/runs/53305849228), on the trial build `61c6e5a4`, proved four: the
+  effective POM of the eight modules had no mark of that BOM, and the test did not ask for one. It does not say which
+  release a library takes in a module that manages it itself, nor under another profile.
 - **Toolchains.** [Each of the 85 and 32 differences has a rule](#names-and-toolchains-by-rule). On `caprine` the
   workflows ask for Node 20 and `.nvmrc` for `lts/hydrogen`, which is Node 18. Every revision installs Node 20, because
   a number wins over a name. The old one then asked for the line too, and the restore did not start. `.37` dropped the

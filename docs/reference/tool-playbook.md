@@ -752,12 +752,26 @@ Cards: [JVM family](build-tools/families/jvm.md) · [Maven](build-tools/maven.md
   `ORG_GRADLE_PROJECT_<name>`: a shell drops a variable whose name has dots.
 - **Maven's effective POM never shows an import (2 January 2027).** `DefaultModelBuilder` interpolates the POM, takes each
   entry of type `pom` and scope `import` out of `dependencyManagement` and puts the BOM's entries in. The `verbose`
-  comments name the model that wrote each version, so a BOM that only imports others, as `spring-cloud-dependencies`,
-  leaves no mark of its own. A plugin loaded as an extension takes the marks away too: Maven resolves its POM first,
-  without tracking the lines, and then reads the BOM from its cache of models. The eight POMs of
-  `quarkus-super-heroes` have 2,176 entries each and no mark. The site comes from the POM, its values from the
-  effective `<properties>`, and the marks only refuse a release they contradict. Those POMs had lost their platform
-  because the static reader dropped every coordinate written as a property.
+  comments name the model that wrote each version, and they are the only proof of the release. Two things take them
+  away. A plugin loaded as an extension makes Maven 3.9.0 to 3.10.1 read its POM first, without the lines, and the
+  project gets that BOM from the cache of models: the eight POMs of `quarkus-super-heroes` had 2,176 entries each and
+  no mark. Maven's own property `maven.defaultProjectBuilder.disableGlobalModelCache` gives the marks back. Maven 3.10.2
+  keeps the two models apart, and 4 ignores the property. A BOM that only imports others, as
+  `spring-cloud-dependencies`, never has a mark: the release that the POM writes stands only where no `-D` of `.mvn`
+  names its property and no other import of the same BOM is in the POM. Never compare a release with itself: with no
+  mark the first version of this reader called it proven.
+- **A mark has the version as the POM writes it (2 January 2027).** `ModelProblemUtils.toId` reads it before a property has
+  its value: in a project at `${revision}` the marks say `com.acme:shop:${revision}`. Compare the release only where it
+  is a literal.
+- **A changed command leaves the recorded answers behind (2 January 2027).** A replay finds an answer by its whole
+  command. One option more made five recordings of the corpus `model_not_run`, and only the whole suite saw it.
+  `test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today` reads them all. Change the key alone only
+  where the answer cannot change: those five have every mark and load no extension.
+- **A node of a chain of calls holds the whole chain before it (2 January 2027).** In the Kotlin grammar the name of the
+  last link of `a.b().c()` is the text from `a`. A reader that took it for each link, or went back to the parents of
+  each node, needed 48 s for a script of 31 KB, and now 0.6 s.
+- **The Groovy grammar ends a command at its line (2 January 2027).** `implementation 'a:b:1',` with the next argument on
+  the line below is two commands. The reader joins them where the first one ends with a comma.
 - **The project's own POMs among the external packages (2 January 2027).** Mercury gives every `dependency` and `parent` of
   a POM. A module that asks for a sibling, or names the parent beside it, became an external package: 156 rows in four
   projects. `module_graph.external_packages` takes out a row of a POM whose coordinate another POM of the project
@@ -777,7 +791,9 @@ host, the App pauses and asks.
 
 **When it changes.** Re-record `tests/fixtures/premap/versions/gradle/record.py --all`,
 `tests/fixtures/premap/maven/record.py`, and `tests/fixtures/premap/sbt/record.py` in a container. Verify pinned Maven
-plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release.
+plugins (`help 3.5.1`, `dependency 3.8.1`) and `scip-java` still run on the new release. After a change of Maven's
+command also look at `tests/fixtures/benchmarks/project-model/results/premap-runs/`:
+`test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today` names the archives with an older one.
 
 **Reference tests.** `tests/test_codebase_map_premap_maven.py`, `benchmarks/mercury-kiri/native/test_04_maven.py` (gate
 `BUILD_TOOLS`), `tests/test_codebase_map_premap_versions.py`,

@@ -128,16 +128,16 @@ cassa con un progetto che inizia con `<Project Sdk="Shop.Testing/4.0.2">`. Prima
 nell’inventario. Ora ci sono entrambi, con il file e la riga, nello stato «Ecosistema non coperto». Per pip gli esempi
 sono nella [sua scheda](../reference/build-tools/pip.md#in-the-pipeline).
 
-| Criterio | Maven | NuGet | pip |
+| Criterio | Maven e Gradle | NuGet | pip |
 |---|---|---|---|
-| Dipendenze identificabili | I BOM importati da un POM, anche con coordinate scritte come proprietà, e gli artefatti di `build/extensions`. Le librerie che un BOM gestisce non entrano | Gli [SDK MSBuild](../reference/build-tools/dotnet.md#project-sdks) con una versione e i `GlobalPackageReference` | I requisiti dei file pip che Git traccia in una cartella nascosta e quelli scritti come URL con `#egg=` |
-| Campi | Nome, `role` `bom`, file e riga, `expression` e versione quando una proprietà la dà | Nome, versione richiesta, file e riga, gruppo `msbuild-sdks` (scopo `build`), condizione in `target`, progetti che li usano | Nome, vincolo di versione, marker, origine dell’URL, file e riga |
+| Dipendenze identificabili | I BOM importati da un POM, anche con coordinate scritte come proprietà, e gli artefatti di `build/extensions`. Le librerie che un BOM gestisce non entrano. Da Gradle, anche le coordinate scritte dentro condizioni, cicli, funzioni, script applicati e source set Kotlin | Gli [SDK MSBuild](../reference/build-tools/dotnet.md#project-sdks) con una versione e i `GlobalPackageReference` | I requisiti dei file pip che Git traccia in una cartella nascosta e quelli scritti come URL con `#egg=` |
+| Campi | Nome, `role` `bom`, file e riga, `expression` e versione quando una proprietà la dà. La condizione di una dipendenza Gradle è una lacuna alla stessa riga | Nome, versione richiesta, file e riga, gruppo `msbuild-sdks` (scopo `build`), condizione in `target`, progetti che li usano | Nome, vincolo di versione, marker, origine dell’URL, file e riga |
 | Prova | Una richiesta del progetto, mai una versione installata | Lo stesso | Lo stesso. Un file che i comandi mostrano usato solo con `-c` non chiede nulla e non entra |
 | Identità | `maven`, già in `ecosystems.py` | `nuget`, già in `ecosystems.py` | `pypi`, già in `ecosystems.py` |
 | Versioni | `versions.py` non le confronta: restano testo | Lo stesso | PEP 440, già in `versions.py`. Senza una versione fissata il componente resta `unresolved_version` finché uv non la risolve in Kiri |
 | Avvisi | Nessun archivio abilitato: `unsupported_ecosystem` | Lo stesso | OSV per PyPI, come prima. Un URL di un altro host resta `unsupported_source` |
 | Registro e catalogo | Nessuna estensione e nessun adattatore | `purl` e `osv` entrano insieme alla fonte degli avvisi e allo schema di versione | Nessuna estensione e nessun adattatore |
-| Test | [Pre-mappa](../../tests/test_codebase_map_premap_maven.py), [Mercury](../../mercury/src/rules/spec/jvm/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_nuget_project_sdks.py), [Mercury](../../mercury/src/rules/spec/nuget/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_codebase_map_premap_python_manifests.py), [perimetro](../../tests/test_findings_perimeter.py), [Mercury](../../mercury/src/rules/spec/python/lockfile.test.ts) |
+| Test | [Pre-mappa di Maven](../../tests/test_codebase_map_premap_maven.py), [di Gradle](../../tests/test_codebase_map_premap_packages.py), [Mercury](../../mercury/src/rules/spec/jvm/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_nuget_project_sdks.py), [Mercury](../../mercury/src/rules/spec/nuget/component.test.ts) | [Dalla dichiarazione al passo 9](../../tests/test_codebase_map_premap_python_manifests.py), [perimetro](../../tests/test_findings_perimeter.py), [Mercury](../../mercury/src/rules/spec/python/lockfile.test.ts) |
 
 **Da decidere quando NuGet avrà gli avvisi.** Un SDK e un `PackageReference` con lo stesso nome e la stessa versione sono
 un solo componente, con i due siti nelle prove e lo scopo `build`. `Component.scope` ignora una richiesta senza gruppo, per
