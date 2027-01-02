@@ -17,12 +17,13 @@ function children(parent: undefined | XmlElement, key: string): XmlElement[] {
 }
 
 /**
- * What a pom declares: its dependencies, plugins, extensions and parent, and apart from them the BOMs it imports. A BOM
- * says the version of libraries that the project uses only where another element declares them.
+ * What a pom declares: its dependencies, plugins, extensions and parent, which `parent` names among them, and apart from
+ * them the BOMs it imports. A BOM says the version of libraries that the project uses only where another element declares
+ * them.
  */
 export function mavenProject(
   content: string
-): { name: string; dependencies: Dependency[]; boms: Dependency[] } | null {
+): { name: string; dependencies: Dependency[]; boms: Dependency[]; parent?: string } | null {
   const root = element(
     parseProjectXml(content, {
       namespaces: ['http://maven.apache.org/POM/4.0.0', 'http://maven.apache.org/POM/4.1.0'],
@@ -75,7 +76,8 @@ export function mavenProject(
       if (entry.type === 'pom' && entry.scope === 'import') boms.push(...stated(entry));
     }
   }
-  if (parent) add(parent);
+  const inherited = parent ? stated(parent) : [];
+  dependencies.push(...inherited);
   addImports(root);
   for (const dependency of children(element(root.dependencies), 'dependency')) add(dependency);
   const build = element(root.build);
@@ -93,5 +95,5 @@ export function mavenProject(
       add(plugin, 'org.apache.maven.plugins');
     }
   }
-  return { name: root.artifactId, dependencies, boms };
+  return { name: root.artifactId, dependencies, boms, parent: inherited.at(0)?.[1] };
 }

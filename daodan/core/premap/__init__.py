@@ -939,10 +939,11 @@ def derive(manifest: Path, store, sources=None, runner=None, report=None, tools=
     npm_lock.attach(record)
     desktop_entries.attach(record, context.inventory)
     gaps.extend({**gap, "source": label(nextest)} for gap in nextest.bind(record, context))
-    if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph
-        python = any(p["ecosystem"] == "pypi" for p in record["packages"])
-        record["packages"] = module_graph.external_packages(context.graph if python else {"modules": [], "edges": []},
-                                                            record["packages"], record.get("units", ()))
+    if record.get("packages"):  # the units' own packages leave; PyPI's also by the module graph, Maven's by the poms
+        held = {p["ecosystem"] for p in record["packages"]}
+        record["packages"] = module_graph.external_packages(
+            context.graph if "pypi" in held else {"modules": [], "edges": []}, record["packages"],
+            record.get("units", ()), jvm_files.projects(context.inventory) if "maven" in held else None)
 
     gaps.extend(record.pop("superseded", []))
     record.setdefault("units", [])

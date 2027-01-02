@@ -29,7 +29,7 @@ except metadata.PackageNotFoundError:
 # DOCUMENTED is the identity without the PyYAML the environment installs: what a document can print and stay the same
 DOCUMENTED = f"{modules.SCHEMA}+compose.1.pyyaml.{{}}.{modules.UNIT_RESOLUTION}.image.3.sdk.1"
 NAME, VERSION, RANK = "modules.py", DOCUMENTED.format(_yaml_version), "reader"
-CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1")
+CACHE_KEYS = ("package-ecosystems-v2", "python-setup-call-v1", "image-pull-policy-v1", "maven-projects-v1")
 PACKAGE_ECOSYSTEM = {name: ecosystems.canonical(name) for name in (
     "npm", "maven", "gradle", "sbt", "python", "cargo", "go", "dotnet", "composer", "bundler", "rubygems",
     "pub", "melos", "swiftpm", "mix", "terraform", "julia",
@@ -163,12 +163,14 @@ def _own(name: str, ecosystem: str) -> str:
     return normalize_pypi_name(name) if ecosystem == "pypi" else name.casefold()
 
 
-def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]:
+def external_packages(graph: dict, packages: list[dict], units=(), poms=None) -> list[dict]:
     """Discard the signs of the project's own units: a PyPI sign at the pyproject that explicitly resolves it to a local
     workspace member or directory (`graph`), and a sign of any ecosystem at a unit's manifest whose name that unit's
     `depends_on` holds as a unit of the project (`units`: the edges the model sources state, Go's `replace`, Cargo's
     path dependencies, npm's links, the Maven and Gradle reactors; no file is read again), and a BOM that is a unit of the
-    project: it has no edge, as Maven's effective pom leaves the import out. An image is never a unit."""
+    project: it has no edge, as Maven's effective pom leaves the import out. A sign of a pom that asks for another pom of
+    the project (`poms`, `jvm_files.projects`), as its parent too, leaves with or without Maven's model, at the version the
+    sources have: Maven takes another one from a registry. An image is never a unit."""
     def namespace(unit):
         family = _family(PREMAP_KIND_ECOSYSTEM.get(unit["kind"], ""))
         return PACKAGE_ECOSYSTEM.get(family, family)
@@ -194,10 +196,19 @@ def external_packages(graph: dict, packages: list[dict], units=()) -> list[dict]
                     local.discard(("pypi", rel, name))
                 elif name not in external and PurePosixPath(rel).name == "pyproject.toml":
                     local.add(("pypi", rel, name))
-    return [p for p in packages if not isinstance(p.get("name"), str) or
-            (p["ecosystem"] == "npm" and p.get("package_name")) or
-            (p["ecosystem"], (p.get("declared_in") or "").partition("#")[0], _own(p["name"], p["ecosystem"])) not in local
-            and not (p.get("role") == "bom" and (p["ecosystem"], _own(p["name"], p["ecosystem"])) in names)]
+
+    def external(package):
+        if not isinstance(package.get("name"), str) or package["ecosystem"] == "npm" and package.get("package_name"):
+            return True
+        file = (package.get("declared_in") or "").partition("#")[0]
+        eco, name = package["ecosystem"], _own(package["name"], package["ecosystem"])
+        if (eco, file, name) in local or package.get("role") == "bom" and (eco, name) in names:
+            return False
+        if eco == "maven" and PurePosixPath(file).name == "pom.xml" and (built := (poms or {}).get(name)):
+            return bool(package.get("version")) and None not in built and package["version"] not in built
+        return True
+
+    return [package for package in packages if external(package)]
 
 
 def _declared_packages(graph: dict, inventory) -> tuple[list[dict], list[dict], list[dict]]:

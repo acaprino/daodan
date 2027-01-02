@@ -8,6 +8,8 @@ import '../../../autoload.js';
 import { gradleDependencies, gradleTestFrameworks } from './gradle.js';
 import { mavenProject } from './maven.js';
 import { analyser } from '../../../analyser/index.js';
+import { flatten } from '../../../payload/helpers.js';
+import { FakeProvider } from '../../../provider/fake.js';
 import { FSProvider } from '../../../provider/fs.js';
 
 test('recognizes Spring Boot in the Maven and Gradle modules that declare it', async () => {
@@ -177,6 +179,27 @@ test('a BOM is a declaration with its role, no technology, and the Spring Boot v
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+test('the parent of a pom is a declaration with its role that still names the technology of its build', async () => {
+  const provider = new FakeProvider({
+    paths: { '/': ['pom.xml'] },
+    files: {
+      '/pom.xml': `<project><parent><groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId><version>3.4.0</version></parent><artifactId>shop</artifactId>
+        <dependencies><dependency><groupId>org.invented</groupId><artifactId>till</artifactId><version>1</version>
+        </dependency></dependencies></project>`,
+    },
+  });
+  const result = flatten(await analyser({ provider }), { merge: true });
+
+  expect(result.techs).toContain('spring-boot');
+  expect(
+    result.toJson('/', true).declarations?.map(({ name, version, role }) => [name, version, role])
+  ).toStrictEqual([
+    ['org.springframework.boot:spring-boot-starter-parent', '3.4.0', 'parent'],
+    ['org.invented:till', '1', undefined],
+  ]);
 });
 
 test('reads literal Gradle dependencies and skips unapplied plugins and non-dependency strings', () => {
