@@ -16,6 +16,7 @@ import type { BaseProvider, ProviderFile } from '../../../provider/base.js';
 import type { Declaration } from '../../../types/index.js';
 import type { ComponentMatcher } from '../../../types/rule.js';
 import type { AllowedKeys } from '../../../types/techs.js';
+import type { ParseError } from 'jsonc-parser';
 
 const msbuildNamespaces = ['http://schemas.microsoft.com/developer/msbuild/2003'];
 
@@ -209,10 +210,8 @@ function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, nu
     { name, version, target }: { name: unknown; version: unknown; target?: string }
   ): void => {
     if (typeof name !== 'string' || !/^[\w.-]+$/.test(name)) return;
-    const sdk = {
-      ...(typeof version === 'string' && version && { version }),
-      ...(target && { target }),
-    };
+    const said = typeof version === 'string' ? version.trim() : '';
+    const sdk = { ...(said && { version: said }), ...(target && { target }) };
     // An explicit SDK is imported twice, for its properties and for its targets.
     const key = JSON.stringify([name.toLowerCase(), sdk]);
     if (!found.has(key)) found.set(key, { name, ...sdk, line: lines.get(node) });
@@ -235,20 +234,27 @@ function projectSdks(project: Record<string, unknown>, lines: WeakMap<object, nu
   return [...found.values()];
 }
 
-/** The versions global.json gives the SDKs, by name without case. NuGet reads it with comments and trailing commas. */
+/**
+ * The versions global.json gives the SDKs, by name without case. NuGet reads it with comments and trailing commas, and
+ * takes none when it meets a syntax error. It stops after the section: here an error below it counts too.
+ */
 function sdkVersions(file: ProviderFile, provider: BaseProvider): Promise<Map<string, Sdk>> {
   return oncePerRun(provider, {
     key: `nuget:${file.fp}`,
     read: async () => {
-      const text = (await provider.open(file.fp)) || '';
-      const root = parseTree(text, undefined, { allowTrailingComma: true });
-      const section = root && findNodeAtLocation(root, [sdkGroup]);
+      // Visual Studio can start the file with a byte order mark, an error for this parser and none for NuGet.
+      const text = ((await provider.open(file.fp)) || '').replace(/^\uFEFF/, '');
+      const errors: ParseError[] = [];
+      const root = parseTree(text, errors, { allowTrailingComma: true });
+      const section =
+        root && errors.length === 0 ? findNodeAtLocation(root, [sdkGroup]) : undefined;
       const found = new Map<string, Sdk>();
       for (const entry of (section?.type === 'object' && section.children) || []) {
         const [name, version] = (entry.children ?? []).map((node) => node.value as unknown);
-        if (typeof name === 'string' && typeof version === 'string' && version) {
+        const said = typeof version === 'string' ? version.trim() : '';
+        if (typeof name === 'string' && said) {
           const line = text.slice(0, entry.offset).split('\n').length;
-          found.set(name.toLowerCase(), { name, version, line });
+          found.set(name.toLowerCase(), { name, version: said, line });
         }
       }
       return found;

@@ -219,6 +219,29 @@ describe('project SDKs of MSBuild', () => {
     expect(dependencies).toStrictEqual([['nuget', 'Example.Tool', '1.0.0']]);
   });
 
+  it('should take a version of blanks for none, and the others without the blanks around them', async () => {
+    expect(
+      await declared({
+        'global.json': '{ "msbuild-sdks": { "Example.Blank": " ", "Example.Testing": " 4.0.2 " } }',
+        'App/App.csproj':
+          '<Project Sdk="Example.Testing"><Sdk Name="Example.Blank" Version=" " /><Sdk Name="Example.Publish" Version=" 1.0.0 " /></Project>',
+      })
+    ).toStrictEqual([
+      { name: 'Example.Publish', path: 'App/App.csproj', version: '1.0.0', line: 1, ...sdk },
+      { name: 'Example.Testing', path: 'App/App.csproj', line: 1, inherited: true, ...sdk },
+      { name: 'Example.Testing', path: 'global.json', version: '4.0.2', line: 1, ...sdk },
+    ]);
+  });
+
+  it('should take no version from a global.json that NuGet cannot read, and accept its byte order mark', async () => {
+    const text = '{ "msbuild-sdks": { "Example.Testing": "1.0.0" } }';
+
+    expect(await declared({ 'global.json': text.slice(0, -7) })).toStrictEqual([]);
+    expect(await declared({ 'global.json': `\uFEFF${text}` })).toStrictEqual([
+      { name: 'Example.Testing', path: 'global.json', version: '1.0.0', line: 1, ...sdk },
+    ]);
+  });
+
   it('should survive a global.json that is not one', async () => {
     for (const text of ['', '{', '[]', '{"msbuild-sdks": "1.0"}', '{"msbuild-sdks": {"A": 1}}'])
       expect(
