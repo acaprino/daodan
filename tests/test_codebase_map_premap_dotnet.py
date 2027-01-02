@@ -416,6 +416,22 @@ def test_a_project_with_two_frameworks_uses_the_central_version_of_each(tmp_path
     assert not [p for p in record["packages"] if p.get("conflicts")]
 
 
+def test_central_versions_too_many_for_each_project_to_repeat_stay_with_their_file(tmp_path):
+    """The project asks for the package, and none of its versions is given to it by chance."""
+    path, project = "src/App/App.csproj", "/work/src/App/App.csproj"
+    conditions = [f"'$(Kit)' == '{i}'" for i in range(40)]
+    record, _ = evaluate(tmp_path, {
+        "Directory.Packages.props": "<Project><ItemGroup>" + "".join(
+            f'<PackageVersion Include="Example.Kit" Version="1.0.{i}" Condition="{condition}" />'
+            for i, condition in enumerate(conditions)) + "</ItemGroup></Project>\n",
+        path: '<Project><ItemGroup><PackageReference Include="Example.Kit" /></ItemGroup></Project>\n',
+    }, {"App.csproj": outer(evaluated(
+        PackageVersion=[("Example.Kit", CENTRAL, {"Version": "1.0.0"})], PackageReference=[("Example.Kit", project, {})]))})
+    rows = [(p["declared_in"], p.get("version"), p.get("target"), p.get("used_in")) for p in record["packages"]]
+    assert sorted(rows, key=str) == sorted([(f"{path}#L1", None, None, None), *(
+        ("Directory.Packages.props#L1", f"1.0.{i}", condition, None) for i, condition in enumerate(conditions))], key=str)
+
+
 def test_the_shared_frameworks_msbuild_evaluates_are_packages_of_the_file_that_defines_them(tmp_path):
     """MSBuild's evaluation holds each project's `FrameworkReference` items: the base SDK's `Microsoft.NETCore.App`
     and the Web SDK's `Microsoft.AspNetCore.App`, which no project file writes, belong to the project file; the one
