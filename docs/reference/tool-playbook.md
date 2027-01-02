@@ -1346,8 +1346,8 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build, the Python
     of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only where no
     other file of that folder, or of one that holds it, states the same tool. An image's tag that names no release
-    (`FROM node:alpine`) states none. On 2 January 2027 the module of five projects of the corpus showed the
-    container's version in place of the project's (spring-petclinic 21 for 17, hoppscotch 18 for 22).
+    (`FROM node:alpine`) states none. On 2 January 2027 the module of four projects of the corpus showed the
+    container's version in place of the project's (spring-petclinic 21 for 17, linkwarden 20 for 22.23.4).
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
