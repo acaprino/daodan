@@ -180,7 +180,7 @@ def _extension_sites(evidence: dict, files: set[str], excluded: tuple[str, ...],
     return sites
 
 
-TEXT_FIELDS = ("version", "marker", "group", "target", "alias")  # a declaration's optional facts, as Mercury writes them
+TEXT_FIELDS = ("version", "marker", "group", "target", "alias", "role")  # a declaration's optional facts, as Mercury writes them
 _EXCLUDED = object()
 
 
