@@ -46,13 +46,11 @@ const argument = (text: string): Arg => DockerfileParser.parse(`ARG ${text}`).ge
 
 /**
  * What BuildKit puts in place of a variable (shell/lex.go's processDollar). Undefined where only the build has the value,
- * and in the forms that take a shell to read: `${X%.*}`, `${X/a/b}`, `${X-w}`. The parser closes a variable at the first
- * brace, so the word of `${X:-${Y}}` is cut.
+ * and in the forms that take a shell to read: `${X%.*}`, `${X/a/b}`, `${X-w}`.
  */
 function substitute(variable: Variable, values: ReadonlyMap<string, string>): string | undefined {
   const value = values.get(variable.getName());
   const word = variable.getSubstitutionParameter() ?? '';
-  if (word.includes('${')) return undefined;
   switch (variable.getModifier()) {
     case null:
     case '?': {
@@ -77,12 +75,24 @@ function expand(raw: string, values: ReadonlyMap<string, string>): string {
   const offset = 'ARG _='.length;
   const variables = raw.startsWith("'") ? [] : argument(`_=${raw}`).getVariables();
   for (const variable of variables.reverse()) {
+    const { start, end } = variable.getRange();
+    const from = start.character - offset;
+    const to = end.character - offset;
+    // The parser closes `${X:-${Y}}` at the first brace, which is that of `${Y}`: the value of `${Y}` takes its place, and
+    // the word is read again. What has no value leaves a `$` that makes no name with the text after it. Single quotes and
+    // a backslash keep `${Y}` as text.
+    const inner = raw.slice(from, to).lastIndexOf('${') + from;
+    if (inner > from && raw[inner - 1] !== '\\' && !raw.slice(from, inner).includes("'")) {
+      const value = expand(raw.slice(inner, to), values).replaceAll(/\$\{?|\}/g, (mark) =>
+        mark === '}' ? '' : '$.'
+      );
+      const flat = raw.slice(0, inner) + value + raw.slice(to);
+      return flat.length > LONGEST ? raw : expand(flat, values);
+    }
     // A variable without a value stays by its name alone: what a form of the shell adds to it (`${PLATFORM/\//-}`) can
     // hold a slash, which is not in the path of the image.
     const value = substitute(variable, values) ?? `\${${/^\w*/.exec(variable.getName())?.[0]}}`;
-    const { start, end } = variable.getRange();
-    expanded =
-      expanded.slice(0, start.character - offset) + value + expanded.slice(end.character - offset);
+    expanded = expanded.slice(0, from) + value + expanded.slice(to);
     if (expanded.length > LONGEST) return raw;
   }
   return argument(`_=${expanded}`).getProperty()?.getValue() ?? expanded;

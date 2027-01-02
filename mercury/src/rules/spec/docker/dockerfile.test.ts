@@ -298,6 +298,13 @@ test.each([
   ['node:22.1.0', 'FROM node:${NODE:-22.1.0}'],
   ['node:22.1.0', 'ARG ALT', 'FROM node:22.1.0${ALT:+-$ALT}'],
   ['node:22.1.0-alpine', 'ARG ALT=alpine', 'FROM node:22.1.0${ALT:+-$ALT}'],
+  // One variable inside the word of another, as in BuildKit's own cases (shell/envVarTest).
+  ['python:3.13', 'ARG B=python:3.13', 'FROM ${A:-${B}}'],
+  ['python:3.13', 'ARG B=python:3.13', 'ARG IMAGE=${A:-${B}}', 'FROM ${IMAGE}'],
+  ['acme/node:22.1.0', 'FROM ${HUB:-${ORG:-acme}}/node:${A:-${B:-${C:-22.1.0}}}'],
+  ['node:22.1.0-alpine', 'ARG A=22.1.0', 'FROM node:${A:-${B}}-alpine'],
+  ['node:22.1.0-alpine', 'ARG A=22.1.0', 'FROM node:${A:+${A}-}alpine'],
+  ['node:22.1.0', 'ARG B=alpine', 'ARG A=', 'FROM node:22.1.0${A:+-${B}}'],
 ])('reads %s, as BuildKit does, from its arguments: %s', async (image, ...lines) => {
   await expect(images(...lines)).resolves.toStrictEqual([image]);
 });
@@ -336,13 +343,20 @@ test('keeps the image without a version where only a shell, or the build, gives 
     images(
       'ARG GO=go1.27.3',
       'ARG PY=3_12',
+      'ARG ARCH_PY=3.12',
       'FROM golang:${GO#go} AS head',
       'FROM rust:${GO%.*} AS tail',
       'FROM python:${PY/_/.} AS replaced',
-      'FROM node:${NODE:-${PY}} AS nested',
+      'FROM node:${NODE:-${ARCH}_PY} AS nested',
+      'FROM ${PHP:-php:${TARGETARCH}} AS whole',
       'FROM ruby:3.4-${TARGETARCH}'
     )
-  ).resolves.toStrictEqual(['golang', 'node', 'python', 'ruby', 'rust']);
+  ).resolves.toStrictEqual(['golang', 'node', 'php', 'python', 'ruby', 'rust']);
+
+  // What a quote or a backslash keeps as text is no image.
+  await expect(
+    images('ARG B=python:3.13', "FROM ${A:-'${B}'}", 'FROM ${A:-\\${B}}')
+  ).resolves.toStrictEqual([]);
 });
 
 test('stops at the length of a reference in a chain of arguments that doubles at every line', async () => {
@@ -352,6 +366,13 @@ test('stops at the length of a reference in a chain of arguments that doubles at
   await expect(
     images('ARG A0=22', ...chain, 'FROM node:${A60}', `FROM redis:${'$A1'.repeat(200_000)}`)
   ).resolves.toStrictEqual(['node', 'redis']);
+
+  // A variable inside another, as deep as a reference can hold, and a value that names itself.
+  const deep = `${'${A:-'.repeat(169)}x${'}'.repeat(169)}`;
+
+  await expect(
+    images("ARG B='${B}'", `FROM node:${deep}`, 'FROM redis:${A:-${B}}')
+  ).resolves.toStrictEqual(['node:x', 'redis']);
 
   expect(performance.now() - started).toBeLessThan(5000);
 });
