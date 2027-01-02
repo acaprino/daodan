@@ -535,7 +535,8 @@ manager. A v1 lock lacks package locations.
 **npm's own choice · 2 January 2027 · Daodan `ca5fc4267` with Mercury `1.27.6-daodan.44`.** The
 [pre-map](../daodan/core/premap/npm_lock.py) follows npm's order in the selected lock's `packages` table (v2 or v3). For
 each request it takes the first key that matches, from the innermost object outwards, and the package it leads to continues
-from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule.
+from that key, whatever release the lock holds. A copy counts only if its name and release answer the rule. Where the rule
+names a tag, such as `latest`, any release from an address counts, and no copy from Git or a folder (since `e964129d`).
 
 - **A key with a range reads the request, never the copy.** An alias counts with the range of its target, a tag or a folder
   always passes and a repository needs `#semver:`. Mercury reads that with `npm-package-arg`. The comparison of ranges is
@@ -549,8 +550,8 @@ from that key, whatever release the lock holds. A copy counts only if its name a
 
 npm 11.21.3 and 12.2.3 load the same 106 pairs of rule and slot from the 14 projects, and npm 10.9.9
 [leaves six of them out](../benchmarks/mercury-kiri/README.md#node-overrides). The three were asked about
-[31 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 21, and each of the others holds what the
-version that differs answers (seven for npm 10, two for npm 12, one for all three). **Real container · supported**
+[33 invented cases](../tests/fixtures/npm-overrides.json): they agree with Daodan on 22, and each of the others holds what the
+version that differs answers (eight for npm 10, two for npm 12, one for all three). **Real container · supported**
 (2 January 2027): on the units that Daodan finds the 82 rows agree, and `npm ci` installs what the lock says in 13 of the 14
 projects ([runs, and the lock that npm refuses](../benchmarks/mercury-kiri/README.md#node-overrides)). Those runs came before
 `ca5fc4267`, which gives the 14 projects the same rules and slots. A v2 lock of a real project is **unverified**.
