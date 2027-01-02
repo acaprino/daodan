@@ -57,14 +57,18 @@ program of it in `/daodan/state/tools/bin`
   through its own aliases. The names that mise does not take become mise's (`preparation.CHANNELS`). For Node, `node`,
   `stable` and `current` are `latest`, and `lts/*` is `lts`. For Go, `stable`, as `actions/setup-go` writes it, is `latest`.
 - A range includes an x-range such as `20.x` (`versions.tool_request`). Its tool's official resolver turns it into
-  one release in the container (`RESOLVERS`), and mise installs that release. For Node, npm, Bun and Deno, npm's semver,
-  from the npm of Daodan's pinned Node, picks the newest release of `mise ls-remote <tool>` that satisfies every range
-  of the tool (`node.newest`). For Python, the pinned uv picks the newest final CPython of its built-in download list
-  that every PEP 440 specifier admits (`python.newest`). A range of any other tool is a gap.
+  one release in the container (`RESOLVERS`), and mise installs that release. For Node, npm, Bun, Deno, Go and .NET,
+  npm's semver, from the npm of Daodan's pinned Node, picks the newest release of `mise ls-remote <tool>` that satisfies
+  every range of the tool (`node.newest`). For Python, the pinned uv picks the newest final CPython of its built-in
+  download list that every PEP 440 specifier admits (`python.newest`). A range of any other tool is a gap.
 - One request per tool per run. A version comes first, then a name, then the ranges: a range or a name beside a version,
-  or a range beside a name, is no second version. Two release versions where one is the start of the other (`24` and
-  `24.21.0`) are one request for the more precise; two other versions, or two names, are a gap for the second. An image's
-  version always counts as the second: with `node:20` in a Dockerfile and `22` in `.nvmrc`, the run gets Node 22.
+  or a range beside a name, is no second version. What is installed must satisfy the range beside it. A version outside
+  the range leaves the tool out with a gap, and a name whose release is outside it stops the preparation.
+  **Example.** One workflow of the shop asks for Node `20.x` and another for `lts/*`. The newest long-term support
+  release is no 20, so Daodan installs no Node and says which range failed.
+- Two release versions where one is the start of the other (`24` and `24.21.0`) are one request for the more precise; two
+  other versions, or two names, are a gap for the second. An image's version always counts as the second: with `node:20`
+  in a Dockerfile and `22` in `.nvmrc`, the run gets Node 22.
 - An image's tag that holds no version (`alpine`, `lts-alpine` in a Dockerfile, a Compose file or a dev container)
   names a variant, not a release: a gap (`_imaged`).
 - A Go version stated as a minimum is satisfied by Daodan's bundled Go when that is recent enough.
@@ -89,7 +93,7 @@ MISE_DATA_DIR=/daodan/state/tools/mise MISE_YES=1 /daodan/state/tools/bin/mise b
 Each program found is wrapped as `exec env … mise x <tool>@<version> -- <program> "$@"`.
 
 A range is resolved first, in the same line, and the release is kept in `$v` for `mise install <tool>@"$v"`. Node,
-npm, Bun and Deno, after the pinned Node is unpacked:
+npm, Bun, Deno, Go and .NET, after the pinned Node is unpacked:
 
 ```sh
 mise ls-remote <tool> | /daodan/state/tools/node/bin/node -e <newest> -- <npm's semver> <tool>@<ranges> <range>...
@@ -135,9 +139,9 @@ mise knows by name. Daodan's runs have no terminal, and `mise install` has no ot
 - Not read as task files: the personal `*.local.toml`, the `conf.d/*.toml` fragments and the `mise.<env>.toml` of an
   environment.
 - `toolchain_unavailable`: a tool without an installer, an unavailable stable release, an image's tag that names no
-  release, a range of a tool no resolver reads (all but Node, npm, Bun, Deno and Python), a range no release satisfies, a
-  JDK vendor mise does not carry (`ADOPTOPENJDK`, `APPLE`, `HEWLETT_PACKARD`), or a second version or name of a tool in
-  one run.
+  release, a range of a tool no resolver reads (all but Node, npm, Bun, Deno, Go, .NET and Python), a range no release
+  satisfies, a JDK vendor mise does not carry (`ADOPTOPENJDK`, `APPLE`, `HEWLETT_PACKARD`), or a second version or name
+  of a tool in one run.
 - A partial version, a name and a range resolve to the newest release on the day of the run: two runs can install two
   releases. Python ranges use the newest CPython that uv knows. Unconstrained Python follows mise.
 - An install that fails writes `DAODAN-MISSING <tool>@<version>` on the preparation's log, read back as a

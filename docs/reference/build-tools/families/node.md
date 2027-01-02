@@ -98,7 +98,7 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
   and `lts/*` become mise's `latest`, `latest` and `lts` (`NVM`). `current` of `actions/setup-node` is `latest` too.
 - A range (`engines` `>=20`, `^1.1`, `20.x`) becomes the newest release of `mise ls-remote <tool>` that npm's own
   `semver` admits, judged on Daodan's Node in the container (`newest`); mise installs that release. A version or a name
-  of the same tool beside the range is installed instead, and the range is only checked by `verify`.
+  of the same tool beside the range is installed instead, and [must satisfy it](../mise.md#project-toolchains).
 
 - `toolchains_at` takes, for each folder, the nearest declaration of each tool; at the same depth a native file
   wins over a Dockerfile.
@@ -106,10 +106,12 @@ Node without stating an npm version, Daodan keeps the npm shipped with that decl
   versions, names and ranges it states (`/daodan/state/tools/node-env/<n>/bin`, one per distinct set of them), the
   manager that restores it, the pnpm version, and the declarations to verify. An image tag that names
   no release produces a gap. It never authorizes selecting another release.
-- `verify` is the check a module passes before its build, tests and start: no failed restore, each required tool
-  installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or `lts/<name>` matched against
-  `process.release.lts`. A second version or name of one tool for one folder fails the check. A failed check is the
-  `module_environment_failed` gap.
+- `verify` is the check a restore passes before it installs, and a module before its build, tests and start: no failed
+  restore, each required tool installed, each declared range satisfied (judged by npm's own `semver`), and `lts` or
+  `lts/<name>` matched against `process.release.lts`. A second version or name of one tool for one folder fails the
+  check. A failed check is `restore_failed` in a restore and `module_environment_failed` in a module.
+  **Example.** The shop's workflows ask for Node 20 and its `.nvmrc` for `lts/hydrogen`, which is Node 18. Daodan
+  installs Node 20, the check refuses it and no package is restored.
 - A request mise cannot install, and a range no release satisfies, is a `toolchain_unavailable` gap.
 
 **Example.** Cedar prepares stock data with Bun before the shop starts. A second folder
