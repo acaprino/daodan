@@ -38,7 +38,9 @@ SOURCES = (premap.module_graph, premap.python_build, premap.requirements, premap
 # `requested` in the report is a name that the file asks for, and not one that another package needs.
 PIP = ["uv", "tool", "run", "--from", "pip", "pip", "install", "--dry-run", "--ignore-installed", "--quiet", "--report", "-", "-r"]
 # A shop that keeps its lists in a hidden folder: `limits` only limits, and the tests take the list of the shop as a limit.
-SHOP = {"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\n\n[tool.pytest.ini_options]\ntestpaths = ["tests"]\n',
+# Its extra asks for `idna` too, and nobody resolves an extra: the one name is two rows of step 9.
+SHOP = {"pyproject.toml": '[project]\nname = "shop"\nversion = "1"\noptional-dependencies.names = ["idna>=2"]\n\n'
+                          '[tool.pytest.ini_options]\ntestpaths = ["tests"]\n',
         ".ops/requirements.txt": "-c limits-requirements.txt\nidna\n",
         ".ops/limits-requirements.txt": "idna==3.7\ncertifi==2024.7.4\n",
         ".ops/requirements-test.txt": "-c requirements.txt\npytest==8.3.4\n"}
@@ -56,13 +58,21 @@ def file_of(command: dict) -> str:
     return posixpath.normpath(posixpath.join(command["cwd"], command["argv"][-1]))
 
 
+def asked_by(report: dict, file: str) -> dict[str, dict]:
+    """What step 9 says of the packages that one file asks for: another file can ask for the same name with its own answer."""
+    rows = [row for row in report["components"]
+            if row["ecosystem"] == "pypi" and any(one.get("path") == file for one in row["evidence"])]
+    return {canonical(row["name"]): row for row in sorted(rows, key=lambda row: "version" in row)}
+
+
 def reduce(facts: dict, report: dict, installs: dict[str, dict]) -> dict:
     """The four facts of each file, and where they do not agree. `installs` has pip's answer by requirements file."""
     files, differences = {}, []
     rows = [row for row in facts.get("packages", ()) if row["ecosystem"] == "pypi"]
     graphs = {graph["path"]: graph["nodes"] for graph in facts.get("package_graphs", ()) if graph["ecosystem"] == "pypi"}
-    checked = {canonical(row["name"]): row for row in report["components"] if row["ecosystem"] == "pypi"}
+    every = {canonical(row["name"]) for row in report["components"] if row["ecosystem"] == "pypi"}
     for file, answer in installs.items():
+        checked = asked_by(report, file)
         held = json.loads(answer["stdout"]) if answer["returncode"] == 0 else None
         declared = {canonical(row["name"]): {key: row[key] for key in ("declared_in", "version", "marker", "sources") if key in row}
                     for row in rows if row["declared_in"].partition("#")[0] == file and not row.get("catalog")}
@@ -96,7 +106,7 @@ def reduce(facts: dict, report: dict, installs: dict[str, dict]) -> dict:
     asked = {canonical(row["name"]) for row in rows if not row.get("catalog")}
     required = {canonical(node["name"]) for nodes in graphs.values() for node in nodes[1:]}
     differences += [f"step 9 checks {name}, which a constraint only limits" for name in sorted(limits - asked - required)
-                    if name in checked]
+                    if name in every]
     return {"files": files, "limits": sorted(limits - asked), "differences": differences,
             "unproved": [f"pip on {file}" for file, said in files.items() if said["state"] != "ran"]
             + [f"uv on {file}" for file in files if file not in graphs]}
