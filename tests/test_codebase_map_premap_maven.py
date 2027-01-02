@@ -5,6 +5,7 @@ The answers are in `tests/fixtures/premap/maven/<case>.json`, captured with Mave
 """
 from __future__ import annotations
 
+import gzip
 import json
 from pathlib import Path
 import shutil
@@ -276,6 +277,16 @@ def test_pom_locations_come_from_elements_and_plugin_paths_keep_their_versions(t
     assert (unit["name"], unit["display_name"], unit["description"]) == ("com.acme:lib", "lib", "Module lib")
     [missing] = [g for g in complete["gaps"] if g["kind"] == "model_unit_missing"]  # Maven ran: its answer decides
     assert (missing["path"], missing["remedy"]) == ("broken/pom.xml", premap.module_graph.REMEDIES["ran"])
+
+
+def test_every_recorded_answer_of_maven_is_to_the_command_the_source_asks_today():
+    """A replay finds an answer by its command: one to an older command leaves the project's model `model_not_run`."""
+    corpus = ROOT / "tests/fixtures/benchmarks/project-model/results/premap-runs"
+    stored = {path.name: gzip.decompress(path.read_bytes()) for path in corpus.glob("*.json.gz")}
+    stored |= {path.name: path.read_bytes() for path in ANSWERS.glob("*.json")}
+    asked = {name: {run["command"]["argv"][2] for run in json.loads(text)["runs"] if run["command"]["tool"] == "maven"}
+             for name, text in stored.items()}
+    assert {name for name, scripts in asked.items() if scripts - {maven.SCRIPT}} == set() and sum(map(len, asked.values())) == 7
 
 
 def read(tmp_path, files, answer=None):
