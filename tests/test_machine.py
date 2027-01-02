@@ -262,6 +262,40 @@ def test_a_run_whose_process_ended_says_nothing_of_its_container(wsl):
     assert machine._phases() == {}
 
 
+@pytest.mark.skipif(os.name != "nt", reason="the engine's lock is Windows's")
+def test_an_operation_of_another_version_of_kiri_is_seen_too(tmp_path):
+    old, new = tmp_path / "0.3.2", tmp_path / "0.4.0"
+    old.mkdir()
+    taken = container.engine_lock(old)
+    try:
+        assert machine._busy(new) is True and container.engine_lock(new) is None
+    finally:
+        taken.close()
+    assert machine._busy(new) is False
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows's own lock is in the test above")
+def test_the_lock_of_windows_is_that_of_every_version_or_none(tmp_path, monkeypatch):
+    import fcntl
+    monkeypatch.setitem(sys.modules, "msvcrt", types.SimpleNamespace(
+        LK_NBLCK=2, locking=lambda fd, mode, size: fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)))
+    old, new = tmp_path / "0.3.2", tmp_path / "0.4.0"
+    old.mkdir()
+    container.engine_lock(old).close()
+    new.mkdir()
+    for first, second in ((old, new), (new, old)):
+        taken = container.engine_lock(first)
+        assert taken is not None and container.engine_lock(second) is None
+        taken.close()
+
+
+def test_a_machine_on_since_before_an_update_goes_off(wsl, lock):
+    """The new version's home comes with its first analysis: the distribution is the same one."""
+    container.engine_home().rmdir()
+    machine.Machine().stop()
+    assert wsl.running == [] and wsl.given == [("--terminate", container.DISTRO)]
+
+
 @pytest.fixture
 def lock(monkeypatch):
     """The engine's lock: `held` while an operation has it."""

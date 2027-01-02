@@ -185,9 +185,12 @@ elif verb == "start":
         (box(name) / "code").write_text("128")
         sys.exit("Error response from daemon: " + command[1])
     elif command[:1] == ["agent-lost"]:  # Kiri closes the container with 255, then writes why to its daemon's output
+        import subprocess
         (box(name) / "code").write_text("255")
-        with open(command[1], "a", encoding="utf-8") as daemon:
-            daemon.write("2027-01-02T09:41:07.123Z ERROR the host agent stopped unexpectedly reason=unknown\n")
+        late = ("import sys, time; time.sleep(0.3); open(sys.argv[1], 'a', encoding='utf-8').write("
+                "'2027-01-02T09:41:07.123Z ERROR the host agent stopped unexpectedly reason=unknown')")
+        subprocess.Popen([sys.executable, "-c", late, command[1]], stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         sys.exit(255)
     elif command[:1] == ["engine-gone"]:
         (state / "gone").touch()
@@ -414,11 +417,18 @@ class FakeEngineTest(unittest.TestCase):
                  "but not delegated to this cgroup)")
         home = self.scratch / "home"
         home.mkdir()
-        for command, why in ((["refused", limit], limit),
-                             (["agent-lost", str(home / "daemon.log")], "it lost its agent"),
-                             (["engine-gone"], "Cannot connect to the Docker daemon")):
+
+        def ended():  # as `kiri_linux.verify_daemon`, before every command on Linux
+            if (self.state / "gone").is_file():
+                raise RuntimeError("Daodan's Kiri daemon (pid 4242) is no longer running")
+        plain, checking = self.engine, self.engine._replace(check=ended)
+        for command, why, engine in ((["refused", limit], limit, plain),
+                                     (["agent-lost", str(home / "daemon.log")], "it lost its agent", plain),
+                                     (["engine-gone"], "Cannot connect to the Docker daemon", plain),
+                                     (["engine-gone"], "Daodan's Kiri daemon (pid 4242)", checking)):
             for name in ("prepare", "execute"):
-                with self.subTest(command=command[0], phase=name), \
+                with self.subTest(command=command[0], why=why, phase=name), \
+                        mock.patch.object(self, "engine", engine), \
                         mock.patch.object(container, "engine_home", return_value=home):
                     (self.state / "gone").unlink(missing_ok=True)
                     result = (self.run_operation(["true"], prepare=command) if name == "prepare"
@@ -426,8 +436,27 @@ class FakeEngineTest(unittest.TestCase):
                     self.assertEqual(result["state"], "failed")
                     self.assertIsNone(result.get("exit_code"))
                     self.assertIn(f"{name}: Daodan's Kiri did not run the command to its end: {why}", result["cause"])
-                    box = [call[-1] for call in self.calls() if call[:2] == ["start", "-a"]][-1]
-                    self.assertIn(box, [call[-1] for call in self.calls() if call[0] == "rm"])
+                    if engine is plain:  # an engine whose daemon ended removes nothing
+                        box = [call[-1] for call in self.calls() if call[:2] == ["start", "-a"]][-1]
+                        self.assertIn(box, [call[-1] for call in self.calls() if call[0] == "rm"])
+
+    def test_a_state_that_does_not_come_in_time_leaves_the_word_to_the_engines_output(self):
+        home, cli = self.scratch / "home", container.cli
+        home.mkdir()
+
+        for error in (subprocess.TimeoutExpired("docker", 10), BlockingIOError("no process to spare")):
+            def unread(engine, *args, **options):
+                if "{{.State.ExitCode}}" in args:
+                    raise error
+                return cli(engine, *args, **options)
+            with self.subTest(error=error), mock.patch.object(container, "engine_home", return_value=home), \
+                    mock.patch.object(container, "cli", unread):
+                lost = self.run_operation(["agent-lost", str(home / "daemon.log")])
+                self.assertEqual((lost["state"], lost.get("exit_code")), ("failed", None))
+                self.assertIn("it lost its agent", lost["cause"])
+                for code in (1, 255):
+                    own = self.run_operation(["exit", str(code)])
+                    self.assertEqual((own["state"], own["exit_code"]), ("done", code))
 
     def test_the_projects_own_exit_code_stays_its_result(self):
         """255, as PHP ends a fatal error, also after an agent lost in an earlier phase, and any other code."""
@@ -2534,7 +2563,8 @@ class FakeEngineTest(unittest.TestCase):
                 mock.patch.object(container, "program", side_effect=AssertionError("no engine of the user's")), \
                 mock.patch.object(container, "wsl_executable", return_value="wsl.exe"), \
                 mock.patch.object(container, "wsl", side_effect=wsl), \
-                mock.patch.object(container, "engine_home", return_value=self.scratch / "home"), \
+                mock.patch.object(container, "engine_home",
+                                  return_value=self.scratch / "kiri" / container.KIRI_VERSION), \
                 mock.patch.object(container, "ensure_distro", return_value=(False, "2026.05.26-r0")), \
                 mock.patch.object(container.subprocess, "Popen", Daemon), \
                 mock.patch.object(container, "cli", return_value=answer):

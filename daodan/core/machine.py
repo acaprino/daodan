@@ -50,13 +50,14 @@ def _on() -> bool:
 def _busy(home: Path) -> bool:
     """Whether an operation holds the engine now. Windows refuses to read a byte another one locked, in an empty file
     too: so the page never takes the lock, which would turn away an analysis that asks for it in that instant."""
-    try:
-        with (home / "engine.lock").open("rb") as lock:
-            lock.read(1)
-    except FileNotFoundError:
-        return False
-    except OSError:
-        return True
+    for path in container.engine_locks(home):
+        try:
+            with path.open("rb") as lock:
+                lock.read(1)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            return True
     return False
 
 
@@ -300,7 +301,7 @@ class Machine:
         holds it loses its containers. `only_free`: nothing is done while one does. A Gap when WSL leaves it on."""
         with self._turned("stopping"):
             home = container.engine_home()
-            if os.name != "nt" or not home.is_dir():
+            if os.name != "nt" or not home.parent.is_dir():  # of any version: one on since before an update goes off too
                 return
             lock = container.engine_lock(home)
             if lock is None and only_free:

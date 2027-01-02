@@ -183,9 +183,12 @@ def test_memory_kills_and_where_the_layout_was_measured(monkeypatch):
         monkeypatch.setattr(container, "cli", lambda *a, **kw: CompletedProcess(a, code, stdout=out))
         assert zap.peak(ENGINE, "box") == expected  # a kernel before 5.19 has no `memory.peak`: no number
     monkeypatch.setattr(zap.sys, "platform", "linux")
-    assert zap.supported(ENGINE)
+    monkeypatch.setattr(container, "KIRI_VERSION", "9.9.9")
+    assert not zap.runnable() and not zap.supported(ENGINE)  # the plan does not ask for a scan that cannot run
+    monkeypatch.setattr(container, "KIRI_VERSION", zap.MEASURED)
+    assert zap.runnable() and zap.supported(ENGINE)
     assert not zap.supported(container.Engine("docker", ("docker",)))
-    for version in ("0.3.1", "0.3.20", "0.4.0"):  # the pin moves first: a scan waits for its own measure on the new Kiri
+    for version in ("0.3.1", "0.3.20", "0.4.0"):
         assert not zap.supported(container.Engine(f"daodan-kiri@{version}+pasta@x", ("kiri",)))
     env = zap.scanner_env({"cpus": 2, "memory": 2**30}, 3000)
     assert env["ZAP_PORT"] == "8090" and "-XX:ActiveProcessorCount=2" in env["JAVA_TOOL_OPTIONS"]

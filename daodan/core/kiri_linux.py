@@ -13,6 +13,7 @@ Standard library only; zero regular expressions (`tests/test_codebase_map_patter
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
@@ -532,16 +533,19 @@ def _wait_for_leaf(daemon: subprocess.Popen, own: Path, timeout: float = LEAF_TI
     return False
 
 
-def _acquire_lock(home: Path):
+def _acquire_lock(home: Path) -> contextlib.ExitStack:
+    """The locks of the engine (`container.engine_locks`), all or none."""
     import fcntl
-    lock = (home / "engine.lock").open("a+b")
-    try:
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError as error:
-        lock.close()
-        raise container.Gap("Daodan's container engine is busy with another operation",
-                            "wait until it ends and retry") from error
-    return lock
+    with contextlib.ExitStack() as held:
+        for path in container.engine_locks(home):
+            lock = path.open("a+b")
+            held.callback(_release_lock, lock)
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except OSError as error:
+                raise container.Gap("Daodan's container engine is busy with another operation",
+                                    "wait until it ends and retry") from error
+        return held.pop_all()
 
 
 def _release_lock(lock) -> None:
@@ -654,7 +658,7 @@ def start() -> container.Engine:
             _terminate_launcher(daemon, launcher_start, (unshare_argv,))
         _clear_cgroup(own)
         (home / DAEMON_RECORD).unlink(missing_ok=True)
-        _release_lock(lock)
+        lock.close()
         raise
 
     stopped = False
@@ -667,7 +671,7 @@ def start() -> container.Engine:
         _terminate_launcher(daemon, launcher_start, (unshare_argv,))
         _clear_cgroup(own)
         (home / DAEMON_RECORD).unlink(missing_ok=True)
-        _release_lock(lock)
+        lock.close()
 
     check = _make_check(daemon.pid, launcher_start, unshare_argv, child, child_start, log_path)
     engine = container.Engine(f"daodan-kiri@{container.KIRI_VERSION}+pasta@{pasta}",

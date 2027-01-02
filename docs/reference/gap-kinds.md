@@ -445,8 +445,9 @@ The map uses `reason` for gaps in [saved passive evidence](../specs/project-file
 and `passive_scan_not_piloted` can leave a gap even without a report. The map adds the ZAP source,
 `passive` scope and a suggested check. Opening a saved map never starts a scan.
 
-**Example.** You ask for the passive security scan on Windows, where it does not run. The shop's pages are still
-opened and visited, and `passive_scan_not_started` says that no scan looked at them. A map without alerts is then no
+**Example.** You ask for the passive security scan, which runs only on Linux with the version of Kiri it was measured on
+(`zap.MEASURED`). On Windows, or with another Kiri, the shop's pages are still opened and visited, and
+`passive_scan_not_started` says that no scan looked at them. A map without alerts is then no
 sign that the shop is safe.
 
 ## `assemble_graph`

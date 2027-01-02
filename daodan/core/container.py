@@ -671,16 +671,26 @@ def distro_argv() -> tuple[str, ...]:
     return (wsl_program(), "-d", DISTRO, "--cd", "/", "--exec")
 
 
+def engine_locks(home: Path) -> list[Path]:
+    """The lock files of `home` and of the homes of Kiri's other versions, in one order for every process. The
+    distribution on Windows and the cgroup on Linux have one name in all of them, so a Daodan of another version at work
+    is at work on the same engine. A Daodan on Kiri 0.3.2 or older asks only for the lock of its own home: it is not
+    turned away where that home does not exist yet."""
+    return sorted(other / "engine.lock" for other in home.parent.glob("*/"))
+
+
 def engine_lock(home: Path):
-    """The lock of the one operation the engine serves, None while another holds it. Closed, it is free again."""
-    lock = (home / "engine.lock").open("a+b")
-    try:
-        import msvcrt
-        msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-    except OSError:
-        lock.close()
-        return None
-    return lock
+    """The lock of the one operation the engine serves, None while another holds it (`engine_locks`). Closed, it is
+    free again."""
+    import msvcrt
+    with contextlib.ExitStack() as held:
+        for path in engine_locks(home):
+            lock = held.enter_context(path.open("a+b"))
+            try:
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                return None
+        return held.pop_all()
 
 
 def own_engine(kept: bool = False) -> Engine:
@@ -1972,19 +1982,22 @@ def _agent_lost(since: int) -> bool:
 
 def _engine_end(engine: Engine, box: str, code: int, log: Path, since: int) -> str | None:
     """Why `code`, which `start -a` of `box` ended with, is the engine's and not the program's; None when nothing says
-    so. A container that ran has the same code in its state. Another one there means that the engine refused the start
-    (a resource limit it cannot set, a program the image lacks) or stopped answering. With the same code, 255 is the
-    engine's when Kiri lost its agent meanwhile."""
+    so, as when the state does not come. A container that ran has the same code in its state. Another one there means
+    that the engine refused the start (a resource limit it cannot set, a program the image lacks) or stopped answering.
+    With the same code, 255 is the engine's when Kiri lost its agent meanwhile."""
+    lost = "it lost its agent, which ends every container with code 255"
     try:
         state = cli(engine, "inspect", "--format", "{{.State.ExitCode}}", box, timeout=10)
-    except subprocess.TimeoutExpired:
-        return None
+    except RuntimeError as error:  # on Linux its daemon has ended (`Engine.check`)
+        return str(error)
+    except (OSError, subprocess.TimeoutExpired):  # no state to compare with: the daemon's output can still tell
+        return lost if code == 255 and _agent_lost(since) else None
     if state.returncode != 0:  # the phase has not removed its container yet, so an engine at work would know it
         said = state.stderr.decode("utf-8", "replace").strip().splitlines()
         return said[-1] if said else "it no longer answers"
     own = state.stdout.decode("utf-8", "replace").strip()
     if own == str(code):
-        return "it lost its agent, which ends every container with code 255" if code == 255 and _agent_lost(since) else None
+        return lost if code == 255 and _agent_lost(since) else None
     if not _ascii_digits(own):
         return None
     with log.open("rb") as handle:

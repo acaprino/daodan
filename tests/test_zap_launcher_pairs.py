@@ -27,6 +27,13 @@ from test_codebase_map_dynamic_javascript import write  # noqa: E402
 pytestmark = pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1",
                                 reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 
+
+@pytest.fixture(autouse=True)
+def zap_on_the_pin(monkeypatch):
+    """These runs are what measures ZAP's path on the pinned Kiri: its gate is open here (`zap.MEASURED`)."""
+    monkeypatch.setattr(zap, "MEASURED", container.KIRI_VERSION)
+
+
 RUNS = 3
 REDIS = {"name": "redis", "image": "redis:7.4-alpine", "declared_in": "ci.yml#jobs.test.services.redis",
          "host": "localhost", "ports": ["6379:6379"]}

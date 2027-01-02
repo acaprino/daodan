@@ -189,7 +189,7 @@ class Served:
         return {"exit_code": 0}
 
 
-def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True, recorded=False, wait=1):
+def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True, recorded=False, wait=1, supported=True):
     out = tmp_path / "out"
     out.mkdir(exist_ok=True)
     (out / "execute.log").write_text("DAODAN-PASSIVE 0\n", encoding="utf-8")
@@ -222,7 +222,7 @@ def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True,
     visits.grace = grace
     with mock.patch.object(container, "phase", phase), mock.patch.object(container, "pin"), \
             mock.patch.object(container, "cli", cli), mock.patch.object(passive_run.runner, "READY", wait - 300), \
-            mock.patch.object(zap, "supported", return_value=True), mock.patch.object(zap, "route", route), \
+            mock.patch.object(zap, "supported", return_value=supported), mock.patch.object(zap, "route", route), \
             mock.patch.object(zap, "killed", return_value=0), mock.patch.object(zap, "peak", return_value=PEAK), \
             mock.patch.object(passive_run, "browser_copy", side_effect=fake_copy), \
             mock.patch.object(passive_run.passive_route, "admitted", side_effect=lambda *a: admitted.append(a) or {
@@ -232,6 +232,14 @@ def served_visit(tmp_path, phases, served, rows=None, grace=0.2, says_stop=True,
     written = out / "out" / "passive-0.json"
     verdict = json.loads(written.read_text(encoding="utf-8")) if written.exists() else None
     return verdict, routed, admitted, killed
+
+
+def test_a_process_app_on_an_engine_zap_was_not_measured_on_gets_its_ordinary_visit_and_the_cause(tmp_path):
+    phases, served = Phases(tmp_path / "out"), Served()
+    verdict, routed, _, _ = served_visit(tmp_path, phases, served, supported=False)
+    assert verdict == {"gap": "passive_scan_not_started", "detail": zap.UNMEASURED} and not routed
+    [browser] = phases.named("browser")
+    assert browser["network"] == "container:pod" and "DAODAN_ZAP_PROXY" not in browser["env"]
 
 
 @pytest.mark.parametrize("recorded", [False, True])

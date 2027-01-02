@@ -412,6 +412,28 @@ def test_start_launches_pivot_leaf_guards_cli_and_cleans_up_on_stop(tmp_path, mo
     assert ("unlock",) in events
 
 
+def test_a_daodan_on_another_kiri_holds_the_one_engine_too(tmp_path):
+    """Two versions have two homes and one cgroup: whoever works first turns the other away, in both directions, also
+    one on Kiri 0.3.2, which asks only for the lock of its own home and may not have made that file yet."""
+    import fcntl
+    old, new = tmp_path / "0.3.2", tmp_path / "0.4.0"
+    new.mkdir()
+    old.mkdir()
+    working = kiri_linux._acquire_lock(new)
+    with (old / "engine.lock").open("a+b") as released, pytest.raises(BlockingIOError):
+        fcntl.flock(released.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    working.close()
+    working = kiri_linux._acquire_lock(old)
+    with pytest.raises(container.Gap, match="busy"):
+        kiri_linux._acquire_lock(new)
+    working.close()
+    working = kiri_linux._acquire_lock(new)
+    with pytest.raises(container.Gap, match="busy"):
+        kiri_linux._acquire_lock(old)
+    working.close()
+    kiri_linux._acquire_lock(old).close()
+
+
 def test_start_checks_free_disk_before_downloading(tmp_path, monkeypatch):
     home = tmp_path / "home"
     monkeypatch.setattr(kiri_linux.os, "geteuid", lambda: 0, raising=False)

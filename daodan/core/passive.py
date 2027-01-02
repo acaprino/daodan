@@ -10,7 +10,8 @@ from daodan.core import edge_view
 
 # The link format carries passive diagnostics as reason codes, including when there is no report.
 REMEDIES = {
-    "passive_scan_not_started": "Check the application startup and proxy configuration before repeating exploration.",
+    "passive_scan_not_started": "Read the cause in the run's own gap: the scan may not run on this system or with this "
+                                "engine. Otherwise check the application startup and proxy configuration.",
     "passive_scan_not_piloted": "Check the surface and available browser automation before requesting passive coverage.",
     "passive_scan_not_finished": "Check the passive report and repeat the interrupted scan on the same revision.",
     "alert_without_entry": "Verify the request method, path and application root before assigning a handler.",

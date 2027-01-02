@@ -74,7 +74,9 @@ downloaded. The engine is reached only through its Docker-compatible command lin
 - **Windows** (`own_engine`). Kiri's release package and an Alpine base, both checked by SHA-256, are imported as the
   WSL 2 distribution `daodan-kiri`, with automount and Windows interop off (`WSL_CONF`). The daemon runs in a network
   namespace of its own that `pasta` joins to the outside (`DAEMON`), so it changes nothing of the namespace all WSL
-  distributions share. `engine.lock` allows one operation at a time; stopping the engine terminates the distribution.
+  distributions share. `engine.lock` allows one operation at a time, whichever installed version of Daodan asks
+  (`engine_locks`, with [one exception](../../reference/tool-playbook.md#kiri-040)); stopping the engine terminates the
+  distribution.
   A person can also keep it on [by hand](#the-machine-by-hand).
 - **Linux as root** (`kiri_linux.start`). The daemon runs in private mount, PID, cgroup, UTS, IPC and network
   namespaces, after `pivot_root` into an engine root made of the Alpine base, Kiri's binaries and `pasta`, with a

@@ -450,8 +450,14 @@ def test_real_kiri_web_presses_keep_separate_responses_without_query_or_body(tmp
         ("Read", "/ok", 200), ("Missing", "/missing", 404)}
 
 
+@pytest.fixture
+def zap_on_the_pin(monkeypatch):
+    """A test on a real Kiri is what measures ZAP's path on the pinned version: its gate is open here (`zap.MEASURED`)."""
+    monkeypatch.setattr(app.zap, "MEASURED", container.KIRI_VERSION)
+
+
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
-def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path):
+def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_its_own(tmp_path, zap_on_the_pin):
     from daodan.core import egress, observed_entries
     project = write(tmp_path / "toy", {
         ".python-version": "3.12", "requirements.txt": "",
@@ -480,7 +486,7 @@ def test_real_kiri_visits_a_process_app_behind_zap_with_no_service_in_a_pod_of_i
 
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
-def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path):
+def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_report(tmp_path, zap_on_the_pin):
     from daodan.core import egress, observed_entries
     marker = "PRIVATE-ZAP-QUERY"
     project = write(tmp_path / "toy", {
@@ -517,7 +523,7 @@ def test_real_kiri_visits_an_image_app_behind_zap_and_keeps_only_the_checked_rep
 
 @pytest.mark.skipif(os.environ.get("DAODAN_MODULE_RUNTIME_SMOKE") != "1", reason="set DAODAN_MODULE_RUNTIME_SMOKE=1 to run a real container")
 @pytest.mark.parametrize("runner", ["python", "node"])
-def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner):
+def test_real_kiri_fetches_only_named_outputs_for_a_passive_request(tmp_path, runner, zap_on_the_pin):
     from daodan.core import egress, observed_entries
     from daodan.core.dynamic import passive_run
     # The press sends a synthetic secret in a query; both servers log the request line, as they do by default.
@@ -579,8 +585,8 @@ require('http').createServer((req, res) => {
 
 @pytest.fixture
 def without_zap():
-    """Where ZAP's isolated path is not available (`zap.platform`): a requested web app keeps its planned gap."""
-    with mock.patch.object(app.zap, "platform", return_value=False):
+    """Where ZAP's isolated path is not available (`zap.runnable`): a requested web app keeps its planned gap."""
+    with mock.patch.object(app.zap, "runnable", return_value=False):
         yield
 
 
@@ -612,19 +618,19 @@ def test_only_the_precise_approved_web_exploration_reports_missing_isolation(wit
         assert "passive_requested" not in plan
 
 
-@pytest.mark.parametrize("linux", [True, False])
-def test_every_web_app_goes_behind_zap_after_the_execution_and_a_process_app_is_served_again(tmp_path, linux):
+@pytest.mark.parametrize("runnable", [True, False])
+def test_every_web_app_goes_behind_zap_after_the_execution_and_a_process_app_is_served_again(tmp_path, runnable):
     from daodan.core.dynamic import passive_run
     image = {**image_start("web", service=None, port=8080), "surface": "web"}  # no `argv`: its Dockerfile is its words
     process = {**start("site", "dev"), "surface": "web"}
     picked = [{**one, "kind": "starts", "source": "project"} for one in (image, process)]
-    with mock.patch.object(app.zap, "platform", return_value=linux):
+    with mock.patch.object(app.zap, "runnable", return_value=runnable):
         planned = app.plan({"starts": [image, process]}, explore=True, picked=picked,
                            choices=[{**one, "passive_scan": True} for one in picked])
     gaps = {g["root"]: g["detail"] for g in planned["gaps"] if g["kind"] == "passive_scan_not_started"}
     behind = {one["root"]: one for one in planned["apps"] if one.get("passive")}
-    if not linux:
-        assert not behind and "Kiri on Linux" in gaps["web"] and "Kiri on Linux" in gaps["site"]
+    if not runnable:
+        assert not behind and gaps == {"web": app.zap.UNMEASURED, "site": app.zap.UNMEASURED}
         assert "after_execute" not in app._browser_run_options(planned)
         return
     assert set(behind) == {"web", "site"} and not gaps
