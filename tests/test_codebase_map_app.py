@@ -1570,6 +1570,49 @@ def test_a_pass_that_failed_starts_again_when_asked_and_when_its_commit_is_selec
     assert asked[2:] == [("index", "app-aaaaaaaaaaaa", ("run_commands", "chosen"), ("again", True))]
 
 
+def test_a_map_that_another_version_wrote_is_read_again_when_its_commit_is_analysed_again(tmp_path, monkeypatch):
+    """After an update whose parsers changed no reader takes the saved snapshot: choosing the branch again, or asking
+    for a new analysis, reads the same commit again into the same run, and its map opens before the pass writes
+    anything. A published run keeps its snapshot, and so does one whose files are not a commit's: a service that is not
+    the app's would read the files as they are now."""
+    from daodan.core import mcp_service, resolve_edges, snapshot
+    checkout, run = tmp_path / "commit" / "source", "app-aaaaaaaaaaaa"
+    checkout.mkdir(parents=True)
+    (checkout / "server.py").write_text("def start():\n    return 1\n", encoding="utf-8")
+    git(checkout, "init", "-q")
+    monkeypatch.setattr(resolve_edges, "ensure_edges", lambda manifest, **how: {"state": "running", "action": "started"})
+    monkeypatch.setattr(repository, "checkout", lambda address, branch, work: {
+        "repository": {}, "branch": branch, "commit": "a" * 40, "path": str(checkout)})
+    monkeypatch.setattr(launcher.App, "_warm", lambda self: None)
+    monkeypatch.setattr(launcher.App, "_follow", lambda self: None)
+    app = launcher.App(tmp_path / "work", environment={})
+    manifest = checkout.parent / ".daodan" / "map" / "runs" / run / "snapshot" / "manifest.sqlite"
+
+    def written_by_another_version():
+        with monkeypatch.context() as other:
+            other.setattr(snapshot, "parser_fingerprint", lambda: "another version")
+            app._prepare("https://github.com/o/n", "main")
+        with pytest.raises(ValueError, match="parser fingerprint changed"):
+            app.graph({})
+        return manifest.read_bytes()
+
+    for again in (lambda: app._prepare("https://github.com/o/n", "main"), lambda: app.retry({})):
+        before = written_by_another_version()
+        again()
+        assert app.job["state"] == "ready" and manifest.read_bytes() != before
+        assert app.graph({})["nodes"]
+    assert [one["run_id"] for one in app.service.runs()["runs"]] == [run]
+    now = manifest.read_bytes()
+    app._prepare("https://github.com/o/n", "main")
+    assert manifest.read_bytes() == now  # the same version reads nothing again
+
+    before = written_by_another_version()
+    mcp_service.MapService(checkout.parent).index(run)
+    app.service._update_state(manifest.parent.parent, {"status": "complete"})
+    app.service.index(run)
+    assert manifest.read_bytes() == before
+
+
 def test_an_analysis_runs_the_project_s_commands_unless_the_person_turned_that_off_before_it_starts(tmp_path, monkeypatch):
     """Selecting a branch or analysing again says nothing of the dynamic step, so it runs; `run_commands: "none"` in
     the body, the person's switch, reaches the service for that start alone, and any other word is refused."""
@@ -3654,7 +3697,7 @@ def test_replacement_server_rebinds_an_existing_checkout_without_starting_work(t
         assert replacement.context["path"] == str(checkout)
         assert replacement.context["run_id"] == "app-" + commit[:12]
         assert replacement.service is service
-        factory.assert_called_once_with(checkout.parent, task_environment=replacement._task_environment)
+        factory.assert_called_once_with(checkout.parent, task_environment=replacement._task_environment, one_commit=True)
         server = replacement.serve(token="t")
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:

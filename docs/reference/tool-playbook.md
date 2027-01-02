@@ -573,6 +573,13 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
 - **`UV_FROZEN=1` (W3 C6)** conflicted with `--locked` on `uv 0.11.28`; fixed by `/usr/bin/env -u UV_FROZEN`.
 - **Trailing-folder `.in` matching (#173 -> reverted #174).** Matching compiled `requirements.txt` to `.in` files by
   trailing directory name risked cross-project provenance errors; uses explicit `-o`/`--output-file` headers only.
+- **A password in the words of a gap (2 January 2027).** pip's parser does not look at the disk, so every line with a `/`
+  that it cannot read passed for a local path, `pip.conf` lines with an address included, and the gap repeated it. Gaps of
+  a requirements file now give the number of the line. An address written in the place of a version, in the manifest of
+  any language, gives none: one rule holds where the rows of every source are joined (`_is_address`). Run
+  `tests/test_codebase_map_premap_python_manifests.py` and `tests/test_codebase_map_premap_packages.py -k address`.
+  **Open:** the secret check, which reads each gap before it is written, does not know the password of a `git+ssh://`
+  address. A gap that quotes the text of a manifest can show it: name the file and the line instead.
 - **`PyGObject` and `pycairo` (#49).** Need `SOURCE_BUILDS` `-dev` packages before restore and Ubuntu `girepository-1.0`
   typelib lookup from AST `gi.require_version()` (enabled `gtimelog`).
 - **Recorder perf & signal wakeup (#45, #53).** Caching installed distribution metadata once per process (`PACKAGES`)
@@ -1057,6 +1064,15 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
   - `package.json` `"wireit"` (`command`, `dependencies`, `service`), `npm-run-all`/`run-s`/`run-p` (`:`-segment globs and forwarded flags) and `concurrently` (`<pm>:<pattern>` with `(!...)` exclusions and shell strings) are expanded statically across `command_nodes`, `npm_tests`, `npm_start` and CI matching so served dev servers (e.g. `vite` beside `yarn watch:openapi`) and test suites behind wrappers are distinguished from watchers and checkers.
   - `composer.json` `"scripts"` are parsed on the host via tree-sitter JSON and Bash (`@php`, `@composer`, `@putenv`, `@<script>` chains), linking `composer test` / `./vendor/bin/phpunit` / `php artisan test` / `vendor/bin/pest` to PHPUnit/Pest suites and CI setup while excluding all 26 Composer installer/lifecycle hooks (`post-autoload-dump`, `post-install-cmd`, etc.), plugin maps (`auto-scripts`) and PHP static callbacks (`Vendor\Class::method`, `Composer\Config::disableProcessTimeout`); `"phpunit"` and `"pest"` stay in `test_runners.UNOBSERVED_RUNNERS` so polyglot roots with `package.json` or `pyproject.toml` never hijack PHP suites or starts.
   - `Procfile` and `Procfile.dev` enter the snapshot (`MANIFEST_LANGUAGES = {"Procfile"}` suppresses a false Linguist `no_analyzer` gap): only `web:` becomes a `starts` entry (literal port from Bash AST, `None` when `$PORT` is platform-supplied), while `release:` and asset/background processes (`worker:`, `webpack:`, `js:`, `css:`) remain distinct `command_nodes`.
+    A command does not carry the value of a credential that it sets before a program, after `env`, `export` or `cross-env`,
+    or in the script of `sh -c`: `secret_mask.credential` judges each assignment, and the variable itself takes the place
+    of the value. The name decides by its last word, so `SORT_KEY=name` is left to the person too. An option, an argument,
+    a name such as `SECRET_KEY_BASE`, `eval` and `bash -c --` are not read and keep what they hold. A line whose process
+    type is not valid is a gap that does not repeat it.
+
+    **Example.** The shop's `Procfile` says `web: API_KEY=s3cr3t gunicorn shop:app`. The start is
+    `API_KEY="$API_KEY" gunicorn shop:app`, and `API_KEY` is among the variables that the command leaves to the person. A
+    password given as an option (`--password s3cr3t`) stays in the command: Daodan cannot tell it from any other value.
 - **Dev Containers (`premap/devcontainer.py`):** tests `tests/test_devcontainers.py`.
 
   **Example.** The shop's `.devcontainer/devcontainer.json` has `"postCreateCommand": ["composer", "install"]`,
@@ -1079,6 +1095,13 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
     in `[8000, 5432]` nothing says which one is the server's.
   - `${localEnv:…}` and the other variables of the specification are replaced before the shell reads the text. They are
     listed in the node's `open`, and a server whose command holds one is a gap, not a start.
+  - A command does not carry the value of a credential that it sets, in the forms read in a `Procfile`. A value taken from
+    a variable stays as written. The default written after its name is a value, and it is left out only in an assignment:
+    `--token ${localEnv:API_KEY:<default>}` keeps it.
+
+    **Example.** The shop's `postStartCommand` is `API_KEY=s3cr3t npm run dev`. The start is `API_KEY="$API_KEY" npm run dev`,
+    and the person gives the value. With `API_KEY=${localEnv:SHOP_KEY}` the command is unchanged and
+    `${localEnv:SHOP_KEY}` is open. A password given as an option (`mysql -p…`) stays in the command.
   - A Dockerfile under `.devcontainer/` keeps its image and packages and gives no `starts`, also when a CI step builds
     it: it is the developer's workspace. BuildKit reads it with the literal `build.args` of `devcontainer.json`.
   - A Compose file there is read as text for its images, without its build arguments. `docker compose config` does not

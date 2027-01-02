@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import os
 import re
+import secrets
 import stat
 import subprocess
 from pathlib import Path
@@ -50,15 +51,48 @@ from typing import Iterator
 
 from daodan.formats import detection, register as file_formats
 
-__all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "work_tree", "workspace_glob"]
+__all__ = ["DEPENDENCY_DIRS", "GIT_OPTIONS", "Perimeter", "READ_DOT_DIRECTORIES", "git_executable", "run_git",
+           "work_tree", "workspace_glob"]
 
-# First on every command line of Git on the host: a work tree's own configuration, and what it includes, can name
-# programs Git runs, and the analyzed project's code runs only in Daodan's container: core.fsmonitor wherever Git
+# First on every command line of Git on the host (`run_git`): a work tree's own configuration, and what it includes, can
+# name programs Git runs, and the analyzed project's code runs only in Daodan's container: core.fsmonitor wherever Git
 # reads the index (check-ignore, ls-files, status), and the hooks of core.hooksPath (post-index-change where a
 # command writes the index). A setting given here wins over every configuration file, and Git passes it on to the
-# commands it starts, a submodule's among them. A filter is a program the checkout names too: `source_files.git_info`
-# asks Git which ones it declares before any command that reads a file's content.
-GIT_OPTIONS = ("-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null")
+# commands it starts, a submodule's among them. Before Git 2.36 core.fsmonitor is the name of a program and nothing else,
+# `false` too: an empty one is none in every release. A filter is a program the checkout names too: `source_files.git_info`
+# asks Git which ones it declares before any command that reads a file's content, and Git answers `unspecified` and `unset`
+# both where there is none and for one of that name, which has no program here. `git fetch` asks for the bundle of
+# fetch.bundleURI, with the configuration's credential helper, before it checks a transport: an empty address is none.
+# A repository that a project keeps among its files, configuration included, arrives with a clone: from Git 2.38 on none
+# is taken for the project's (safe.bareRepository).
+GIT_OPTIONS = ("-c", "core.fsmonitor=", "-c", "core.hooksPath=/dev/null", "-c", "fetch.bundleURI=",
+               "-c", "safe.bareRepository=explicit",
+               "-c", "filter.unspecified.clean=", "-c", "filter.unspecified.process=",
+               "-c", "filter.unset.clean=", "-c", "filter.unset.process=")
+# The `git fetch` that Git starts by itself for a missing object reads its settings before anything else, and ends there
+# at a number it refuses (`git_fetch_config` of builtin/fetch.c, from 2.29 on, where that fetch became a process).
+NO_FETCH = ("-c", "fetch.parallel=-1")
+
+
+def run_git(git: str, *arguments: str, transports: tuple[str, ...] = (), environment: dict[str, str] | None = None,
+            **options) -> subprocess.CompletedProcess:
+    """
+    Git on the host, started here and nowhere else, its output captured. What `GIT_OPTIONS` cannot close is in the
+    environment, which goes before every configuration:
+
+    - a partial clone fetches an object its store does not hold for any command that needs it, and the configuration
+      names what that fetch starts (core.sshCommand, an upload-pack, an `ext::` address). GIT_NO_LAZY_FETCH fetches
+      nothing, in Git 2.45 and in the security releases 2.39.4 to 2.44.1. In an older Git that fetch ends at its first
+      step, for a question, which names no `transports` (`NO_FETCH`). Before Git 2.29 there was no such step, and
+      GIT_ALLOW_PROTOCOL refuses the transport before its program starts. It holds a name that no configuration can know:
+      an empty list allows the transport without a name (`::x`), a fixed name the one it says, and an alias
+      `remote-<name>` of the configuration answers for either with a program;
+    - since Git 2.54 the configuration can define a hook itself (`hook.<name>.command`), which core.hooksPath does not
+      reach: with GIT_OPTIONAL_LOCKS off no question writes the index, whose hook it would be.
+    """
+    return subprocess.run([git, *GIT_OPTIONS, *(() if transports else NO_FETCH), *arguments], capture_output=True, env={
+        **os.environ, **(environment or {}), "GIT_NO_LAZY_FETCH": "1", "GIT_OPTIONAL_LOCKS": "0",
+        "GIT_ALLOW_PROTOCOL": ":".join(transports) or secrets.token_hex(16)}, **options)
 
 
 def workspace_glob(pattern: str) -> re.Pattern:
@@ -134,10 +168,7 @@ def _held(git: str, base: Path) -> bool:
     outside every work tree.
     """
     try:
-        proc = subprocess.run(
-            [git, *GIT_OPTIONS, "-C", str(base), "check-ignore", "-q", "."],
-            capture_output=True, timeout=GIT_TIMEOUT_SECONDS,
-        )
+        proc = run_git(git, "-C", str(base), "check-ignore", "-q", ".", timeout=GIT_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError):
         return False
     return proc.returncode == 1
@@ -155,10 +186,7 @@ def work_tree(base: Path) -> Path | None:
     if git is None or not _held(git, base):
         return None
     try:
-        proc = subprocess.run(
-            [git, *GIT_OPTIONS, "-C", str(base), "rev-parse", "--show-toplevel"],
-            capture_output=True, text=True, timeout=GIT_TIMEOUT_SECONDS,
-        )
+        proc = run_git(git, "-C", str(base), "rev-parse", "--show-toplevel", text=True, timeout=GIT_TIMEOUT_SECONDS)
     except (OSError, subprocess.SubprocessError):
         return None
     top = proc.stdout.strip()
@@ -206,11 +234,8 @@ class Perimeter:
         if git is None or not _held(git, self.base):
             return frozenset(), frozenset(), "unavailable"
         try:
-            proc = subprocess.run(
-                [git, *GIT_OPTIONS, "-C", str(self.base), "ls-files", "-z", "--others", "--ignored",
-                 "--exclude-standard", "--directory"],
-                capture_output=True, timeout=GIT_TIMEOUT_SECONDS,
-            )
+            proc = run_git(git, "-C", str(self.base), "ls-files", "-z", "--others", "--ignored", "--exclude-standard",
+                           "--directory", timeout=GIT_TIMEOUT_SECONDS)
         except (OSError, subprocess.SubprocessError):
             return frozenset(), frozenset(), "unavailable"
         if proc.returncode != 0:
@@ -251,8 +276,7 @@ class Perimeter:
         """What Git prints for a read-only question asked at the base, or None when it does not answer."""
         git = git_executable()
         try:
-            proc = subprocess.run([git, *GIT_OPTIONS, "-C", str(self.base), *argv],
-                                  capture_output=True, timeout=GIT_TIMEOUT_SECONDS) if git else None
+            proc = run_git(git, "-C", str(self.base), *argv, timeout=GIT_TIMEOUT_SECONDS) if git else None
         except (OSError, subprocess.SubprocessError):
             return None
         return proc.stdout if proc is not None and proc.returncode == 0 else None

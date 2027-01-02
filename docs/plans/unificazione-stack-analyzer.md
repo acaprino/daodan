@@ -55,6 +55,12 @@ progetti interessati. Delle 82 associazioni storiche 62 sono recuperate. Altre 1
 un'unità Python, Ruby o Rust, o a una regola che npm non legge, una copia che non la riguarda, e 2 indicavano una copia
 che nessuna regola governa. Ne manca una sola legittima, di un'unità Maven che lancia npm nella sua cartella con un plugin.
 
+**Node, prova in Kiri su `.44`.** Il 2 gennaio 2027 [i 14 progetti](../../benchmarks/mercury-kiri/README.md#node-overrides-in-kiri)
+hanno dato lo stesso esito con il grafo reale dei moduli: 82 associazioni su 82 come nella tabella. Nelle 74 posizioni
+confrontate con i pacchetti installati da npm la versione è quella del lockfile. Per altre 35 manca un'installazione da
+confrontare. Su `primer-react` Python si chiude spesso con un errore di memoria sul runner Windows, con entrambe le
+versioni di Daodan: un solo giro su 11 è arrivato alla fine.
+
 **Da decidere.** Gli altri pacchetti di un lockfile npm arrivano ancora a ogni unità che ne divide la cartella: 3.041 righe
 in 29 progetti, prima e dopo la migrazione. La regola scelta per gli override varrebbe anche per loro.
 
@@ -64,7 +70,7 @@ L'archivio non veniva dalla CI. Impacchettando subito dopo `npm ci` si riottengo
 npm prende anche quelli che i pacchetti inclusi escludono. Daodan distribuisce ora l'archivio costruito dalla CI,
 con la stessa versione e un nuovo SHA-256 ([registro](../upstream-gaps.md#register-of-forks-and-gaps)).
 
-**Prossime prove.** Ripetere in Kiri i casi Go con i workspace completi e i casi Node, Python, Maven e NuGet
+**Prossime prove.** Ripetere in Kiri i casi Go con i workspace completi e i casi Python, Maven e NuGet
 sulla versione corrente. Il confronto del passo 9 con un’unica edizione del catalogo è fatto per Node
 sui soli file ([risultati](../../benchmarks/mercury-kiri/README.md#dependency-check)) e resta da fare sulle installazioni. Restano da verificare le varianti non coperte dai campioni.
 

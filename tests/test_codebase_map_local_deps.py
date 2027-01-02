@@ -34,7 +34,7 @@ REFUSED = {  # the declaring file -> its local dependencies outside the copy or 
                             "packages.file-out@file:../../outside/file-out"},
     "yarn1/package.json": {"dependencies.out: file:../../outside/out"},
     "berry/package.json": {"dependencies.out: portal:../../outside/out", "dependencies.abs: link:/srv/abs/berry"},
-    "py-req/requirements.txt": {"../../outside/pkg", "/srv/abs/pkg", "file:../../outside/file.tar.gz"},
+    "py-req/requirements.txt": {"line 3", "line 4", "line 5"},  # a line can hold more than the path
     "py-uv/pyproject.toml": {"outside", "absolute"},
     "py-uv/uv.lock": {"absolute: directory = /srv/abs/pkg", "outside: directory = ../../outside/pkg"},
     "py-poetry/pyproject.toml": {"outside"},

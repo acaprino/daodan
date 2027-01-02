@@ -97,7 +97,7 @@ from daodan.core.embedding_worker import shared_cache_dir  # noqa: E402
 from daodan.core.engine_tools import engine_room  # noqa: E402
 from daodan.core.paths import inside  # noqa: E402
 from daodan.core.resolve_edges import _platform, download, free_memory, shared_engine_dir  # noqa: E402
-from daodan.core.tree_scope import GIT_OPTIONS, Perimeter, git_executable, program  # noqa: E402
+from daodan.core.tree_scope import Perimeter, git_executable, program, run_git  # noqa: E402
 
 RECORD_NAME = "container-runs.jsonl"
 OFF_CAUSE = "container engine off (DAODAN_CONTAINER=off)"
@@ -781,8 +781,8 @@ def work_tree_git(project: Path) -> str | None:
     if git is None:
         raise Gap(f"{marker} is there and no Git is on PATH: the copy cannot leave out what Git ignores", remedy)
     try:
-        answer = subprocess.run([git, *GIT_OPTIONS, "-C", str(project), "rev-parse", "--is-inside-work-tree"],
-                                stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+        answer = run_git(git, "-C", str(project), "rev-parse", "--is-inside-work-tree", stdin=subprocess.DEVNULL,
+                         timeout=120)
     except (OSError, subprocess.SubprocessError) as error:
         raise Gap(f"Git did not answer for {project} ({error}): the copy cannot leave out what Git ignores",
                   remedy) from error
@@ -803,8 +803,7 @@ def tracked(project: Path) -> dict[str, tuple[int, str]]:
     if git is None:
         return {}
     try:
-        listed = subprocess.run([git, *GIT_OPTIONS, "-C", str(project), "ls-files", "-z", "--stage"],
-                                stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+        listed = run_git(git, "-C", str(project), "ls-files", "-z", "--stage", stdin=subprocess.DEVNULL, timeout=120)
     except (OSError, subprocess.SubprocessError) as error:
         raise Gap(f"Git did not list {project} ({error})", "install Git") from error
     if listed.returncode != 0:

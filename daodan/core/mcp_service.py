@@ -130,7 +130,7 @@ def _write(path: Path, value: dict) -> None:
 class MapService:
     """Reuse canonical helpers within one explicit, existing project directory."""
 
-    def __init__(self, project_root, store=None, *, task_environment=None):
+    def __init__(self, project_root, store=None, *, task_environment=None, one_commit=False):
         self.project_root = confinement.bind_project(project_root)
         self.store = None if store is None else snapshot.validate_store(store)
         self.root = self.project_root / (self.store or snapshot.CANONICAL_STORE)
@@ -139,6 +139,7 @@ class MapService:
             self._outputs.add(self.store.split("/")[0])
         self._binding_cache: dict[tuple, dict[Path, tuple[int, int, int]]] = {}
         self._task_environment = task_environment
+        self._one_commit = one_commit  # the app's checkout: its files never change, so a run of it can be read again
 
     @contextmanager
     def _operation(self, *, write=False):
@@ -414,6 +415,17 @@ class MapService:
                     "message": str(item.get("message", ""))[:MAX_MESSAGE], **within}
         return None
 
+    def _initial_map(self, run, manifest, format):
+        """The modules of a snapshot just read, and with them the first map: the pass that follows completes it."""
+        if format == "sqlite":
+            from daodan.core import pipeline
+            failed = pipeline.initial_map(manifest)[pipeline.FindModules.NAME].get("failed")
+        else:
+            graph = module_graph.ensure_graph(manifest)
+            failed = None if graph["state"] == "fresh" else f"{graph['state']}: {graph.get('reason', '')}"
+        if failed is not None:
+            self._event(run, "modules_failed", message=str(failed)[:MAX_MESSAGE])
+
     def _engine(self, state, manifest, *, repair, run_commands=None, again=False):
         """The run's engine store, repaired when asked (`again`: also when its pass is over), its dynamic step running
         `run_commands` (`dynamic.RUN_COMMANDS`), unless the run declined the pass."""
@@ -555,16 +567,7 @@ class MapService:
                     # The run stays usable without its index: searches report the gap
                     # and codebase_map_index repairs it.
                     self._event(run, "index_failed", message=f"{index['state']}: {index['reason']}")
-                if format == "sqlite":
-                    from daodan.core import pipeline
-                    piped = pipeline.initial_map(run / state["snapshot"]["path"])
-                    scanned = piped[pipeline.FindModules.NAME]
-                    if "failed" in scanned:
-                        self._event(run, "modules_failed", message=str(scanned["failed"])[:MAX_MESSAGE])
-                else:
-                    graph = module_graph.ensure_graph(run / state["snapshot"]["path"])
-                    if graph["state"] != "fresh":
-                        self._event(run, "modules_failed", message=f"{graph['state']}: {graph.get('reason', '')}")
+                self._initial_map(run, run / state["snapshot"]["path"], format)
                 # The call-resolution pass runs beside the run, never inside it:
                 # consumers read its store as soon as it lands.
                 self._engine_event(run, self._engine(state, run / state["snapshot"]["path"], repair=True,
@@ -677,7 +680,9 @@ class MapService:
         whose bytes differ from the snapshot is read again into it (the other files' parses reused), and the pass
         restarts, each analyzer running again only where its inputs moved (`engine_pass._inputs`). The answer holds,
         per target, the state of its language's edges and, once fresh, its edges and its holes by class with their
-        cause. Only the working run takes `targets`: a published run's snapshot never changes. `run_commands`
+        cause. Only the working run takes `targets`: a published run's snapshot never changes. A snapshot that another
+        version of Daodan wrote with other parsers is refused by every reader (`store_graph._preflight`): where the
+        files are one commit's (`one_commit`) it is read again first, unless the run is published. `run_commands`
         (`dynamic.RUN_COMMANDS`) is what the dynamic step of a pass that starts runs: not given, `dynamic.DEFAULT`,
         and `none` turns it off; asked by name to run something, a fresh store starts the pass again, its fresh
         static steps reused (`engine_pass.ensure_edges`); `again`, the app's alone, does so whatever its end."""
@@ -696,13 +701,18 @@ class MapService:
         with self._operation(write=not check):
             run, state, manifest, target = self._bound_run(run_id)
             files = None if targets is None else self._target_files(manifest, target, targets)
-            if files and not check and self._changed(manifest, files):
+            other = (self._one_commit and not check and state.get("status") != "complete"
+                     and manifest.get("parser_fingerprint") != snapshot.parser_fingerprint())
+            if other or files and not check and self._changed(manifest, files):
                 resolve_edges.reset_pass(manifest.path)
                 snapshot.read_project(target, manifest.path, format=manifest.format, previous=manifest)
-                self._event(run, "snapshot_refreshed", message=f"{len(files)} targets")
+                self._event(run, "snapshot_refreshed",
+                            message="another version of Daodan wrote it" if other else f"{len(files)} targets")
             result = retrieval.ensure_index(manifest.path, check=check, break_lock=break_lock)
             if not check and result.get("action") in ("rebuilt", "refreshed"):
                 self._event(run, "index_refreshed", message=result["action"])
+            if other:
+                self._initial_map(run, manifest.path, manifest.format)
             engine = self._engine(state, manifest.path, repair=not check, run_commands=run_commands, again=again)
             if not check:
                 self._engine_event(run, engine)

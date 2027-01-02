@@ -8,7 +8,8 @@ other. `-r` includes, followed to the last as pip reads them, belong to the incl
 name is read from disk, as the snapshot holds only one named as above; one not read, or a URL, is a `manifest_partial`
 gap), `-c` constraints to none; `-e` and bare local paths
 (from the unit's folder, where pip runs) are edges to the unit at that path, and one outside the copy or absolute
-is `local_dependency_refused` (`preparation.refusal`); the origins of `--index-url`,
+is `local_dependency_refused` (`preparation.refusal`); a gap of a line gives its number, never its words, since a line
+pip refuses can hold a credential; the origins of `--index-url`,
 `--extra-index-url`, `--find-links` and of the URL a requirement names (`name @ URL`, a VCS URL, `-e URL`) are
 registries. The `package_origins` are each requirements file's: pip reads a file with those it includes and constrains
 in one run and takes any package from any index of the run, so an index holds for every file of the run it installs, and
@@ -35,7 +36,7 @@ from daodan.core.premap import shell
 from daodan.core.premap.origins import EVERY, LOCAL, disk_text, origin, registries, source, stated
 from daodan.core.paths import inside
 
-NAME, VERSION, RANK = "requirements", "daodan/premap/v13", "reader"
+NAME, VERSION, RANK = "requirements", "daodan/premap/v14", "reader"
 PREFERRED = ("requirements.in", "requirements.txt")
 PROJECT_FILES = {"pip": python_manifests.REQUIREMENTS}
 INDEXES = ("index_url", "extra_index_urls", "find_links")  # pip's option names (`dest`) for where packages come from
@@ -45,12 +46,33 @@ def read(text: str):
     """A requirements file as pip reads it, with pip's own parser (`pip-requirements-parser`: pip's `req_file.py`
     and `constructors.py` as a library): its requirements, its option lines (`-r`, `-c`, the indexes), its invalid
     lines; nested files are not followed. The parser reads a path: the text goes to a temporary file with a UTF-8
-    BOM, which pip decodes before any locale."""
-    from pip_requirements_parser import RequirementsFile
+    BOM, which pip decodes before any locale. It does not look at the disk, as pip does, so it takes for a path every
+    other line with a `/`: one that holds an address (pip.conf's `index-url = https://...`) is an invalid line here."""
+    from pip_requirements_parser import InvalidRequirementLine, RequirementsFile
     with tempfile.TemporaryDirectory() as folder:
         path = Path(folder) / "requirements.txt"
         path.write_text(text, encoding="utf-8-sig")
-        return RequirementsFile.from_file(str(path))
+        found = RequirementsFile.from_file(str(path))
+    kept = []
+    for req in found.requirements:
+        if req.link is None or not _address(req.link.url) or _fetched(req):
+            kept.append(req)
+        else:
+            found.invalid_lines.append(InvalidRequirementLine(req.requirement_line, "not an address pip fetches"))
+    found.requirements = kept
+    return found
+
+
+def _address(text: str) -> bool:
+    """Whether `text` is an address, or holds one: no local path does, and its userinfo can be a credential."""
+    from pip_requirements_parser import is_url
+    return is_url(text) or "://" in text
+
+
+def _fetched(req) -> bool:
+    """Whether pip fetches what `req` names. It reads `-e git://host/x.git` as `git+git://` (pip's `parse_editable`)."""
+    from pip_requirements_parser import is_url
+    return is_url(req.link.url) or req.is_editable and is_url(f"{req.link.scheme}+{req.link.url}")
 
 
 def wheel_requirements(parsed) -> list[str]:
@@ -63,21 +85,21 @@ def wheel_requirements(parsed) -> list[str]:
 
 
 def local_path(link) -> str | None:
-    """The path pip's `link` names (a folder, an archive): as written, or a `file:` URL's; None for another URL."""
-    from pip_requirements_parser import is_url
+    """The path pip's `link` names (a folder, an archive): as written, or a `file:` URL's; None for another address."""
     if link is None:
         return None
-    if not is_url(link.url):
+    if not _address(link.url):
         return link.url
     return link.path if link.scheme == "file" else None
 
 
 def local_requirements(rel: str, text: str) -> list[tuple[str, str]]:
     """The local dependencies a Python manifest declares, `(entry, path as written)`: in a requirements file
-    (pip's parser) each `-e PATH`, bare path or `file:` URL; in `pyproject.toml` (`tomllib`) each `path` source of
+    (pip's parser) each `-e PATH`, bare path or `file:` URL, its entry the line's number, since the line can hold
+    options too; in `pyproject.toml` (`tomllib`) each `path` source of
     `[tool.uv.sources]` and of Poetry's dependency tables, and each PEP 508 `name @ file:...` of its lists."""
     if PurePosixPath(rel).name != "pyproject.toml":
-        return [(req.line or "", path) for req in read(text).requirements
+        return [(f"line {req.line_number}", path) for req in read(text).requirements
                 for path in [local_path(req.link)] if path is not None]
     from pip_requirements_parser import build_install_req
     try:
@@ -208,7 +230,7 @@ def _places(rel: str, name: str, output: str | None) -> list[str]:
 
 def _parse(text: str) -> dict:
     found = read(text)
-    out = {"includes": [], "constraints": [], "origins": [], "paths": [], "requirements": found.requirements,
+    out = {"includes": [], "constraints": [], "origins": [], "paths": {}, "requirements": found.requirements,
            "invalid": [item.line_number for item in found.invalid_lines]}
     first = min((item.line_number for item in [*found.options, *found.requirements, *found.invalid_lines]),
                 default=None)
@@ -222,7 +244,7 @@ def _parse(text: str) -> dict:
     for req in found.requirements:
         path, name = local_path(req.link), req.name and normalize_pypi_name(req.name)
         if path is not None:  # `-e PATH`, a bare path, a `file:` URL: an edge to the unit there
-            out["paths"].append(path)
+            out["paths"].setdefault(path, req.line_number)
             out["origins"].append((name, LOCAL))
         elif req.link is not None:  # `name @ URL`, a VCS URL, `-e URL`, an archive's URL
             out["origins"].append((name, source(req.link.url)))
@@ -264,9 +286,8 @@ def _in_files(context, gaps: list[dict]) -> dict[str, str]:
 
 def _unread(rel: str, name: str) -> dict:
     """The gap of an include (`-r`) not read: a URL is named by its origin, since its userinfo can hold a token."""
-    from pip_requirements_parser import is_url
-    said = (origin(name) or "a URL") if is_url(name) else name
-    where = "a URL pip fetches" if is_url(name) else _join(_parent(rel), name)
+    said = (origin(name) or "a URL") if _address(name) else name
+    where = "a URL pip fetches" if _address(name) else _join(_parent(rel), name)
     return {"kind": "manifest_partial", "path": rel, "cause": "include not read",
             "detail": f"-r {said}: {where} was not read, so the requirements pip reads there are not in the map.",
             "remedy": "Keep the included file in the project, readable and not a link, or correct the path."}
@@ -310,11 +331,10 @@ def run(context: FactContext) -> FactResult | None:
         their includes too, to the last. pip's parser can follow them (`include_nested`), but it opens each from disk,
         past the snapshot and the refusal of links, and merges their lines into one file. `options` adds the lists of
         other files (`constraints`)."""
-        from pip_requirements_parser import is_url
         if rel not in parsed:
             parsed[rel] = _parse(text(rel))
         return [target for option in ("includes", *options) for name in parsed[rel][option]
-                if not is_url(name) and held(target := _join(_parent(rel), name))]
+                if not _address(name) and held(target := _join(_parent(rel), name))]
 
     def sources(rel: str) -> dict[str, str | None]:
         """By the name in its header, the `.in` files that `rel` was compiled from. None for one that is not read.
@@ -384,9 +404,10 @@ def run(context: FactContext) -> FactResult | None:
                 if target:
                     depends.add(roots[target])
                 elif path in paths:  # one outside the copy or absolute is the preparation's refusal (`preparation.refusal`)
-                    gaps.append(preparation.refusal(rel, path, folder, path) or {
+                    number = parsed[rel]["paths"][path]
+                    gaps.append(preparation.refusal(rel, f"line {number}", folder, path) or {
                         "kind": "dependency_unresolved", "path": rel, "cause": "missing local project",
-                        "detail": f"{path}: no build unit at {_join(folder, path)}",
+                        "detail": f"Line {number} names a local path with no build unit.",
                         "remedy": "Check the local requirement's path and its package manifest."})
         unit.update(registries(own))
         origins += stated("pypi", folder if owner is None else owner, [pair for pair in own if pair[0] != EVERY])

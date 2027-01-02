@@ -25,10 +25,11 @@ STATUS = {"A": "added", "D": "deleted", "R": "renamed"}  # Git's letter; any oth
 COMMIT = re.compile(r"[0-9a-f]{40,64}")  # a commit's folder: a file name, which no grammar reads
 
 
-def _run(checkout: Path, work: Path, *arguments: str, seconds: int = DIFF_SECONDS, **options) -> bytes:
+def _run(checkout: Path, work: Path, *arguments: str, seconds: int = DIFF_SECONDS, transports=(), **options) -> bytes:
     """Git on the checkout's own store, never on one of a folder above it; what it answers, or its cause."""
     try:
-        done = repository._git([f"--git-dir={checkout / '.git'}", *arguments], work, seconds, cwd=checkout, text=False, **options)
+        done = repository._git([f"--git-dir={checkout / '.git'}", *arguments], work, seconds, transports, cwd=checkout, text=False,
+                               **options)
     except subprocess.TimeoutExpired:
         raise ValueError(f"Git did not answer in {seconds} s") from None
     if done.returncode:

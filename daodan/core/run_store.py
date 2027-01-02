@@ -147,8 +147,8 @@ def tracked(root: Path) -> str | None:
 
     def ask(*args: str) -> bytes | None:
         try:
-            done = subprocess.run([git, *tree_scope.GIT_OPTIONS, "--literal-pathspecs", "-C", str(base), *args],
-                                  capture_output=True, timeout=tree_scope.GIT_TIMEOUT_SECONDS)
+            done = tree_scope.run_git(git, "--literal-pathspecs", "-C", str(base), *args,
+                                      timeout=tree_scope.GIT_TIMEOUT_SECONDS)
         except (OSError, subprocess.SubprocessError):
             return None
         return done.stdout if done.returncode == 0 else None
