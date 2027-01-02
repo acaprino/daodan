@@ -10,7 +10,7 @@ from daodan.core import ecosystems
 from daodan.core.analysis_services import FactContext, FactResult
 from daodan.core.premap import origins
 
-NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v4", "scanner"
+NAME, VERSION, RANK = "stack-analyser", "daodan/premap/v5", "scanner"
 SILENT = ("yarn.lock", "pnpm-lock.yaml", "bun.lock", "pdm.lock")  # their packages can have no address: the settings say it
 
 
@@ -74,6 +74,24 @@ def _cargo_sites(rows, inventory):
     return rows
 
 
+def _sdk_pins(rows, inventory):
+    """Give each project SDK without a version to the `msbuild-sdks` entry that NuGet takes for it: that of the nearest
+    global.json, by name without case (NuGet.Client's `GlobalJsonReader`)."""
+    pins, uses = {}, []
+    for item in rows:
+        if item["ecosystem"] == "nuget" and item.get("group") == "msbuild-sdks":
+            path = item["declared_in"].partition("#")[0]
+            if item.get("inherited"):
+                uses.append((PurePosixPath(path).parent, item))
+            elif PurePosixPath(path).name == "global.json":
+                pins[path, item["name"].casefold()] = item
+    for folder, use in uses:
+        above = ((parent / "global.json").as_posix() for parent in (folder, *folder.parents))
+        if pin := pins.get((next((path for path in above if path in inventory.headers), None), use["name"].casefold())):
+            pin.setdefault("used_in", []).append(use["declared_in"])
+    return rows
+
+
 def _origins(locks: list) -> list:
     """Where the packages of each folder's lockfiles come from, by ecosystem."""
     pairs, said, unsaid = defaultdict(list), defaultdict(set), defaultdict(set)
@@ -96,7 +114,7 @@ def run(context: FactContext) -> FactResult | None:
     from daodan.core import mercury
     if facts := _facts(context.stack):
         if rows := facts.get("packages"):
-            facts["packages"] = _cargo_sites([dict(row) for row in rows], context.inventory)
+            facts["packages"] = _sdk_pins(_cargo_sites([dict(row) for row in rows], context.inventory), context.inventory)
         if stated := _origins(mercury.releases(facts)):
             facts["package_origins"] = stated
         if locks := facts.get("lockfiles"):

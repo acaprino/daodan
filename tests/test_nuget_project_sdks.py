@@ -1,0 +1,89 @@
+"""An MSBuild project SDK is a NuGet package that builds a project, never one that its code uses. Its version and role
+stay with it from the declaration to the security check, also when a package reference has its name."""
+import pytest
+
+from test_codebase_map_stack_recognition import snapshot_of
+
+from daodan.core import premap, stack_analyser, stack_recognition
+
+GROUP = "msbuild-sdks"
+SOURCES = (premap.project_files, premap.stack_packages)
+FILES = {
+    "global.json": """{
+  "sdk": { "version": "10.0.100" },
+  "msbuild-sdks": {
+    "Example.Testing": "4.0.2",
+    "Example.Unused": "3.0.44"
+  }
+}
+""",
+    "tools/global.json": '{ "msbuild-sdks": { "Example.Testing": "5.0.0" } }\n',
+    "src/App/App.csproj": """<Project Sdk="Microsoft.NET.Sdk">
+  <Sdk Name="Example.Publish" Version="10.0.15-nightly.42.2" />
+  <ItemGroup>
+    <PackageReference Include="Example.Library" Version="1.2.3" />
+  </ItemGroup>
+</Project>
+""",
+    "quality/Unit/Unit.csproj": '<Project Sdk="Example.Testing" />\n',
+    "quality/Load/Load.csproj": '<Project Sdk="example.testing" />\n',
+    "tools/One/One.csproj": '<Project Sdk="Example.Testing" />\n',
+    "tools/Two/Two.csproj": """<Project>
+  <Import Project="Sdk.props" Sdk="Example.Signing" Version="$(SigningVersion)" Condition="'$(CI)' == 'true'" />
+</Project>
+""",
+}
+
+
+def _sdk(name, path, line, **fields):
+    return {"type": "nuget", "name": name, "path": path, "line": line, "group": GROUP, "source": "stack-analyser", **fields}
+
+
+# What Mercury declares for FILES: `test_the_release_declares_what_these_tests_record` compares it with the real one.
+DECLARED = [
+    _sdk("Example.Testing", "global.json", 4, version="4.0.2"),
+    _sdk("Example.Unused", "global.json", 5, version="3.0.44"),
+    _sdk("Example.Testing", "tools/global.json", 1, version="5.0.0"),
+    {"type": "nuget", "name": "Example.Library", "path": "src/App/App.csproj", "version": "1.2.3", "source": "stack-analyser"},
+    _sdk("Example.Publish", "src/App/App.csproj", 2, version="10.0.15-nightly.42.2"),
+    _sdk("Example.Testing", "quality/Unit/Unit.csproj", 1, inherited=True),
+    _sdk("example.testing", "quality/Load/Load.csproj", 1, inherited=True),
+    _sdk("Example.Testing", "tools/One/One.csproj", 1, inherited=True),
+    _sdk("Example.Signing", "tools/Two/Two.csproj", 2, version="$(SigningVersion)", target="'$(CI)' == 'true'"),
+]
+
+
+def _facts(tmp_path, monkeypatch, files, declarations):
+    manifest = snapshot_of(tmp_path, files)
+    answer = {"childs": [], "evidence": [], "mentions": [], "hostGaps": [], "declarations": declarations}
+    monkeypatch.setattr(stack_analyser, "run", lambda *args, **kwargs: answer)
+    stack_recognition.ensure(manifest)
+    return manifest, premap.write(manifest, SOURCES)
+
+
+@pytest.fixture
+def recognised(tmp_path, monkeypatch):
+    return _facts(tmp_path, monkeypatch, FILES, DECLARED)
+
+
+def test_an_sdk_without_a_version_takes_that_of_the_nearest_global_json(recognised):
+    _, facts = recognised
+    assert {(row["declared_in"], row["name"], row.get("version"), tuple(row.get("used_in", ())))
+            for row in facts["packages"] if row.get("group") == GROUP} == {
+        ("global.json#L4", "Example.Testing", "4.0.2", ("quality/Load/Load.csproj#L1", "quality/Unit/Unit.csproj#L1")),
+        ("global.json#L5", "Example.Unused", "3.0.44", ()),
+        ("tools/global.json#L1", "Example.Testing", "5.0.0", ("tools/One/One.csproj#L1",)),
+        ("src/App/App.csproj#L2", "Example.Publish", "10.0.15-nightly.42.2", ()),
+        ("tools/Two/Two.csproj#L2", "Example.Signing", "$(SigningVersion)", ())}
+
+
+def test_the_release_declares_what_these_tests_record(real_stack, tmp_path):
+    for path, text in FILES.items():
+        (tmp_path / path).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / path).write_text(text, encoding="utf-8")
+    found, pending = [], [stack_analyser.run(tmp_path)]
+    while pending:
+        payload = pending.pop()
+        found += payload.get("declarations", ())
+        pending += payload.get("childs", ())
+    assert sorted(map(sorted, map(dict.items, found))) == sorted(map(sorted, map(dict.items, DECLARED)))
