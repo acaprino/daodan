@@ -537,6 +537,33 @@ def test_a_side_out_of_time_is_ended_with_what_it_started(measured, monkeypatch,
     assert alive.read_text() == last  # the program the side had started is gone too
 
 
+@pytest.mark.parametrize(
+    "case, has, limit, told",
+    [
+        ("shop", None, 3900, "3900 s"),
+        ("polar", None, 7200, "7200 s"),
+        ("polar", 7500, 7200, "7200 s"),
+        ("polar", 4350, 4350, "the 4350 s the runner had left"),
+    ],
+)
+def test_a_side_out_of_time_says_which_limit_it_reached(tmp_path, monkeypatch, case, has, limit, told):
+    """A case can have a limit of its own. On a runner that ends before it, the side has what is left."""
+    waited = []
+
+    class Endless:
+        def __init__(self, *_, **__):
+            pass
+
+        def wait(self, seconds):
+            waited.append(round(seconds))
+            raise subprocess.TimeoutExpired("side.py", seconds)
+
+    monkeypatch.setattr(subprocess, "Popen", Endless)
+    monkeypatch.setattr(candidate, "_end", lambda process: None)
+    side = candidate.Session(tmp_path, {"name": "invented", "slot": "7"}, has)._side(case, "a", tmp_path / case)
+    assert (side["state"], side["cause"], waited) == ("timeout", f"not ended within {told}", [limit])
+
+
 def test_a_runner_without_time_left_records_both_sides_and_fetches_no_project(measured, monkeypatch):
     measured.session.deadline = time.monotonic()
     monkeypatch.setattr(candidate, "checkout_source", lambda *_: pytest.fail("a project was fetched"))

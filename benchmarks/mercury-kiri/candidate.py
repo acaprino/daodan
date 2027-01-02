@@ -58,7 +58,12 @@ MADE_FILES = {
     "deploy/settings.yaml": "apiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: web\ndata:\n  PORT: '3000'\n",
 }
 SIDE, SESSION = 65 * 60, 135 * 60  # seconds: a side's limit, and what a 150-minute job leaves to its pairs
-LIMITS = {MADE: 15 * 60}  # a side of the driver's own project never takes the time of the pairs
+LIMITS = {  # the cases whose sides have a limit of their own
+    MADE: 15 * 60,  # the driver's own project never takes the time of the pairs
+    # On both sides its first restore (`tsc`) reaches Daodan's own 1800 s. In run 53308560047 the second took 111 s on
+    # `a`, which ended after 3210 s. On `b` it was still at work after 24 minutes, when the 65 were over.
+    "polar": 120 * 60,
+}
 RESET = 5 * 60  # seconds to start and stop the engine of a side that was ended
 OUTLINES = {"a": "before", "b": "after"}  # the names the historical records gave to the two sides
 BESIDE = [f"{kind}-{arm}" for kind in ("rows", "step9") for arm in "ab"]  # the files a pair leaves beside its record
