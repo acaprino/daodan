@@ -173,6 +173,13 @@ rilettura dopo ogni gesto e il clic guidato da un’immagine.
 
   **Esempio.** Il negozio ha 22 in `.nvmrc` e un lavoro su Ubuntu con Node 20. Daodan mostra e installa 20, e una lacuna
   nomina il 22.
+- **Il contenitore di sviluppo nel suo posto normale.** Con il file in `.devcontainer/devcontainer.json` il modulo mostra la
+  versione del contenitore, ma quasi tutte le installazioni usano quella che Daodan sceglie da solo
+  ([quali, con un esempio](reference/tool-playbook.md#ci-evaluation--apt-prerequisites)). Era così già prima della `.45`. Non
+  si corregge ora perché da sola la correzione peggiora due progetti del corpus: in `hoppscotch` il contenitore dice Node
+  18 e due pacchetti chiedono `>=22`, in `streamlit-llm-examples` dice Python 3.11, con cui Daodan non può registrare i
+  test. Pulito quando `stated_for` parla della cartella che contiene `.devcontainer`, la scelta di Node rispetta anche gli
+  `engines` dei pacchetti sotto, e una prova in Kiri prepara `hoppscotch`.
 - **Due perimetri per la documentazione.** Il passo 1 etichetta come documentazione `docs/`, `examples/` e `samples/` in
   cima al progetto. Mercury e il controllo delle dipendenze saltano quei file, i lettori del passo 4 li leggono. Per
   `wallabag`, che è PHP, la preparazione chiede così Go 1.22.5 (`doc/go.mod`), per `gh-dash` Node 20 e pnpm 10.14.0

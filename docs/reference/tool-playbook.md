@@ -1379,13 +1379,28 @@ and a Yarn lock can still block a restore outside the project. Verify both opera
 
   - Read as JSONC at the specification's three places. `devcontainer read-configuration` is not run: it needs Docker,
     downloads the Features and gives no lines.
-  - A version is chosen through `preparation.base.project_first`, whatever chooses it (the module, the JDK of a build,
-    the Python of the tests, the tools of a runner): what the files of `.devcontainer` state counts for a folder only
-    where no other file of that folder, or of one that holds it, states the same tool. An image's tag that names no
-    release (`FROM node:alpine`) states none. On 2 January 2027 the module of three projects of the corpus showed the
-    container's version in place of the project's (spring-petclinic 21 for 17). Ask for a version together with its
-    folder: until `4da4ff5c9` a demo on Java 8 silenced the container's 21 at the root too, and the root was built on
-    Daodan's own 17.
+  - A version is chosen through `preparation.base.project_first`: what the files of `.devcontainer` state counts for a
+    folder only where no other file of that folder, or of one that holds it, states the same tool. An image's tag that
+    names no release (`FROM node:alpine`) states none. On 2 January 2027 the module of three projects of the corpus
+    showed the container's version in place of the project's (spring-petclinic 21 for 17). Ask for a version together
+    with its folder: until `4da4ff5c9` a demo on Java 8 silenced the container's 21 at the root too, and the root was
+    built on Daodan's own 17.
+  - **The map shows the version, and most installations do not follow it (2 January 2027, open).** `stated_for` in
+    `preparation/base.py` takes a file to speak of its own folder. For `.devcontainer/devcontainer.json`, the usual place,
+    that is `.devcontainer`, while the module goes up to the folder that holds it (`module_derive.py`). So the version
+    does not reach the restore, the starts and the tests of Node, the starts of Go and .NET, and the starts and the tests
+    of Python. They take the one that Daodan chooses by itself. It reaches the tests and the index of Go and .NET, the index
+    of TypeScript, and the build and the index of the Java module in the folder that holds `.devcontainer`. A
+    `.devcontainer.json` at the top reaches them all. uv and Rust follow neither, only files of their own.
+
+    **Example.** The shop has Node 22 in `.devcontainer/devcontainer.json`, and no other file names Node. The module shows
+    22, and npm installs the packages on the latest stable Node. With the same text in `.devcontainer.json` it installs
+    them on 22.
+
+    33 projects of the corpus have the file in the folder, none at the top. The repair alone would harm two of them. In
+    `hoppscotch` the container says Node 18, and two of its packages ask for 22 or later. In `streamlit-llm-examples` it
+    says Python 3.11, and the recorder of the tests needs 3.12 or later. It waits for a choice that also reads the
+    `engines` of the packages below ([backlog](../backlog.md#5-scelte-aperte-non-bloccanti)).
   - The `version` option is read as written. Only Java's loses what follows the first `-`, which is the vendor
     (`21-oracle`): `10.0-preview` of .NET is a channel, and `10.0` is another release.
   - A string is Bash, a list is the arguments as they are, an object names parallel commands. `needs` follows
