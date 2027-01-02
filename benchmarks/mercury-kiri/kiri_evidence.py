@@ -221,7 +221,7 @@ def outline(d):
 
 
 def outcome(before, after):
-    """Whether the times of two finished sides belong to the comparable subset, and why not (README, «Comparable»).
+    """Whether the times of two finished sides belong to the comparable subset, and why not (README, «Time»).
 
     `source_missing`: a source failed, was unavailable or did not run, or the old reader has no result.
     `different_outcomes`: the same work ended another way on one side, so its time measures something else."""

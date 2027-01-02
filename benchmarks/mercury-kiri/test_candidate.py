@@ -8,6 +8,7 @@ fast scan of the shop and then changes what the test says. The real pair waits f
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import shutil
@@ -15,6 +16,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -300,6 +302,14 @@ def test_an_entry_lost_while_another_arrives_is_seen_at_the_same_count(measured)
     packages = record["traced"]["premap.packages"]
     assert packages["rows"] == [4, 4]
     assert packages["lost"][0][:3] == ["npm", "zod", "package.json"] and "stack-analyser" in packages["lost"][0][3]
+
+
+def test_an_entry_at_another_line_of_its_file_is_the_same_entry():
+    def rows(line):
+        package = {"ecosystem": "npm", "name": "zod", "declared_in": f"package.json{line}", "sources": ["renovate@1"]}
+        return records.rows({}, {"packages": [package]}, {}, {}, IDENTITY)["premap.packages"]
+
+    assert rows("#L3") == rows("#L9") == rows("") == {("npm", "zod", "package.json"): ["renovate"]}
 
 
 def test_a_package_that_left_the_declarations_says_which_lockfile_still_holds_it(measured):
@@ -853,6 +863,21 @@ def test_a_list_with_a_name_that_is_no_pair_starts_nothing(tmp_path, monkeypatch
     with pytest.raises(SystemExit):
         candidate.main(["--work", str(tmp_path / "work"), "--out", str(tmp_path / "out"), *names])
     assert not (tmp_path / "work").exists()
+
+
+@pytest.mark.parametrize(
+    "record, measure",
+    [
+        ({"state": "complete", "class": "different_outcomes"}, True),
+        ({"state": "complete", "class": "invalid"}, False),
+        ({"state": "incomplete", "class": None}, False),
+    ],
+)
+def test_the_workflow_ends_green_on_a_measure_alone(tmp_path, monkeypatch, record, measure):
+    monkeypatch.setenv("PYTEST_ADDOPTS", f"{Path(candidate.__file__).name}::test_pair[ab-koa]")
+    session = SimpleNamespace(pair=lambda case, order, _: {**record, "cause": None, "reasons": [f"{order} {case}"]})
+    with contextlib.nullcontext() if measure else pytest.raises(AssertionError, match="ab koa"):
+        candidate.test_pair(session, tmp_path, "koa", "ab")
 
 
 def test_a_record_interrupted_in_the_middle_says_where(measured, monkeypatch):

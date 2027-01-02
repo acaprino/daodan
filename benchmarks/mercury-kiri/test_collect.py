@@ -165,25 +165,33 @@ def test_without_records_the_register_comes_back_as_it_was(campaign):
 
 
 def test_a_pair_that_is_not_comparable_is_measured_but_left_out_of_the_comparable_subset(campaign):
-    """Its reasons are in the summary, and what it failed on in a table like the historical one."""
+    """Its reasons are in the summary, and what it failed on in a table like the historical one. The second pair took
+    the same time on both sides, and failed once on one of them."""
     reasons = ["restore_failed npm-installed: 2 / 0", "b: lerna failed", "partial installs: 1 / 0"]
 
     def edit(pairs):
-        one = pairs["run-1/a-shop-0.log"]
+        one, other = pairs["run-1/a-shop-0.log"], pairs["run-1/a-shop-1.log"]
+        other.update({"class": "different_outcomes", "reasons": ["restore_failed cargo: 1 / 0"]})
+        other["before"]["partial"], other["after"]["s"] = {"restore_failed cargo": 1}, 100.0
         one.update({"class": "source_missing", "reasons": reasons})
         one["before"]["partial"] = {"restore_failed npm-installed": 2, "model_partial npm": 9}
         one["before"]["partial_installs"] = ["web"]
         one["after"]["errors"] = {"lerna": "failed"}
 
     _, summary, _ = campaign(edit)
-    assert (summary["all_pairs"]["pairs"], summary["comparable_pairs"]["pairs"]) == (254, 253)
-    assert summary["classes"] == {"source_missing": 1, "comparable": 253}
-    assert summary["not_comparable"] == [{"case": "a-shop-0", "class": "source_missing", "reasons": reasons}]
+    assert (summary["all_pairs"]["pairs"], summary["comparable_pairs"]["pairs"]) == (254, 252)
+    assert summary["classes"] == {"source_missing": 1, "different_outcomes": 1, "comparable": 252}
+    assert summary["not_comparable"] == [
+        {"case": "a-shop-0", "class": "source_missing", "reasons": reasons},
+        {"case": "a-shop-1", "class": "different_outcomes", "reasons": ["restore_failed cargo: 1 / 0"]},
+    ]
+    assert summary["said_twice"] == [] and summary["all_pairs"]["faster"] == 253
     assert {name: one["pairs"] for name, one in summary["by_class"].items()} == summary["classes"]
     assert campaign.table("outcomes") == [
         {"case": "a-shop-0", "kind": "failed", "source": "lerna", "old": "0", "mercury": "1"},
         {"case": "a-shop-0", "kind": "restore_failed", "source": "npm-installed", "old": "2", "mercury": "0"},
         {"case": "a-shop-0", "kind": "partial_install", "source": "web", "old": "1", "mercury": "0"},
+        {"case": "a-shop-1", "kind": "restore_failed", "source": "cargo", "old": "1", "mercury": "0"},
     ]
 
 
