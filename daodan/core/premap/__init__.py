@@ -427,8 +427,9 @@ def join(parts: list[dict], identity: dict = IDENTITY, *, for_model: bool = Fals
             match = (_package_matcher(entries, source) if facet == "packages"
                      else _matcher(facet, entries, source, identity))
             for item in items:
-                if _is_address(str(item.get("version") or "")):  # no tool takes it, and it can hold a password
-                    item = {field: value for field, value in item.items() if field != "version"}
+                for field in ("version", "expression"):  # what a manifest writes for a version
+                    if _is_address(str(item.get(field) or "")):  # no tool takes it, and it can hold a password
+                        item = {key: value for key, value in item.items() if key != field}
                 prior = match(item)
                 if facet == "tests" and prior and item.get("source") == "ci":
                     if (prior.get("argv") and item.get("argv") != prior["argv"]) or (

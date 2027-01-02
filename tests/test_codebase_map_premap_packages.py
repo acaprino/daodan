@@ -686,6 +686,21 @@ def test_an_address_given_as_a_version_is_none(tmp_path, manifest, text, address
     assert found("version", "1.2.3") == [(name, "1.2.3")]
 
 
+def test_an_address_is_no_version_of_a_toolchain_nor_of_an_imported_bom(tmp_path):
+    """The reader keeps what a BOM's version writes when a property of another pom is in it (`expression`)."""
+    address = "https://shop:s3cr3t@host/till"
+    manifest = _snapshot(tmp_path, {"pom.xml": (
+        f"<project><groupId>s</groupId><artifactId>a</artifactId><version>1</version><properties><java.version>{address}"
+        "</java.version></properties><dependencyManagement><dependencies><dependency><groupId>s</groupId><artifactId>bom"
+        f"</artifactId><version>{address}/${{of.another}}</version><type>pom</type><scope>import</scope></dependency>"
+        "</dependencies></dependencyManagement></project>")})
+    with open_snapshot(manifest) as store:
+        record = premap.derive(manifest, store, sources=(jvm_files,))
+    assert "s3cr3t" not in json.dumps(record)
+    assert [(p["name"], p["role"]) for p in record["packages"]] == [("s:bom", "bom")]
+    assert [t["tool"] for t in record["toolchains"]] == ["java"]
+
+
 @pytest.mark.parametrize("version", ["npm:till@1.2", "workspace:^1.2", "file:../till", "1.2.3+build", "${revision}",
                                      "3.24@sha256:f59abe", "dev-main#1a2b3c", "git@host:shop/till.git#v2"])
 def test_a_version_with_a_colon_or_a_sign_stays(version):
