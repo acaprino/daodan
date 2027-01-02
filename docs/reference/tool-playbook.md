@@ -629,6 +629,8 @@ Cards: [Python family](build-tools/families/python.md) · [uv](build-tools/uv.md
   place of a version, in the manifest of any language, gives none: one rule holds where the rows of every source are
   joined (`_is_address`). Run `tests/test_codebase_map_premap_python_manifests.py`,
   `tests/test_codebase_map_premap_packages.py -k address` and Mercury's `src/rules/spec/python/lockfile.test.ts`.
+  **Open:** the secret check, which reads each gap before it is written, does not know the password of a `git+ssh://`
+  address. A gap that quotes the text of a manifest can show it: name the file and the line instead.
 - **One constraint, two spellings (2 January 2027).** `>=4,<8`, `<8,>=4` and PEP 508's `(>=4,<8)` are one constraint. The
   join compared the text and kept a conflict, or a second row where two groups ask for the package. Compare with
   `versions.library_request`, and add no spelling rule elsewhere. Run `tests/test_versions.py` and

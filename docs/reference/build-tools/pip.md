@@ -172,6 +172,9 @@ does not name it: no total of the installation.
   (`.ci/docker/requirements.txt`), one that Git does not track, and a `.in` whose name does not say requirements
   (`base.in`). Where another file includes one of them, that is an `include not read` gap.
 - A `.in` file that is a link, or cannot be read: `manifest_unreadable` on that file; the other files are still read.
+- Only the source `requirements` reads a file by its byte order mark. The reader of Python tests and `uv-pip` still take it
+  as UTF-8. **Example.** The shop's `requirements-dev.txt` is in UTF-16 and asks for `pytest`. The map shows the package and
+  no pytest suite. Save the file in UTF-8.
 
 ## Tests
 
