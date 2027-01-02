@@ -245,7 +245,7 @@ no dependency: it says nothing of what is installed.
   relative to the one of `lock` (`.` for that folder), and `to` the place that answers. A request that the rule did not change is not among them.
 - A rule without a place, and a file that no reader takes, is in `readerGaps` with `path` and `reason`: `override-alone`
   (no lockfile of the manager in use), `-lock` (its lockfile cannot be read), `-refused` (the package manager refuses the field), `-stale` (a lockfile older than the
-  rule), `-too-large` (too much text, or over 60 seconds of npm's code in a scan), `-unlisted` (the lockfile does not list it),
+  rule), `-too-large` (too much text, rules or an npm lockfile that did not fit, or over 60 seconds of npm's code in a scan), `-unlisted` (the lockfile does not list it),
   `-unproven` (what is read of the lockfile does not prove the request), `-unread` (the manager does not read the field) and `-unresolved` (the target is no release of a registry, or nobody declares its `$name`).
 
 [What each manager does](../docs/upstream-gaps.md#node-override-selectors) has the limits and the evidence.
