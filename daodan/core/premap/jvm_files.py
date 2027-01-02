@@ -41,7 +41,7 @@ from daodan.core.paths import inside
 from daodan.core.premap import command_nodes, gradle, gradle_syntax
 from daodan.core.preparation.jvm import DAEMON, parse_properties
 
-NAME, VERSION, RANK = "jvm-files", "daodan/premap/v14", "reader"
+NAME, VERSION, RANK = "jvm-files", "daodan/premap/v15", "reader"
 # The only patterns here match archive file names, plain text after URL and properties parsing.
 WRAPPERS = {"gradle": ("gradle/wrapper/gradle-wrapper.properties", r"gradle-([0-9][^-/]*)-(?:bin|all)\.zip$"),
             "maven": (".mvn/wrapper/maven-wrapper.properties", r"apache-maven-([0-9][^-/]*)-bin\.zip$")}
@@ -358,7 +358,9 @@ def _gradle_packages(rel: str, text: str, packages: list[dict], seen: set, acces
             raise ValueError(", ".join(errors))
         return _catalog(data, lines, add)
 
-    for name, version, line, alias in gradle_syntax.packages(rel, text, accessors, left):
+    rows = list(gradle_syntax.packages(rel, text, accessors, left))  # all of them, for what it says in `left`
+    # the first row of a name is the package's: what Gradle applies for certain comes before what a condition holds
+    for name, version, line, alias in sorted(rows, key=lambda row: row[2] in left[gradle_syntax.CONDITIONAL]):
         if name := name if ":" in name else _marker(name):  # a plugin's id in a script
             add(name, line, version, alias is not None)
     return {}

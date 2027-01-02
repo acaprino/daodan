@@ -379,6 +379,22 @@ def test_what_a_groovy_statement_holds_is_read_by_the_grammar(tmp_path, statemen
     assert left == {("build.gradle", cause): lines for cause, lines in gaps.items()}
 
 
+@pytest.mark.parametrize("script, old, sure", [
+    ("build.gradle.kts", 'if (old) {\n    api("org.invented:kit:2")\n  }', 'api("org.invented:kit:1")'),
+    ("build.gradle", "if (old) {\n    api 'org.invented:kit:2'\n  }", "api 'org.invented:kit:1'")], ids=["kotlin", "groovy"])
+def test_the_dependency_of_a_script_is_the_one_that_applies_for_certain_wherever_a_condition_writes_another(
+        tmp_path, script, old, sure):
+    """A package has one row in a script. The line of the one in a condition stays in the gap, and is the row where no
+    other names the package."""
+    gap = lambda line: {(script, "conditional dependency"): [line]}  # noqa: E731
+    assert _gradle(tmp_path / "after", {script: f"dependencies {{\n  {old}\n  {sure}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L5")}, gap(3))
+    assert _gradle(tmp_path / "before", {script: f"dependencies {{\n  {sure}\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "1", f"{script}#L2")}, gap(4))
+    assert _gradle(tmp_path / "alone", {script: f"dependencies {{\n  {old}\n}}\n"}) == (
+        {("org.invented:kit", "2", f"{script}#L3")}, gap(3))
+
+
 def test_a_link_of_a_chain_of_calls_is_not_read_with_all_that_comes_before_it(tmp_path, monkeypatch):
     """What the grammar gives as the name of a link is the whole chain up to it: a short script would cost the square of its length."""
     parse, read = jvm_files.gradle_syntax.tree, []
