@@ -113,7 +113,8 @@ old reader also produced runner labels, duplicate aliases and OS packages labell
 - **Other declarations.** Ten NuGet names come from [project SDKs and a global package](#nuget-project-sdks),
   and nine PyPI names of `tqdm` from [requirements files under `.meta/`](#python-requirements). The imported
   Quarkus BOM is back in the eight POMs of `quarkus-super-heroes`, at its line and with the role `bom`.
-  [Its proof in Kiri](native/test_04_maven.py) asks Maven for the same modules: @@MAVEN_RUN@@.
+  [In Kiri](native/test_04_maven.py) Maven 3.10.1 gives its release in the same eight modules, 3.40.1 in six and
+  3.40.1.2 in two ([2 January 2027](https://github.com/acaprino/daodan/actions/runs/53305849228), on the trial build `61c6e5a4`).
 - **Toolchains.** The previous restore failed on `caprine`. Mercury drops the
   `.nvmrc` constraint `lts/hydrogen` and the restore succeeds. This single case explains
   all 1,377 additional installed npm entries. Treat the gain as unconfirmed.
@@ -272,9 +273,34 @@ tenth is a `GlobalPackageReference`.
 | `devtoys` | MSBuild.Sdk.Extras | 3.0.44 | `global.json`, no project |
 | `ilspy` | TomsToolbox.Composition.Analyzer | `$(TomsToolboxVersion)` | `GlobalPackageReference` |
 
-`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. What MSBuild and NuGet do
-with them runs in Kiri, one case per item: @@NUGET_RUN@@ for the project SDKs and @@ILSPY_RUN@@ for the
-global package.
+`1.27.6-daodan.44` declares all ten again, with no other name removed or changed. Two versions of `winui-gallery`
+are still missing, 0.3.269 of `Microsoft.Windows.CsWin32` and 1.7.260316102 of
+`Microsoft.Windows.SDK.BuildTools.MSIX`: the project gives them with `PackageReference Update`, in a group with a
+condition.
+
+What MSBuild and NuGet do with the ten names ran in Kiri on 2 January 2027 with the .NET SDK 10.0.404, one case per
+item, on the trial builds `61c6e5a4` and `d7495be0`:
+
+| Cases | Run |
+| --- | --- |
+| `zlib` | [53305858181](https://github.com/acaprino/daodan/actions/runs/53305858181) |
+| `eshop` | [53305874000](https://github.com/acaprino/daodan/actions/runs/53305874000) |
+| `files-winui`, `winui-gallery` | [53307867945](https://github.com/acaprino/daodan/actions/runs/53307867945) |
+| `ardalis-cleanarchitecture`, `jasontaylor-cleanarchitecture` | [53307877858](https://github.com/acaprino/daodan/actions/runs/53307877858) |
+| `devtoys`, `ilspy` | [53305890073](https://github.com/acaprino/daodan/actions/runs/53305890073) |
+
+MSBuild imports seven of the nine SDKs at the declared version, in every project that step 4 names. No project of
+`devtoys` uses its SDK. The one of `winui-gallery` is not proven: MSBuild stops on its project (MSB4019), probably because
+it imports `Common.props` and the file is `common.props`, which Linux tells apart. In `ardalis-cleanarchitecture` three of
+the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore selects the global package, which the
+map gives to 16 projects at 2.26.1.
+
+The versions of the packages are not proven. The test compares them with the evaluation that step 4 takes them from, not
+with the releases that NuGet selects.
+
+Four cases failed in the first two runs and passed once the test was corrected. It counted the projects under `sample/`,
+required two restores that do not end on Linux, and let
+[NuGet's audit](../../docs/reference/tool-playbook.md#rust-go-net-and-zig) stop the others.
 
 ```sh
 gh workflow run windows-containers.yml --ref develop \
@@ -283,7 +309,7 @@ gh workflow run windows-containers.yml --ref develop \
 
 `<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that
 it adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for
-Windows, and [the test](native/test_05_nuget.py) names what a Linux container cannot prove of them.
+Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them.
 
 ## Python requirements
 
@@ -305,7 +331,11 @@ The names of `harlequin` match the record of its run one by one. For the others 
 number. Without a container the old revision has none of the 295 either: its own walk left `.meta/` out too. Only
 its Renovate source, which read the whole checkout in the container, can have given them.
 
-What uv and pip do with the two files of `tqdm`, and with an invented shop that uses constraints, runs by hand:
+What uv and pip do with the two files of `tqdm`, and with an invented shop that uses constraints, runs by hand.
+The shop passed in Kiri on 2 January 2027
+([run 53307893284](https://github.com/acaprino/daodan/actions/runs/53307893284), on the trial build `d7495be0`, uv 0.11.28
+and pip 26.3.1): both select the releases that the constraints fix, and neither selects `certifi`, which only a
+constraint names. In the same run the test of `tqdm` read the wrong row of step 9. Repeated after its correction:
 @@PYTHON_RUN@@.
 
 ```sh
