@@ -347,8 +347,8 @@ def test_override_needs_the_right_parent_slot_target_and_release(real_stack, tmp
     assert {e["kind"] for e in evidence} == {"locked"}
 
 
-@pytest.mark.parametrize("parent_rule, applies", [({}, False), ({".": "2"}, True)])
-def test_override_parent_with_a_broad_request_needs_the_selected_version(real_stack, tmp_path, parent_rule, applies):
+@pytest.mark.parametrize("parent_rule", [{}, {".": "2"}])
+def test_override_parent_with_a_broad_request_governs_its_requests_whatever_its_release(real_stack, tmp_path, parent_rule):
     doc = {"dependencies": {"app": "1"}, "overrides": {"parent@1": {**parent_rule, "leaf": "3"}}}
     lock = {"lockfileVersion": 2, "packages": {
         "": {"dependencies": doc["dependencies"]},
@@ -358,20 +358,47 @@ def test_override_parent_with_a_broad_request_needs_the_selected_version(real_st
     _, facts = recognize(tmp_path, {"package.json": doc, "package-lock.json": lock})
     [unit] = facts["node_declarations"]
     leaf = next(r for r in unit["overrides"] if r["name"] == "leaf")
-    assert leaf.get("locations", []) == (["node_modules/leaf"] if applies else [])
+    assert leaf.get("locations") == ["node_modules/leaf"]
 
 
 OVERRIDES = Path(__file__).parent / "fixtures/npm-overrides.json"
 
 
-def test_npm_itself_selects_the_expected_override_locations():
-    """The expected values of the next test come from npm's own library, which every Node release carries."""
-    node, npm = shutil.which("node"), shutil.which("npm")
+@pytest.fixture
+def npm_library():
+    """The library of the npm in PATH, which every Node release carries."""
+    npm = shutil.which("npm")
     library = Path(npm).resolve().parents[1] / "node_modules/@npmcli/arborist" if npm else None
-    if not (node and library and library.is_dir()):
+    if not (shutil.which("node") and library and library.is_dir()):
         pytest.skip("npm's own library comes with Node")
+    return library
+
+
+def ask_npm(library: Path, cases: Path, *options: str) -> subprocess.CompletedProcess:
     oracle = Path(__file__).parents[1] / "benchmarks/mercury-kiri/npm_oracle.mjs"
-    answer = subprocess.run([node, str(oracle), str(library), str(OVERRIDES)], capture_output=True, text=True, timeout=60)
+    return subprocess.run([shutil.which("node"), *options, str(oracle), str(library), str(cases)],
+                          capture_output=True, text=True, timeout=60)
+
+
+def test_npm_itself_selects_the_expected_override_locations(npm_library):
+    """The expected values of `test_override_locations_follow_the_rule_npm_chooses` come from npm."""
+    answer = ask_npm(npm_library, OVERRIDES)
+    assert answer.returncode == 0, answer.stdout + answer.stderr
+
+
+def test_override_oracle_reports_the_rules_of_npms_tree(npm_library, tmp_path):
+    """An oracle that chose the rules itself would share Daodan's mistakes. This npm keeps none, so none is selected."""
+    (tmp_path / "npm.cjs").write_text(f"""
+        const Arborist = require({json.dumps(str(npm_library))})
+        const load = Arborist.prototype.loadVirtual
+        Arborist.prototype.loadVirtual = async function () {{
+          const tree = await load.call(this)
+          for (const node of tree.inventory.values()) for (const edge of node.edgesOut.values()) delete edge.overrides
+          return tree
+        }}""", encoding="utf-8")
+    case = json.loads(OVERRIDES.read_text(encoding="utf-8"))["inner-key-first"]
+    (tmp_path / "cases.json").write_text(json.dumps({"no-rule": {**case, "locations": {}}}), encoding="utf-8")
+    answer = ask_npm(npm_library, tmp_path / "cases.json", "--require", str(tmp_path / "npm.cjs"))
     assert answer.returncode == 0, answer.stdout + answer.stderr
 
 

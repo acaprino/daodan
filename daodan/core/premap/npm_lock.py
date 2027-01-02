@@ -18,7 +18,7 @@ from daodan.core.module_inventory import _join
 from daodan.core.premap import command_nodes, stack_packages
 from daodan.core.premap.origins import EVERY, LOCAL as PATH, origin, public, registries, stated, whole
 
-NAME, VERSION, RANK = "npm-files", "daodan/premap/v22", "reader"
+NAME, VERSION, RANK = "npm-files", "daodan/premap/v23", "reader"
 
 INSTALL_SCRIPTS = ("preinstall", "install", "postinstall", "prepare")
 DECLARED = ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies")
@@ -427,9 +427,9 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict]) -> No
     """Relate npm overrides to observed lock slots. Never promote a rule to a direct dependency.
 
     For each request npm takes the first key that covers it, from the innermost object outwards, and the package it
-    leads to continues from that key (OverrideSet.getEdgeRule and Edge.satisfiedBy, @npmcli/arborist 9.9.4). That
-    library is npm's installer: loadVirtual reads the project on disk, while here only the packages table of the
-    chosen lock is available.
+    leads to continues from that key, whatever release it has (OverrideSet.getEdgeRule and Node.addEdgeIn,
+    @npmcli/arborist 9.9.4 and 10.0.5). That library is npm's installer: loadVirtual reads the project on disk, while
+    here only the packages table of the chosen lock is available.
     """
     from daodan.core import graph_algorithms, versions
 
@@ -471,9 +471,7 @@ def _override_sites(rules: list[dict], packages: dict, locked: list[dict]) -> No
     def onward(state):
         place, scope = state
         for name, request, answer in requests.get(place, ()):
-            key = chosen(scope, name, request)
-            # A broad request can overlap a key while the selected release is outside it.
-            yield answer, key if key != scope and holds(answer, name, key) else scope
+            yield answer, chosen(scope, name, request)
 
     def published_as_is(place):
         """npm overrides neither a bundled package nor one that a published shrinkwrap pins."""

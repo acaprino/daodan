@@ -31,6 +31,22 @@
       "node_modules/leaf": {"version": "1.0.0"}},
     "locations": {"parent>leaf": ["node_modules/leaf"]}
   },
+  "a-parent-outside-its-key-passes-the-rules-inside": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"paint@1": {".": "1.5.0", "leaf": "3.0.0"}, "leaf": ">=1"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"paint": ">=1"}},
+      "node_modules/paint": {"version": "2.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "3.0.0"}},
+    "locations": {"paint@1>leaf": ["node_modules/leaf"]}
+  },
+  "a-request-outside-a-key-opens-nothing": {
+    "root": {"dependencies": {"parent": "1"}, "overrides": {"paint@1": {"leaf": "3.0.0"}, "leaf": ">=1"}},
+    "packages": {
+      "node_modules/parent": {"version": "1.0.0", "dependencies": {"paint": "^2"}},
+      "node_modules/paint": {"version": "2.0.0", "dependencies": {"leaf": "^1"}},
+      "node_modules/leaf": {"version": "3.0.0"}},
+    "locations": {"leaf": ["node_modules/leaf"]}
+  },
   "a-range-key-reads-an-alias-and-accepts-a-tag": {
     "root": {"dependencies": {"parent": "1"},
              "overrides": {"paint@1": "npm:@shop/paint@1.9.0", "leaf@1": "1.9.0", "late@2": "npm:@shop/late@^3"}},
@@ -93,7 +109,8 @@
       "node_modules/api": {"resolved": "api", "link": true},
       "node_modules/leaf": {"version": "2.0.0"},
       "api/node_modules/leaf": {"version": "2.5.0"}},
-    "locations": {"web>leaf": ["node_modules/leaf"]}
+    "locations": {"web>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
   },
   "a-range-key-accepts-a-folder": {
     "root": {"workspaces": ["web"], "overrides": {"tools@1": {"leaf": "2"}}},
@@ -103,7 +120,8 @@
       "node_modules/web": {"resolved": "web", "link": true},
       "node_modules/tools": {"resolved": "git-tools", "link": true},
       "node_modules/leaf": {"version": "2.0.0"}},
-    "locations": {"tools@1>leaf": ["node_modules/leaf"]}
+    "locations": {"tools@1>leaf": ["node_modules/leaf"]},
+    "npm": {"<11": {}}
   },
   "a-link-answers-with-the-folder-behind-it": {
     "root": {"dependencies": {"parent": "1"}, "overrides": {"gum": {"leaf": "^1"}}},
