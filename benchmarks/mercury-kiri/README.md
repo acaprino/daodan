@@ -362,11 +362,13 @@ item, on the trial builds `61c6e5a4` and `d7495be0`:
 MSBuild imports seven of the nine SDKs at the declared version, in every project that step 4 names. No project of
 `devtoys` uses its SDK. The one of `winui-gallery` is not proven: MSBuild stops on its project (MSB4019), probably because
 it imports `Common.props` and the file is `common.props`, which Linux tells apart. In `ardalis-cleanarchitecture` three of
-the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore selects the global package, which the
-map gives to 16 projects at 2.26.1.
+the twelve uses are under `sample/`, which the scan leaves out. In `ilspy` the restore of one project selects the
+global package, which the map gives to 16 projects at 2.26.1.
 
-The versions of the packages are not proven. The test compares them with the evaluation that step 4 takes them from, not
-with the releases that NuGet selects.
+These runs prove the rule for the SDKs, not the versions of the packages. The test compares those with the evaluation
+that step 4 takes them from, not with the releases that NuGet selects. Four forms have never met a real MSBuild: a version
+that changes with the target framework, central versions with conditions, a `GlobalPackageReference` in an imported file,
+and a version written for an SDK that the .NET SDK carries. The eight projects have none of them.
 
 Four cases failed in the first two runs and passed once the test was corrected. It counted the projects under `sample/`,
 required two restores that do not end on Linux, and let
@@ -379,7 +381,9 @@ gh workflow run windows-containers.yml --ref develop \
 
 `<case>.log` keeps four facts apart: what step 4 declares, the SDKs that MSBuild imports with the packages that
 it adds, what a restore selects and what step 9 lists. `files-winui` and `winui-gallery` are programs for
-Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them.
+Windows, and [the test](native/test_05_nuget.py) names what the Linux container did not prove of them: both restores,
+and the evaluation of the second. The log keeps only the codes of the errors (NETSDK1083 and NETSDK1203 for the first,
+NU1301 and MSB4019 for the second), so it does not show that Linux is the cause.
 
 ## Python requirements
 
